@@ -1,0 +1,195 @@
+/* ---------- actions ---------- */
+function armed(b){if(b.dataset.arm)return true;var o=b.textContent;b.dataset.arm='1';b.textContent='Sure?';
+  setTimeout(function(){if(b.isConnected&&b.dataset.arm){delete b.dataset.arm;b.textContent=o}},2600);return false}
+var DEF={attacks:function(){return{n:'',ab:'str',pro:1,misc:0,dmgb:0,dmg:'',type:''}},items:function(){return{n:'',q:1,w:0,eq:0}},feats:function(){return{n:'',d:''}}};
+function focusLast(id){var l=$('#'+id),it=l&&l.lastElementChild,i=it&&it.querySelector('input[type=text]');if(i)i.focus()}
+function rest(k){
+  var before=snap();
+  if(k==='long'){var back=Math.max(1,Math.floor(N(S.hd.total)/2));
+    S.hp.cur=N(S.hp.max);S.hp.temp=0;S.hd.used=Math.max(0,N(S.hd.used)-back);S.sp.used=S.sp.used.map(function(){return 0});S.sp.pact.used=0;
+    var ks=Object.keys(S.hdp||{});if(ks.length){var tt=0;ks.forEach(function(k){tt+=S.hdp[k].t});var bk=Math.max(1,Math.floor(tt/2));
+      ks.sort(function(a,b){return b-a}).forEach(function(k){var g=Math.min(bk,S.hdp[k].u);S.hdp[k].u-=g;bk-=g})}
+    S.exh=Math.max(0,N(S.exh)-1);S.ds={s:0,f:0};(S.res||[]).forEach(function(r){if(r.rec&&r.rec.l)r.used=0})}
+  else{if(S.sp.type==='pact')S.sp.used=S.sp.used.map(function(){return 0});S.sp.pact.used=0;(S.res||[]).forEach(function(r){if(r.rec&&r.rec.s)r.used=0;else if(r.sr)r.used=Math.max(0,N(r.used)-r.sr)})}
+  restSum(k,before,snap());touch();render();MOD='sum';paintModal()}
+function act(b){
+  var a=b.dataset.a,k=b.dataset.k,x;
+  switch(b.dataset.act){
+    case 'tab':TAB=a;render(false);break;
+    case 'mgr':openMgr();break;
+    case 'tipx':DB.tip=1;touch();render();break;
+    case 'wiz':W=newW();if(a==='2014'||a==='2024')W.ed=a;MOD='wiz';paintModal();break;
+    case 'draftgo':{var dr=DB.drafts&&DB.drafts[b.dataset.id];if(dr){W=JSON.parse(JSON.stringify(dr.w));MOD='wiz';paintModal()}break}
+    case 'draftdel':{if(DB.drafts)delete DB.drafts[b.dataset.id];touch();render(false);if(MOD)paintModal();break}
+    case 'wnav':{var wd=N(b.dataset.d),ns=W.step+wd;while(ns>0&&ns<WSTEPS.length-1&&wSkip(ns))ns+=wd;W.step=Math.max(0,Math.min(WSTEPS.length-1,ns));paintModal()}{var sh0=$('#modal .sheet');if(sh0)sh0.scrollTop=0}break;
+    case 'wed':if(W.ed!==a){wReset(a)}paintModal();break;
+    case 'wbgm':W.bgmode=a;W.bga=[];paintModal();break;
+    case 'wmeth':W.method=a;W.asg={};if(a==='std'){W.pool=STD.slice();W.rolled=true}else if(a==='roll'){W.pool=W.rpool||[];W.rolled=!!W.rpool}paintModal();break;
+    case 'wroll':{var rp=[];for(var ri=0;ri<6;ri++){var dd=[d(6),d(6),d(6),d(6)].sort(function(p,q){return p-q});rp.push(dd[1]+dd[2]+dd[3])}rp.sort(function(p,q){return q-p});W.rpool=rp;W.pool=rp.slice();W.rolled=true;W.asg={};paintModal();break}
+    case 'pbstep':{var cur=W.pb[a],nx=cur+N(b.dataset.d);if(nx<7||nx>15)break;W.pb[a]=nx;var spent=0;ABILS.forEach(function(z){spent+=PBC[W.pb[z]]});if(spent>PBMAX){W.pb[a]=cur;break}paintModal();break}
+    case 'mpick':{var o2=b.dataset.o==='w'?W:U,pth=b.dataset.p,arr=getp(o2,pth);if(!Array.isArray(arr)){setp(o2,pth,[]);arr=getp(o2,pth)}
+      var v=b.dataset.v,ix=arr.indexOf(v);if(ix>=0)arr.splice(ix,1);else{arr.push(v);while(arr.length>N(b.dataset.max))arr.shift()}
+      if(o2===W){if(pth==='sk'||pth==='spk'||pth==='cbs')W.ch={};if(pth==='aso')W.spc={cn:[],sp:[],pr:[],x:[]}}
+      paintModal();break}
+    case 'secto':{DB.ui=DB.ui||{};DB.ui[b.dataset.id]=!secOpen(b.dataset.id);touch();render();break}
+    case 'opn':{var ok=S.id+b.dataset.id;OPEN[ok]=!OPEN[ok];render();break}
+    case 'lpx':OPEN[S.id+'x'+b.dataset.id]=0;render();break;
+    case 'help':MOD='help';paintModal();break;
+    case 'weq':W.eq[b.dataset.s]=b.dataset.v;paintModal();break;
+    case 'hpedit':{var hd2=document.querySelector('details.mini[data-hpd]');if(hd2){hd2.open=true;hd2.scrollIntoView({block:'center',behavior:'smooth'});var mi=hd2.querySelector('input[data-p="hp.max"]');if(mi)setTimeout(function(){try{mi.focus();mi.select()}catch(x){}},250)}break}
+    case 'acedit':{var dt=document.querySelector('details.mini[data-acd]');if(dt){dt.open=true;dt.scrollIntoView({block:'center',behavior:'smooth'});var inp=dt.querySelector('input');if(inp&&!inp.disabled)setTimeout(function(){try{inp.focus()}catch(x){}},250)}break}
+    case 'acm':if(S.acm==='auto'){S.ac=calcAC();S.acm='manual'}else S.acm='auto';touch();render();break;
+    case 'gear':GB={q:'',cat:'all',n:60};MOD='gear';paintModal();break;
+    case 'gcat':GB.cat=b.dataset.v;GB.n=60;paintModal();break;
+    case 'gmore':GB.n+=60;paintGres();break;
+    case 'gdet':GD={id:b.dataset.id};PREV='gear';MOD='gd';paintModal();break;
+    case 'ginfo':GD={id:b.dataset.id,i:b.dataset.i!=null?+b.dataset.i:null};PREV=null;MOD='gd';paintModal();break;
+    case 'gback':if(PREV==='gear'){MOD='gear';PREV=null;paintModal()}else closeModal();break;
+    case 'gadd':{var ge=eGet(S,b.dataset.id);addItem(S,b.dataset.id,1);touch();show(ge?ge.n:'Item','Added','Check the Gear tab'+(ge&&ge.k==='a'?' and tap its dot to equip':''),'');if(b.dataset.from==='gd')paintModal();else paintGres();break}
+    case 'gbuy':{var be=eGet(S,b.dataset.id),cost=costCp(be&&be.c);
+      if(!pay(cost)){toastErr('Not enough coins to buy '+(be?be.n:'this item')+' ('+(be&&be.c||'?')+').');show(be?be.n:'Item','No deal','Not enough coins','n1');break}
+      addItem(S,b.dataset.id,1);touch();show(be.n,'Bought',be.c||'free','');if(b.dataset.from==='gd')paintModal();else paintGres();break}
+    case 'wmake':makeChar();break;
+    case 'lvlup':U=newU();MOD='lvl';paintModal();break;
+    case 'lucls':luReset(b.dataset.v);paintModal();break;
+    case 'luallow':U.allow=U.allow?0:1;paintModal();break;
+    case 'luhp':U.hpm=b.dataset.v;paintModal();break;
+    case 'luroll':{var ucd=luInfo().cd;U.roll=d(ucd.hd);paintModal();break}
+    case 'luapply':luApply();break;
+    case 'browse':B={q:'',lv:'',cls:'mine',n:60};MOD='spl';paintModal();break;
+    case 'smore':B.n+=60;paintBres();break;
+    case 'sadd':spellToggle(b.dataset.n);touch();if(b.dataset.from==='spd')paintModal();else paintBres();break;
+    case 'sprep':{var se=S.sp.list.filter(function(x){return x.n===b.dataset.n})[0];if(se){se.prep=N(se.prep)?0:1;touch();paintModal();render(false)}break}
+    case 'castd':act({dataset:{act:'cast',lv:b.dataset.lv}});paintModal();break;
+    case 'sdet':SD={n:b.dataset.n};PREV='spl';MOD='spd';paintModal();break;
+    case 'sinfo':SD={n:b.dataset.n};PREV=null;MOD='spd';paintModal();break;
+    case 'back':if(PREV==='spl'){MOD='spl';PREV=null;paintModal()}else closeModal();break;
+    case 'ppip':{var pm=autoSlots().pact;if(!pm)break;var pi=+b.dataset.i,pav=pm.n-Math.min(pm.n,N(S.sp.pact.used));S.sp.pact.used=pm.n-(pi<pav?pi:pi+1);touch();render();break}
+    case 'sdie2':{var pl=S.hdp[a];if(!pl||pl.t-pl.u<=0){show('Hit dice','—','No d'+a+' left','');break}
+      var rr2=d(+a),cm2=mod(S.ab.con),hl=Math.max(0,rr2+cm2);pl.u++;S.hp.cur=Math.min(N(S.hp.max),N(S.hp.cur)+hl);
+      show('Hit die d'+a,'+'+hl+' HP','rolled '+rr2+' '+fmt(cm2),'');touch();render();break}
+    case 'close':closeModal();break;
+    case 'tog':setp(S,b.dataset.p,N(getp(S,b.dataset.p))?0:1);touch();render();break;
+    case 'skill':x=SKILLS[+a][0];S.skills[x]=(N(S.skills[x])+1)%3;touch();render();break;
+    case 'cond':S.conds[a]=!S.conds[a];touch();render();break;
+    case 'step':x=Math.min(N(b.dataset.max),Math.max(N(b.dataset.min),N(getp(S,b.dataset.p))+N(b.dataset.d)));setp(S,b.dataset.p,x);touch();render();break;
+    case 'ds':S.ds[k]=(+b.dataset.i<N(S.ds[k]))?+b.dataset.i:+b.dataset.i+1;touch();render();break;
+    case 'pip':{var lv=+b.dataset.lv,max=slotMax(lv),i=+b.dataset.i,av=max-Math.min(max,N(S.sp.used[lv-1]));
+      S.sp.used[lv-1]=max-(i<av?i:i+1);touch();render();break}
+    case 'cast':{var cl=+b.dataset.lv;
+      if(N(S.sp.used[cl-1])<slotMax(cl)){S.sp.used[cl-1]=N(S.sp.used[cl-1])+1;touch();render();break}
+      var pc=S.sp.type==='auto'?autoSlots().pact:null;
+      if(pc&&pc.lvl>=cl&&N(S.sp.pact.used)<pc.n){S.sp.pact.used=N(S.sp.pact.used)+1;touch();render();show('Pact slot used','—','Cast at '+ORD[pc.lvl-1]+' level','');break}
+      toastErr('No '+ORD[cl-1]+' level spell slots left. Take a long rest or use a higher slot.');show('Cannot cast','—','No '+ORD[cl-1]+' level slots remain','n1');break}
+    case 'add':{var arr0=getp(S,k);arr0.push(DEF[k]());OPEN[S.id+({attacks:'a',items:'i',feats:'f'}[k]||'x')+(arr0.length-1)]=1;touch();render();focusLast('L-'+k);break}
+    case 'addspell':{var sl=N($('#newlv').value);S.sp.list.push({n:'',lv:sl,prep:sl>0?1:0,conc:0,note:''});touch();render();
+      var ni=document.querySelector('[data-p="sp.list.'+(S.sp.list.length-1)+'.n"]');if(ni)ni.focus();break}
+    case 'del':if(b.dataset.l==='res'){var rr=S.res[+b.dataset.i];if(rr&&rr.k&&!rr.custom){S.rhide=S.rhide||{};S.rhide[rr.k]=1}}getp(S,b.dataset.l).splice(+b.dataset.i,1);Object.keys(OPEN).forEach(function(q){if(q.indexOf(S.id)===0)delete OPEN[q]});touch();render();break;
+    case 'coin':{var cc=$('#cgc').value,ca=Math.max(0,Math.floor(N($('#cga').value)));if(!ca)break;var cv=N(S.coins[cc]),nv=b.dataset.a==='+'?cv+ca:cv-ca;if(nv<0){toastErr('Not enough '+cc.toUpperCase()+' (you have '+cv+')');break}S.coins[cc]=nv;touch();render();show(b.dataset.a==='+'?'Got':'Spent',ca+' '+cc.toUpperCase(),'now '+S.coins[cc]);break}
+    case 'hp':{var amt=Math.max(0,Math.floor(N($('#hpamt').value)));if(!amt)break;var h=S.hp;h.cur=N(h.cur);h.max=N(h.max);h.temp=N(h.temp);
+      if(a==='dmg'){var r=amt,t=Math.min(h.temp,r);h.temp-=t;r-=t;h.cur=Math.max(0,h.cur-r)}
+      else if(a==='heal'){h.cur=Math.min(h.max,h.cur+amt);if(h.cur>0)S.ds={s:0,f:0}}
+      else h.temp=Math.max(h.temp,amt);
+      touch();render();break}
+    case 'sdie':{if(N(S.hd.total)-N(S.hd.used)<=0){show('Hit dice','—','None left to spend','');break}
+      var die=N(S.hd.die)||8,rr=d(die),cm=mod(S.ab.con),heal=Math.max(0,rr+cm);S.hd.used=N(S.hd.used)+1;S.hp.cur=Math.min(N(S.hp.max),N(S.hp.cur)+heal);
+      show('Hit die d'+die,'+'+heal+' HP','rolled '+rr+' '+fmt(cm),'');touch();render();break}
+    case 'rest':rest(a);break;
+    case 'rpip':{var rr0=S.res[+b.dataset.i],rj=+b.dataset.j,rav=N(rr0.max)-N(rr0.used);rr0.used=Math.max(0,Math.min(N(rr0.max),N(rr0.used)+(rj<rav?1:-1)));touch();render();break}
+    case 'rstep':{var r1=S.res[+b.dataset.i],nu=N(r1.used)-N(b.dataset.d);r1.used=Math.max(0,Math.min(N(r1.max),nu));touch();render();break}
+    case 'layopen':MOD='lay';paintModal();break;
+    case 'layeye':{var lh=((DB.layout||{}).basic||{}).hide||{};lh=JSON.parse(JSON.stringify(lh));lh[b.dataset.n]=lh[b.dataset.n]?0:1;layoutSave(layoutOrder(),lh);paintModal();break}
+    case 'laymv':{var lo=layoutOrder(),li=+b.dataset.i,lj=li+N(b.dataset.d);if(lj<0||lj>=lo.length)break;var lt=lo[li];lo[li]=lo[lj];lo[lj]=lt;layoutSave(lo);paintModal();break}
+    case 'layreset':DB.layout=null;touch();paintModal();break;
+    case 'htab':HTAB=a;render(false);break;
+    case 'hped':PED=a;render(false);break;
+    case 'preadd':{var pc=PRESETS().filter(function(x){return x.id===b.dataset.id})[0];if(!pc)break;var nc=fill(blank(),JSON.parse(JSON.stringify(pc.c)));nc.id=uid();DB.chars[nc.id]=nc;DB.active=nc.id;S=nc;HOME=false;TAB='combat';HTAB='mine';touch();render(false);show(nc.name,'Added','Preset copied to your characters','');break}
+    case 'resrestore':S.rhide={};touch();render();break;
+    case 'resnew':edOpen('res',-1,{n:'',t:'counter',cur:1,max:1,text:'',rec:{s:0,l:1}});break;
+    case 'edres':{var er=S.res[+b.dataset.i];edOpen('res',+b.dataset.i,{n:er.n,t:er.t||'counter',cur:Math.max(0,N(er.max)-N(er.used)),max:N(er.max)||1,text:er.text||'',used:er.used,rec:{s:er.rec&&er.rec.s?1:0,l:er.rec&&er.rec.l?1:0}});break}
+    case 'rtog':{var r3=S.res[+b.dataset.i];r3.used=N(r3.used)?0:1;touch();render();break}
+    case 'edtype':ED.d.t=b.dataset.v;paintModal();break;
+    case 'edrec':ED.d.rec[b.dataset.v]=ED.d.rec[b.dataset.v]?0:1;paintModal();break;
+    case 'edon':ED.d.on=N(ED.d.on)?0:1;paintModal();break;
+    case 'edsave':edSave();break;
+    case 'modnew':edOpen('mod',-1,{n:'',hit:0,dmg:'',on:1});break;
+    case 'edmod':{var em=S.mods[+b.dataset.i];edOpen('mod',+b.dataset.i,{n:em.n,hit:em.hit,dmg:em.dmg,on:em.on});break}
+    case 'modtog':{var m1=S.mods[+b.dataset.i];m1.on=N(m1.on)?0:1;touch();render();break}
+    case 'actnew':edOpen('act',-1,{n:'',kind:b.dataset.k,text:''});break;
+    case 'edact':{var ea=S.acts[+b.dataset.i];edOpen('act',+b.dataset.i,{n:ea.n,kind:ea.kind,text:ea.text});break}
+    case 'actdel':{S.acts.splice(+b.dataset.i,1);touch();render();break}
+    case 'achide':{S.hid=S.hid||{};S.hid[b.dataset.key]=1;touch();render();break}
+    case 'achow':{S.hid={};touch();render();break}
+    case 'xp':{var xa=Math.max(0,Math.floor(N(($('#xpamt')||{}).value)));if(!xa){toastErr('Type an XP amount first.');break}S.xp=Math.max(0,N(S.xp)+(a==='add'?xa:-xa));$('#xpamt').value='';touch();calc();break}
+    case 'open':{if(DB.chars[b.dataset.id]){DB.active=b.dataset.id;S=DB.chars[b.dataset.id];HOME=false;TAB='combat';touch();render(false)}break}
+    case 'home':HOME=true;render(false);break;
+    case 'hmx':OPEN['hm:x'+b.dataset.id]=0;render();break;
+    case 'blanksheet':{W=null;MOD=null;paintModal();var bn=blank();DB.chars[bn.id]=bn;DB.active=bn.id;S=bn;HOME=false;TAB='combat';touch();render(false);break}
+    case 'homenew':{var nc=blank();DB.chars[nc.id]=nc;DB.active=nc.id;S=nc;HOME=false;TAB='combat';touch();render(false);break}
+    case 'cdup':{var src=DB.chars[b.dataset.id],dc=JSON.parse(JSON.stringify(src));dc.id=uid();dc.name=(src.name||'Character')+' copy';DB.chars[dc.id]=dc;OPEN['hm:x'+b.dataset.id]=0;touch();render();break}
+    case 'cdel':{delete DB.chars[b.dataset.id];Object.keys(OPEN).forEach(function(q){if(q.indexOf('hm:')===0)delete OPEN[q]});var ids=Object.keys(DB.chars);if(!ids.length){var n2=blank();DB.chars[n2.id]=n2;ids=[n2.id]}if(!DB.chars[DB.active]){DB.active=ids[0]}S=DB.chars[DB.active];touch();render();break}
+    case 'cexp':{DB.active=b.dataset.id;S=DB.chars[b.dataset.id];MOD='mgr';paintModal();$('#bk').value=JSON.stringify(S);msg('Exported '+(S.name||'character')+'. Tap Copy, then paste it somewhere safe.');break}
+    case 'export':$('#bk').value=JSON.stringify(S);msg('Exported. Tap Copy, then paste it somewhere safe.');break;
+    case 'copy':{var ta=$('#bk');if(!ta.value){msg('Tap Export first.');break}ta.select();
+      var done=function(){msg('Copied.')},fail=function(){try{document.execCommand('copy');msg('Copied.')}catch(e){msg('Select the text and copy it by hand.')}};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,fail);else fail();break}
+    case 'import':{try{var o=JSON.parse($('#bk').value);
+      if(o&&o.type==='5e-character-sheet-backup'){var L=importOriginal(o);L.forEach(function(x){DB.chars[x.id]=x});if(L.length){switchTo(L[0].id);msg('Imported '+L.length+' character'+(L.length>1?'s':'')+' from the original app.')}break}
+      if(!o||typeof o!=='object'||!o.ab)throw 0;
+      var ic=fill(blank(),o);ic.id=uid();DB.chars[ic.id]=ic;switchTo(ic.id);msg('Imported.')}catch(e){msg('That text is not a character export.')}break}
+  }}
+
+var LPK=0,lpT=0,lpX=0,lpY=0,lpEl=null;
+function lpStart(e){var el=e.target.closest&&e.target.closest('[data-lp]');if(!el||e.button>0)return;if(e.target.closest('.rpip,.rsw,.bn'))return;lpEl=el;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);
+  lpT=setTimeout(function(){var id=lpEl&&lpEl.dataset.lp;if(!id)return;LPK=1;OPEN[id.indexOf('hm:')===0?'hm:x'+id.slice(3):S.id+'x'+id]=1;if(navigator.vibrate){try{navigator.vibrate(25)}catch(x){}}render();setTimeout(function(){var d=document.querySelector('.delbar');if(d&&d.scrollIntoView)d.scrollIntoView({block:'center',behavior:'smooth'})},60);setTimeout(function(){LPK=0},700)},550)}
+function lpStop(){clearTimeout(lpT);lpEl=null}
+var hdT=0;
+document.addEventListener('pointerdown',function(e){var t=e.target;if(!(t&&t.matches&&t.matches('textarea[data-hold][readonly]')))return;clearTimeout(hdT);hdT=setTimeout(function(){t.removeAttribute('readonly');t.focus();if(navigator.vibrate){try{navigator.vibrate(25)}catch(x){}}},500)});
+['pointerup','pointercancel','pointermove'].forEach(function(n){document.addEventListener(n,function(e){if(n==='pointermove'&&e.pointerType==='mouse'&&!e.buttons)return;clearTimeout(hdT)})});
+document.addEventListener('focusout',function(e){var t=e.target;if(t&&t.matches&&t.matches('textarea[data-hold]'))t.setAttribute('readonly','')});
+document.addEventListener('pointerdown',lpStart);
+document.addEventListener('pointerup',lpStop);document.addEventListener('pointercancel',lpStop);
+document.addEventListener('pointermove',function(e){if(lpEl&&(Math.abs(e.clientX-lpX)>8||Math.abs(e.clientY-lpY)>8))lpStop()});
+
+/* drag to reorder in the layout editor (touch and mouse) */
+var DRG=null;
+function dragStart(h){var row=h.closest('.lay');if(!row)return false;DRG={row:row,box:row.parentNode};row.classList.add('dragging');return true}
+function dragMove(y){if(!DRG)return;var rows=[].slice.call(DRG.box.querySelectorAll('.lay'));
+  for(var i=0;i<rows.length;i++){var r=rows[i];if(r===DRG.row)continue;var b=r.getBoundingClientRect();
+    if(y>=b.top&&y<=b.bottom){var before=y<b.top+b.height/2,cur=rows.indexOf(DRG.row);
+      if(before&&cur>i)DRG.box.insertBefore(DRG.row,r);else if(!before&&cur<i)DRG.box.insertBefore(DRG.row,r.nextSibling);break}}
+  var sh=DRG.box.closest('.sheet');if(sh){var sb=sh.getBoundingClientRect();if(y<sb.top+70)sh.scrollTop-=14;else if(y>sb.bottom-70)sh.scrollTop+=14}}
+function dragEnd(){if(!DRG)return;var o=[].slice.call(DRG.box.querySelectorAll('.lay')).map(function(r){return r.dataset.n});DRG=null;layoutSave(o);paintModal()}
+document.addEventListener('touchstart',function(e){var h=e.target.closest&&e.target.closest('.drag');if(h&&dragStart(h))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',function(e){if(DRG){e.preventDefault();dragMove(e.touches[0].clientY)}},{passive:false});
+document.addEventListener('touchend',dragEnd);document.addEventListener('touchcancel',dragEnd);
+document.addEventListener('mousedown',function(e){var h=e.target.closest&&e.target.closest('.drag');if(h&&dragStart(h))e.preventDefault()});
+document.addEventListener('mousemove',function(e){if(DRG)dragMove(e.clientY)});
+document.addEventListener('mouseup',dragEnd);
+document.addEventListener('contextmenu',function(e){var el=e.target.closest&&e.target.closest('[data-lp]');if(el&&e.target.closest('.rpip,.rsw,.bn')){e.preventDefault();return}if(el){e.preventDefault();clearTimeout(lpT);(function(id){OPEN[id.indexOf('hm:')===0?'hm:x'+id.slice(3):S.id+'x'+id]=1})(el.dataset.lp);LPK=1;render();setTimeout(function(){LPK=0},700)}});
+document.addEventListener('click',function(e){
+  if(LPK&&e.target.closest&&e.target.closest('[data-lp]')){LPK=0;e.preventDefault();e.stopPropagation();return}
+  if(e.target.id==='modal'){if(MOD==='mgr'||MOD==='spl'||MOD==='spd'||MOD==='gear'||MOD==='gd'||MOD==='help')closeModal();return}
+  var b=e.target.closest('[data-act]');if(!b)return;
+  if(b.hasAttribute('data-confirm')&&!armed(b))return;
+  act(b)});
+document.addEventListener('input',function(e){
+  var el=e.target;if(el.id==='themesel')return;
+  var bo=boundObj(el);if(bo){var bv=el.dataset.t==='num'?N(el.value):el.value;setp(bo[0],bo[1],bv);if(bo[2]==='e'){var sv=document.querySelector('[data-act="edsave"]');if(sv)sv.disabled=!String(ED.d.n||'').trim()}if(bo[2]==='b'){if(bo[1]==='q')B.n=60;paintBres()}if(bo[2]==='g'){GB.n=60;paintGres()}if(bo[2]==='w')saveDraft();return}
+  var p=el.dataset&&el.dataset.p;if(!p)return;
+  var v=el.value;if(el.dataset.t==='num')v=N(v);setp(S,p,v);touch();calc()});
+document.addEventListener('change',function(e){
+  var el=e.target;
+  if(el.id==='themesel'){DB.theme=el.value;applyTheme();touch();return}
+  if(el.id==='bkfile'){var f=el.files&&el.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){$('#bk').value=String(fr.result);act({dataset:{act:'import'},hasAttribute:function(){return false}})};fr.readAsText(f);return}
+  var bo=boundObj(el);
+  if(bo&&el.dataset.r){if(bo[2]==='w')wChange(bo[1]);else if(bo[2]==='u'&&bo[1]==='cls')luReset(U.cls);else if(bo[2]==='u'&&bo[1]==='sub')U.ch={};else if(bo[2]==='b'){B.n=60;paintModal();return}paintModal();return}
+  if(el.dataset&&el.dataset.p==='ed'){S.classes.forEach(function(k){var cd=kDef(S,k);if(cd&&k.sub&&!cd.subs.some(function(x){return x.id===k.sub}))k.sub=''});try{syncClasses(S)}catch(x){}touch()}
+  if(el.dataset&&el.dataset.r)render()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&MOD)closeModal()});
+window.addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',function(){if(document.hidden)flush()});
+
+hostTheme=document.documentElement.getAttribute('data-theme');
+load();applyTheme();render(false);
+})();

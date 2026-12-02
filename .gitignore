@@ -33,3 +33,28 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# ---- Pocket Sheet ----
+# dependencies
+node_modules/
+
+# build output (made by node build.js or the Actions workflow)
+www/
+
+# Android project (npx cap add android regenerates it on every build)
+android/
+
+# built apps
+*.apk
+*.aab
+
+# raw keystore (the workflow uses debug.keystore.txt, which must stay committed)
+*.keystore
+*.jks
+
+# editor and OS junk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

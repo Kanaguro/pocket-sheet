@@ -1,0 +1,15 @@
+# Pocket Sheet source
+
+Edit the files in `src/`, then run `node build.js`. It writes `www/index.html`, the single file used by the artifact and the APK.
+
+- `src/shell.html` is the page skeleton, with markers where the build fills in the CSS, data and code.
+- `src/styles.css` holds all the styles.
+- `src/data/srd2014.json`, `srd2024.json` and `presets.json` are the rules data and preset characters.
+- `src/js/` is the app code. The files are joined in name order into one script, so they share variables; keep the number prefixes.
+  - 00 to 05: setup, saved data, rules math, dice, field helpers and tab views.
+  - 06 to 10: resources, actions lists, the editor popup, the Basic tab layout and live values.
+  - 11 to 12: the characters list and the import from the original app.
+  - 13 to 17: 2014/2024 data loading and mixing, spell slots, ability helpers, bindings and popup plumbing.
+  - 18: the character builder.
+  - 19 to 22: equipment and the gear browser, feature choices and spell picks, level up, and the spell browser.
+  - 23: tap handlers.

@@ -1,0 +1,12 @@
+/* ---------- characters sheet ---------- */
+function mgrHTML(){
+  return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Backup and settings"><div class="sh-h"><h3>Backup and theme</h3><button class="btn" data-act="close">Close</button></div>'
+    +'<h4>Backup</h4><p class="hint" style="margin:0">Export writes a character as text. Copy it somewhere safe, or paste a character here and tap Import to add it. To export a different character, hold its card on the first screen and tap Export.</p>'
+    +'<textarea id="bk" rows="5" aria-label="Character backup text" spellcheck="false"></textarea>'
+    +'<label class="fld"><span>Or pick a backup file (original app .json or this app)</span><input type="file" id="bkfile" accept=".json,.txt,application/json,text/plain"></label><div class="btns"><button class="btn" data-act="export">Export open character</button><button class="btn" data-act="copy">Copy</button><button class="btn pri" data-act="import">Import</button></div><div class="note" id="bkmsg" aria-live="polite"></div>'
+    +'<h4>Look</h4><div class="line"><label class="fld grow"><span>Theme</span><select id="themesel">'+THEMES.map(function(o){return '<option value="'+o[0]+'"'+(DB.theme===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label></div>'
+    +'<p class="hint" style="margin:0">Your characters are stored on this device only. Export them before clearing app data or switching phones.</p><p class="hint" style="margin:0">'+ATTR+'</p></div>'}
+function msg(t){var n=$('#bkmsg');if(n)n.textContent=t}
+function switchTo(id){DB.active=id;S=DB.chars[id];touch();render(false);openMgr()}
+
+

@@ -18,7 +18,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm install
-      - run: mkdir -p www && cp index.html www/index.html
+      - run: node build.js
       - run: npx cap add android
       - run: npx cap sync android
       # Same signing key every build. The key is written into the Android project itself so Gradle cannot ignore it.
