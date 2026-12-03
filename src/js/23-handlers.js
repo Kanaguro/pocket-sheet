@@ -43,7 +43,7 @@ function act(b){
     case 'gcat':GB.cat=b.dataset.v;GB.n=60;paintModal();break;
     case 'gmore':GB.n+=60;paintGres();break;
     case 'gdet':GD={id:b.dataset.id};PREV='gear';MOD='gd';paintModal();break;
-    case 'ginfo':GD={id:b.dataset.id,i:b.dataset.i!=null?+b.dataset.i:null};PREV=null;MOD='gd';paintModal();break;
+    case 'ginfo':GD={id:b.dataset.id,i:b.dataset.i!=null?+b.dataset.i:null,ed:0};PREV=null;MOD='gd';paintModal();break;
     case 'gback':if(PREV==='gear'){MOD='gear';PREV=null;paintModal()}else closeModal();break;
     case 'gadd':{var ge=eGet(S,b.dataset.id);addItem(S,b.dataset.id,1);touch();show(ge?ge.n:'Item','Added','Check the Gear tab'+(ge&&ge.k==='a'?' and tap its dot to equip':''),'');if(b.dataset.from==='gd')paintModal();else paintGres();break}
     case 'gbuy':{var be=eGet(S,b.dataset.id),cost=costCp(be&&be.c);
@@ -71,6 +71,8 @@ function act(b){
     case 'close':closeModal();break;
     case 'tog':setp(S,b.dataset.p,N(getp(S,b.dataset.p))?0:1);touch();render();if(MOD)paintModal();break;
     case 'ifil':IF.f=b.dataset.v;render();break;
+    case 'gdscedit':{var dit2=S.items[GD.i],de=eGet(S,GD.id);if(dit2&&dit2.dsc==null)dit2.dsc=de&&de.t?clean(de.t):'';GD.ed=1;touch();paintModal();var dta=$('#modal textarea[data-p$=".dsc"]');if(dta)dta.focus();break}
+    case 'gdscreset':{var rit=S.items[GD.i];if(rit)delete rit.dsc;GD.ed=0;touch();paintModal();break}
     case 'sfil':SF.f=b.dataset.v;render();break;
     case 'nadd':{var nb=b.dataset.b,no=nb?getp(S,nb):S,nL=notesOf(no,b.dataset.k);nL.push({t:'',b:''});NT={b:nb,k:b.dataset.k,i:nL.length-1,ret:MOD};touch();MOD='note';paintModal();var ti=$('#modal input');if(ti)setTimeout(function(){try{ti.focus()}catch(x){}},60);break}
     case 'nopen':NT={b:b.dataset.b,k:b.dataset.k,i:+b.dataset.i,ret:MOD};MOD='note';paintModal();break;
@@ -81,10 +83,13 @@ function act(b){
     case 'itagdel':{var dit=S.items[+b.dataset.i];(dit.tags||[]).splice(+b.dataset.j,1);touch();paintModal();render();break}
     case 'fadd':{S.feats.push({n:'',d:'',cat:b.dataset.c});OPEN[S.id+'f'+(S.feats.length-1)]=1;touch();render();var fl=$('#L-feats-'+b.dataset.c),fi=fl&&fl.querySelector('.item:last-child input[type=text]');if(fi)fi.focus();break}
     case 'fpick':FP={q:'',sel:'',ab:''};MOD='fp';paintModal();break;
-    case 'fpsel':FP.sel=b.dataset.id;FP.ab='';paintModal();break;
+    case 'fpsel':FP.sel=b.dataset.id;FP.ab='';FP.sp={};paintModal();break;
+    case 'fpsp':FP.sp=FP.sp||{};FP.sp[b.dataset.n]=FP.sp[b.dataset.n]===0?1:0;paintModal();break;
     case 'fpback':FP.sel='';paintModal();{var fq=$('#modal input[data-fp="q"]');if(fq)fq.value=FP.q}break;
     case 'fpadd':{var ff=featById(S.ed,FP.sel);if(!ff)break;var fy=edSplit(FP.sel)[0];S.feats.push({n:'Feat: '+ff.n+' ('+fy+')',d:ff.d,cat:'feat'});var fmsg='';
       if(FP.ab&&ABILS.indexOf(FP.ab)>=0){var fo=N(S.ab[FP.ab]);S.ab[FP.ab]=Math.min(20,fo+1);fmsg=AN[FP.ab]+' '+fo+' → '+S.ab[FP.ab]}
+      var fsp=featSpells(ff).filter(function(n){return (FP.sp||{})[n]!==0}),fsy=fy;fsp.forEach(function(n){var tn=n+' ('+fsy+')';addSpellTo(S,tn,1);S.sp.list.forEach(function(x){if(x.n===tn){x.tags=uniq((x.tags||[]).concat(['Granted']));x.from=x.from||ff.n}})});
+      if(fsp.length)fmsg=(fmsg?fmsg+' · ':'')+fsp.length+' spell'+(fsp.length>1?'s':'')+' added';
       touch();FP.sel='';closeModal();show(ff.n,'Feat added',fmsg||'Find it under Feats on the Info tab','');break}
     case 'stag':{var ss=S.sp.list[+b.dataset.i];if(!ss)break;var st=spTagsOf(ss),sv=b.dataset.v,sx=st.indexOf(sv);if(sx>=0)st.splice(sx,1);else st.push(sv);touch();paintModal();break}
     case 'stagadd':{var sin=$('#stagin'),stv=sin?String(sin.value).trim():'';if(!stv)break;var ss2=S.sp.list[+b.dataset.i];var st2=spTagsOf(ss2);if(st2.indexOf(stv)<0)st2.push(stv);touch();paintModal();break}

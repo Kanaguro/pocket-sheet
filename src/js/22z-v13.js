@@ -92,6 +92,7 @@ function fpHTML(){var L=fpList(),sel=FP.sel?featById(S.ed,FP.sel):null;
       +(preT?'<p class="note">Prerequisite: '+esc(preT)+'</p>':'')+(sel.t?'<p class="note">Category: '+esc(sel.t)+'</p>':'')
       +'<p class="txt">'+esc(clean(sel.d))+'</p>'
       +(ao.length?'<label class="fld"><span>Ability score +1</span><select data-fp="ab"><option value="">Do not change my scores</option>'+ao.map(function(a){return '<option value="'+a+'"'+(FP.ab===a?' selected':'')+'>'+AN[a]+' ('+N(S.ab[a])+' → '+Math.min(20,N(S.ab[a])+1)+')</option>'}).join('')+'</select></label>':'')
+      +(function(){var fs=featSpells(sel);FP.sp=FP.sp||{};return fs.length?'<h4>Spells this feat gives</h4><div class="chips">'+fs.map(function(n){var on=FP.sp[n]!==0;return '<button class="chip'+(on?' on':'')+'" data-act="fpsp" data-n="'+esc(n)+'" aria-pressed="'+on+'">'+esc(n)+'</button>'}).join('')+'</div><p class="hint">Selected spells are added to your Spells, tagged Granted and marked as from this feat.</p>':''})()
       +'<p class="hint">Adds the feat to your Feats with its full text'+(ao.length?' and raises the score you pick (max 20)':'')+'. Other choices in the text (skills, spells) are yours to note down.</p>'
       +'<div class="sh-f"><button class="btn pri" data-act="fpadd">Add feat</button></div></div>'}
   return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="Pick a feat"><div class="sh-h"><h3>Pick a feat</h3><button class="btn" data-act="close">Done</button></div>'
@@ -110,7 +111,14 @@ function spellTagEditor(i){var s=S.sp.list[i];if(!s)return '';var tg=spTagsOf(s)
   return '<h4>Your tags</h4><div class="chips">'+SP_TAGS.concat(tg.filter(function(x){return SP_TAGS.indexOf(x)<0})).map(function(x){var on=tg.indexOf(x)>=0;return '<button class="chip'+(on?' on':'')+'" data-act="stag" data-i="'+i+'" data-v="'+esc(x)+'" aria-pressed="'+on+'">'+esc(x)+'</button>'}).join('')+'</div>'
     +'<div class="line" style="margin-top:6px"><label class="fld grow"><span>Add your own tag</span><input id="stagin" type="text" placeholder="e.g. Fey Touched, Boon" autocomplete="off"></label><button class="btn" data-act="stagadd" data-i="'+i+'">Add</button></div>'
     +((tg.indexOf('Innate')>=0||tg.indexOf('Granted')>=0||tg.indexOf('Item')>=0||tg.indexOf('Racial')>=0)?'<div class="line">'+fld(p+'uses','Uses',{t:'num',c:'s'})+fld(p+'used','Used',{t:'num',c:'s'})+fld(p+'rech','Recharge',{c:'grow',ph:'Long rest, dawn, 1/day...'})+'</div>':'')
+    +fld(p+'from','Granted by',{c:'wide',ph:'Feat, species, item... e.g. Fey Touched'})
     +fld(p+'note','Your note',{c:'wide',ph:'Anything to remember about this spell'})}
+/* spells named in a feat's text (e.g. Fey Touched -> Misty Step) */
+function featSpells(f){var d=' '+String(f.d||'').replace(/[*_]/g,'')+' ',dl=d.toLowerCase(),out=[],seen={};
+  allSpells().forEach(function(s){var n=s.bn,nl=n.toLowerCase();if(seen[nl]||n.length<4)return;var at=0,ok=false;
+    while(!ok){var k=dl.indexOf(nl,at);if(k<0)break;at=k+1;var pre=d.charAt(k-1),post=d.charAt(k+n.length);if(/[A-Za-z]/.test(pre)||/[A-Za-z]/.test(post))continue;
+      var cap=/[A-Z]/.test(d.charAt(k)),sp=/^\s+(spell|cantrip)/i.test(d.slice(k+n.length,k+n.length+9)),sch=/^[^.]{0,30}\bschool/i.test(d.slice(k+n.length,k+n.length+40));if((cap||sp)&&!sch)ok=true}
+    if(ok){seen[nl]=1;out.push(n)}});return out}
 
 /* ---------- custom content (items, spells, feats) shared as a file ---------- */
 function customData(){DB.custom=DB.custom||{items:[],spells:[],feats:[]};['items','spells','feats'].forEach(function(k){if(!Array.isArray(DB.custom[k]))DB.custom[k]=[]});return DB.custom}

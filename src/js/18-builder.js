@@ -400,7 +400,7 @@ function makeChar(){
     if(cd.id==='wizard')sc.sp.forEach(function(n){addSpellTo(c,n,sc.pr.indexOf(n)>=0?1:0)});
     else if(pl.known)sc.sp.forEach(function(n){addSpellTo(c,n,1)});
     else sc.pr.forEach(function(n){addSpellTo(c,n,1)})}
-  lineageSpells(spEd(),ids,W.lvl).forEach(function(x){addSpellTo(c,x[0],1)});
+  lineageSpells(spEd(),ids,W.lvl).forEach(function(x){addSpellTo(c,x[0],1);c.sp.list.forEach(function(s){if(s.n===x[0]){s.tags=uniq((s.tags||[]).concat(['Racial']));s.from=s.from||sp.name}})});
   syncClasses(c);
   DB.chars[c.id]=c;DB.active=c.id;DB.tip=1;if(DB.drafts)delete DB.drafts[W.did];S=c;HOME=false;TAB='combat';MOD=null;W=null;touch();paintModal();render(false);
   show(c.name,'Created','Level '+c.level+' '+c.cls+', '+c.hp.max+' HP, AC '+calcAC(),'')}
