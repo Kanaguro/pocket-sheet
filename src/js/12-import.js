@@ -46,10 +46,10 @@ function importOriginal(o){
     if(list.length||tot){c.sp.ab=sps.ability||(cd&&cd.sc?cd.sc.ab:'int');c.sp.type='manual';
       for(i=1;i<=9;i++){var m2=N(r.slots&&r.slots['max'+i]);c.sp.man[i-1]=m2;c.sp.used[i-1]=Math.max(0,m2-N(r.slots&&r.slots[i]))}
       if(cd&&cd.sc&&cd.sc.kind!=='pact'&&c.classes.length){try{var au=autoSlotsFor(c.classes,ed).slots;if(au.join()===c.sp.man.join())c.sp.type='auto'}catch(x){}}}
-    var ft=[],seen={};function addf(n,d){n=stripTags(n||'');if(!n||seen[n])return;seen[n]=1;ft.push({n:n,d:entText(d).slice(0,1500)})}
-    (r.classFeatures||[]).forEach(function(lvl,li){if(li+1>c.level)return;(lvl||[]).forEach(function(f){var fl=N(f.level!=null?f.level:f.lvl);if(fl>c.level)return;addf(f.name,f.entries)})});
-    (r.raceFeats||[]).forEach(function(f){addf(f.name,f.entries)});(r.feats||[]).forEach(function(f){addf(f.name,f.entries)});
-    if(r.bgFeatureTitle)addf(r.bgFeatureTitle,r.bgFeature);
+    var ft=[],seen={};function addf(n,d,cat){n=stripTags(n||'');if(!n||seen[n])return;seen[n]=1;ft.push({n:n,d:entText(d).slice(0,1500),cat:cat||'other',by:'auto'})}
+    (r.classFeatures||[]).forEach(function(lvl,li){if(li+1>c.level)return;(lvl||[]).forEach(function(f){var fl=N(f.level!=null?f.level:f.lvl);if(fl>c.level)return;addf(f.name,f.entries,'class')})});
+    (r.raceFeats||[]).forEach(function(f){addf(f.name,f.entries,'species')});(r.feats||[]).forEach(function(f){addf(f.name,f.entries,'feat')});
+    if(r.bgFeatureTitle)addf(r.bgFeatureTitle,r.bgFeature,'bg');
     c.feats=ft;
     c.res=((r.basicCombat&&r.basicCombat.customResources)||[]).map(function(q){
       if(q.kind==='info'||!N(q.max))return{n:q.title||'Resource',v:String(q.value!=null&&q.value!==''?q.value:N(q.current)),custom:1};

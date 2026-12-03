@@ -12,7 +12,7 @@ Edit the files in `src/`, then run `node build.js`. It writes `www/index.html`, 
   - 13 to 17: 2014/2024 data loading and mixing, spell slots, ability helpers, bindings and popup plumbing.
   - 18: the character builder.
   - 19 to 22: equipment and the gear browser, feature choices and spell picks, level up, and the spell browser.
-  - 22z: v1.3 features (note lists, item tags, attunement, feature sections, feat picker, spell tags, custom content).
+  - 22z: v1.3 features (note lists, item tags, attunement, feature sections, feat picker, spell tags, custom content), v1.41 drop 1 (Gear tab, grouped Features, compact spells + use pips, back button, defenses + senses, portrait, feat spell picks, Custom/Edited/Picked marks, DM check, gear warnings).
   - 23: tap handlers. It closes the app's wrapper, so new code files must sort before it.
 
 ## Data tools (tools/)

@@ -37,7 +37,7 @@ function syncAP(c){if(!c||!c.sp||!c.sp.list)return;
   c.sp.list.forEach(function(x){have[x.n]=x});
   want.forEach(function(n){var e=have[n];
     if(e){if(!e.ap)e.ap=2;if(N(e.lv)>0)e.prep=1}
-    else{var d=findSpell(n,c.ed);if(!d)return;var ne=spellEntryFor(c.ed,n,1);ne.ap=1;c.sp.list.push(ne)}})}
+    else{var d=findSpell(n,c.ed);if(!d)return;var ne=spellEntryFor(c.ed,n,1);ne.ap=1;ne.by='auto';c.sp.list.push(ne)}})}
 function syncClasses(c){
   c=c||S;var cs=c.classes;if(!cs.length)return;
   var L=0,names=[],subs=[],pools={},ed=c.ed;

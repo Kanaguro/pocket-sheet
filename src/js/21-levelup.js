@@ -58,12 +58,14 @@ function luApply(){
     var add=['Gained from multiclassing into '+cd.name+': '+(cd.mpro.length?cd.mpro.join(', '):'no new proficiencies')+'.'];
     S.prof=(S.prof?S.prof+'\n':'')+add.join(' ');
     U.mk.forEach(function(s){S.skills[s]=Math.max(1,N(S.skills[s]))})}
+  var nF0=S.feats.length,nS0=S.sp.list.length,nI0=S.items.length;
   var ab0={};ABILS.forEach(function(x){ab0[x]=N(S.ab[x])});var hp0=N(S.hp.max);
   var sRows=[];
   var slotOld=null;try{slotOld=autoSlotsFor(S.classes.filter(function(k){return k.lvl>0}),ed).slots}catch(x){}
   ent.lvl=r.nl;if(r.needSub&&U.sub)ent.sub=U.sub;
   S.ab=r.ab;S.hp.max=N(S.hp.max)+r.hp;S.hp.cur=N(S.hp.cur)+r.hp;
   r.feats.forEach(function(f){S.feats.push(f)});
+  if(r.key)asiFeatSpells(S,U.asi[r.key],srdEd('u'));
   S.xp=Math.max(N(S.xp),XPT[r.tot-1]);
   var langBefore=(S.langs||[]).length;
   applyChoices(S,r.ed||ed,r.chs,U.ch);
@@ -87,6 +89,8 @@ function luApply(){
   var sd=slotDiff(r);if(sd.length)rows.push(['Spell slots',sd.map(function(x){return{t:x}})]);
   if(r.sp){var nw=[];U.spc.cn.forEach(function(n){nw.push({t:n,d:'Cantrip'})});U.spc.sp.forEach(function(n){nw.push({t:n,d:r.sp.isW?'Added to spellbook':'Spell known'})});U.spc.pr.forEach(function(n){nw.push({t:n,d:'Prepared'})});
     if(nw.length)rows.push(['New spells',nw])}
+  var fsn=S.sp.list.slice(nS0).filter(function(x){return x.from});if(fsn.length)rows.push(['Spells from feats',fsn.map(function(x){return{t:x.n,d:'From '+x.from+(N(x.uses)?' · '+N(x.uses)+' free cast per '+String(x.rech||'rest').toLowerCase():'')}})]);
+  markBy(S.feats,nF0,'auto');markBy(S.sp.list,nS0,'auto');markBy(S.items,nI0,'auto');
   SUM={title:'Level '+r.tot+' reached',sub:cd.name+' '+r.nl+'. Here is everything that was added to your sheet.',rows:rows};
   U=null;touch();render();MOD='sum';paintModal()}
 function slotDiff(r){var out=[];

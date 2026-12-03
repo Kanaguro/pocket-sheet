@@ -58,7 +58,7 @@ function gearMatch(e,cat){
   if(cat==='t')return tool;if(cat==='g')return e.k==='g'&&!e.ct&&!tool&&!e.r;return true}
 function gearRows(){
   var q=(GB.q||'').trim().toLowerCase(),E={},ids=[];
-  ['2014','2024'].forEach(function(y){var EY=srd(y).E;Object.keys(EY).forEach(function(id){var e=EY[id];if(!gearMatch(e,GB.cat)||(q&&e.n.toLowerCase().indexOf(q)<0))return;var k=y===S.ed?id:y+':'+id;E[k]={e:e,y:y};ids.push(k)})});
+  ['2014','2024'].forEach(function(y){var EY=srd(y).E;Object.keys(EY).forEach(function(id){var e=EY[id];if(/^\d+ Gp -$/.test(e.n)||(GB.yr&&GB.yr!==y)||!gearMatch(e,GB.cat)||(q&&e.n.toLowerCase().indexOf(q)<0))return;var k=y===S.ed?id:y+':'+id;E[k]={e:e,y:y};ids.push(k)})});
   ids.sort(function(a,b){return E[a].e.n.localeCompare(E[b].e.n)||E[a].y.localeCompare(E[b].y)});
   return '<div class="note">'+ids.length+' items. Coins: '+N(S.coins.gp)+' gp, '+N(S.coins.sp)+' sp, '+N(S.coins.cp)+' cp'+(N(S.coins.pp)||N(S.coins.ep)?' (+ pp/ep)':'')+'</div>'
     +ids.slice(0,GB.n).map(function(id){var e=E[id].e,y=E[id].y;
@@ -67,7 +67,7 @@ function gearRows(){
 function gearHTML(){
   var cats=[['all','All'],['w','Weapons'],['a','Armor'],['m','Magic items'],['p','Packs'],['g','Gear'],['t','Tools']];
   return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="Browse gear"><div class="sh-h"><h3>Gear</h3><button class="btn" data-act="close">Done</button></div>'
-    +'<div class="chips">'+cats.map(function(c){return '<button class="chip'+(GB.cat===c[0]?' on':'')+'" data-act="gcat" data-v="'+c[0]+'" aria-pressed="'+(GB.cat===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'
+    +'<div class="chips">'+cats.map(function(c){return '<button class="chip'+(GB.cat===c[0]?' on':'')+'" data-act="gcat" data-v="'+c[0]+'" aria-pressed="'+(GB.cat===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'+yrChips('gyr',GB.yr)
     +'<label class="fld"><span>Search</span><input data-g="q" type="text" value="'+esc(GB.q)+'" placeholder="Name" autocomplete="off"></label>'
     +'<p class="hint">Add puts the item on your sheet. Take the gold out of your coins yourself on the Gear tab. Weapons also create an attack. Tap the circle on armor to equip it and update AC. Items from both 2014 and 2024 are listed, tagged by year.</p><div id="gres">'+gearRows()+'</div></div>'}
 function paintGres(){var n=$('#gres');if(n)n.innerHTML=gearRows()}
@@ -76,7 +76,7 @@ function itemStat(t){var e=eGet(S,itemRefOf(t)),x='';if(e&&e.k==='m')x=[e.r,e.at
   else if(e&&e.k==='w')x=e.d+' '+String(e.dt).toLowerCase()+(e.th?' ('+e.th+' two-handed)':'');
   var nl=Array.isArray(t.noteL)?t.noteL.length:0,nt=nl?nl+(nl===1?' note':' notes'):'';
   return (x?' · '+esc(x):'')+(nt?' · '+esc(nt):'')}
-function itemRefOf(t){var E=srd(S.ed).E;if(!t)return '';if(t.ref&&eGet(S,t.ref))return t.ref;
+function itemRefOf(t){var E=srd(S.ed).E;if(!t)return '';if(t.ref&&eGet(S,t.ref))return t.ref;var byN=itemByName(t.n);if(byN){var bp=edSplit(byN);return bp[0]===S.ed?bp[1]:byN}
   var s=String(t.n||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/^\s*\d+\s*x?\s+/,'').replace(/\s*[x×]\s*\d+\s*$/,'').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   if(!s)return '';if(E[s])return s;if(/s$/.test(s)&&E[s.slice(0,-1)])return s.slice(0,-1);if(E[s+'s'])return s+'s';
   var best='';Object.keys(E).forEach(function(k){if(k.length>best.length&&(s.indexOf(k+'-of-')===0||s.indexOf(k+'-')===0||s.slice(-k.length-1)==='-'+k))best=k});

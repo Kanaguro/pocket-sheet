@@ -178,7 +178,7 @@ function wizIssues(){
 function wStepBlocked(n){var is=wizIssues();for(var i=0;i<is.length;i++)if(is.st[i]===n)return true;return false}
 function wS0(){
   return '<p class="hint">Every list in the builder shows both the 2014 and 2024 versions, tagged by year, and each pick follows the rules of its own year. Ability score increases come from a 2014 species, or from your background when you pick a 2024 species or a 2024 background.</p>'
-    +'<div class="grid2">'+cinp('w','name','Character name *',W.name,false,' required')+cinp('w','player','Player (optional)',W.player)+csel('w','align','Alignment *',['Lawful Good','Neutral Good','Chaotic Good','Lawful Neutral','True Neutral','Chaotic Neutral','Lawful Evil','Neutral Evil','Chaotic Evil'].map(function(x){return[x,x]}),W.align)+cinp('w','lvl','Starting level * (1 to 20)',W.lvl,true,' required min="1" max="20"')+'</div>'
+    +'<div class="grid2">'+'<div class="wname">'+cinp('w','name','Character name *',W.name,false,' required')+'<button class="btn" data-act="wrname" aria-label="Random name">Random</button></div>'+cinp('w','player','Player (optional)',W.player)+csel('w','align','Alignment *',['Lawful Good','Neutral Good','Chaotic Good','Lawful Neutral','True Neutral','Chaotic Neutral','Lawful Evil','Neutral Evil','Chaotic Evil'].map(function(x){return[x,x]}),W.align)+cinp('w','lvl','Starting level * (1 to 20)',W.lvl,true,' required min="1" max="20"')+'</div>'
     +'<p class="hint">Starting above level 1 uses average hit points and asks for each ability score improvement and feature choice. You can also start at 1 and use Level up later.</p>'
     +'<div class="btns" style="margin-top:14px"><button class="btn" data-act="blanksheet">Skip the builder: blank sheet</button></div>'}
 
@@ -201,7 +201,7 @@ function wS1(){
   if(spEd()==='2024'&&sp.tr.indexOf('keen-senses')>=0)h+=csel('w','ksk','Keen Senses skill',[['Insight','Insight'],['Perception','Perception'],['Survival','Survival']],W.ksk);
   if(sp.anc)h+=csel('w','anc','Draconic ancestry',sp.anc.map(function(id){return[id,(D.T[id]||[id])[0].replace(/^Draconic Ancestry \(|\)$/g,'')]}),W.anc);
   if(sp.tc)h+=csel('w','tool','Tool proficiency',sp.tc.from.map(function(x){return[x,x]}),W.tool);
-  if(spEd()==='2024'&&sp.tr.indexOf('versatile')>=0){var fo=Object.keys(D.FT).filter(function(id){return D.FT[id].t==='origin'}).map(function(id){return[id,D.FT[id].n]});h+=csel('w','spfeat','Origin feat (Versatile)',fo,W.spfeat)}
+  if(spEd()==='2024'&&sp.tr.indexOf('versatile')>=0){var fo=Object.keys(D.FT).filter(function(id){return D.FT[id].t==='origin'}).map(function(id){return[id,D.FT[id].n]});h+=csel('w','spfeat','Origin feat (Versatile)',fo,W.spfeat)+(W.spfeat?featSpellUI('w~vf',D.FT[W.spfeat],spEd(),''):'')}
   h+='<h4>Full trait text</h4>'+sp.tr.concat(sb?sb.tr:[]).map(function(id){var t=D.T[id]||[id,''];return '<details><summary>'+esc(t[0])+'</summary><p class="txt">'+esc(clean(t[1])||'No description in the SRD data.')+'</p></details>'}).join('');
   return h}
 
@@ -234,7 +234,7 @@ function wS3(){
   else if(bg.srd){var o=bg.srd,sug=[];if(o.sk&&o.sk.length)sug.push((o.skc?'choose '+o.skc+' skills from ':'skills ')+o.sk.join(', '));if(o.tools&&o.tools.length)sug.push('tools '+o.tools.join(', '));if(o.lang)sug.push(o.lang+' language(s)');
     h+='<div class="card"><b>'+esc(o.name)+'</b><p class="hint" style="margin:0">Book proficiencies (not applied, use them as ideas for your 2 picks): '+esc(sug.join(' · ')||'none')+'.</p></div>'
     +benList((function(){var it=[];if(o.ft)it.push([o.ft[0]+':',firstSent(o.ft[1],140)]);if(o.feat){var f0=D.FT[o.feat.id];it.push(['Origin feat:',o.feat.n+(f0?' - '+firstSent(f0.d,110):'')])}it.push(['Starting equipment','kept, picked on the Gear step']);return it})())
-    +(o.ft?'<details><summary>Feature: '+esc(o.ft[0])+'</summary><p class="txt">'+esc(clean(o.ft[1]))+'</p></details>':'')+(o.feat?'<details><summary>Origin feat: '+esc(o.feat.n)+'</summary><p class="txt">'+esc(clean((D.FT[o.feat.id]||{}).d||''))+'</p></details>':'')}
+    +(o.ft?'<details><summary>Feature: '+esc(o.ft[0])+'</summary><p class="txt">'+esc(clean(o.ft[1]))+'</p></details>':'')+(o.feat?'<details><summary>Origin feat: '+esc(o.feat.n)+'</summary><p class="txt">'+esc(clean((D.FT[o.feat.id]||{}).d||''))+'</p></details>':'')+(o.feat?featSpellUI('w~bg',D.FT[o.feat.id],bgEd(),o.feat.note):'')}
   h+='<h4>Background proficiencies: pick 2</h4><p class="hint">Each pick can be a skill, a tool, a vehicle, one simple weapon, one martial weapon, or a language. Example: a farmer takes Nature and Animal Handling; a sailor takes cartographer tools and water vehicles.</p>';
   var taken=W.sk.concat(W.spk,W.ksk?[W.ksk]:[]);
   W.bp.forEach(function(x,i){
@@ -247,7 +247,7 @@ function wS3(){
     if(!(bg.srd&&bg.srd.ab))h+='<p class="hint">This background has no listed scores, so pick any.</p>';
     h+='<h4>Ability increases</h4><div class="chips">'+[['21','+2 and +1'],['111','+1, +1, +1']].map(function(m){return '<button class="chip'+(W.bgmode===m[0]?' on':'')+'" data-act="wbgm" data-a="'+m[0]+'" aria-pressed="'+(W.bgmode===m[0])+'">'+m[1]+'</button>'}).join('')+'</div>'
       +(W.bgmode==='21'?csel('w','bga.0','+2 to',pool,W.bga[0])+csel('w','bga.1','+1 to',pool,W.bga[1]):csel('w','bga.0','+1 to',pool,W.bga[0])+csel('w','bga.1','+1 to',pool,W.bga[1])+csel('w','bga.2','+1 to',pool,W.bga[2]))
-    +(bg.fpick?csel('w','bgf','Origin feat ('+(bg.fpick==='dark-gift'?'a Dark Gift':bg.fpick)+')',Object.keys(D.FT).filter(function(k){return k.slice(-bg.fpick.length-1)==='-'+bg.fpick}).map(function(k){return[k,D.FT[k].n]}),W.bgf):'')}
+    +(bg.fpick?csel('w','bgf','Origin feat ('+(bg.fpick==='dark-gift'?'a Dark Gift':bg.fpick)+')',Object.keys(D.FT).filter(function(k){return k.slice(-bg.fpick.length-1)==='-'+bg.fpick}).map(function(k){return[k,D.FT[k].n]}),W.bgf):'')+(bg.fpick&&W.bgf?featSpellUI('w~bgf',D.FT[W.bgf],bgEd(),''):'')}
   return h+guildHTML()}
 
 function wS4(){
@@ -400,8 +400,13 @@ function makeChar(){
     if(cd.id==='wizard')sc.sp.forEach(function(n){addSpellTo(c,n,sc.pr.indexOf(n)>=0?1:0)});
     else if(pl.known)sc.sp.forEach(function(n){addSpellTo(c,n,1)});
     else sc.pr.forEach(function(n){addSpellTo(c,n,1)})}
+  for(var fl=1;fl<=W.lvl;fl++)if(slotKind(ed,cd,fl))asiFeatSpells(c,W.asi[cd.id+':'+fl],ed);
+  if(bg.feat)featSpellApply(c,Dbg.FT[bg.feat.id],bgEd(),W.bgfs,bg.feat.note);
+  if(bg.fpick&&W.bgf)featSpellApply(c,Dbg.FT[W.bgf],bgEd(),W.bgffs,'');
+  if(spEd()==='2024'&&sp.tr.indexOf('versatile')>=0&&W.spfeat)featSpellApply(c,Dsp.FT[W.spfeat],spEd(),W.vffs,'');
   lineageSpells(spEd(),ids,W.lvl).forEach(function(x){addSpellTo(c,x[0],1);c.sp.list.forEach(function(s){if(s.n===x[0]){s.tags=uniq((s.tags||[]).concat(['Racial']));s.from=s.from||sp.name}})});
   syncClasses(c);
+  markBy(c.feats,0,'auto');markBy(c.sp.list,0,'auto');markBy(c.items,0,'auto');
   DB.chars[c.id]=c;DB.active=c.id;DB.tip=1;if(DB.drafts)delete DB.drafts[W.did];S=c;HOME=false;TAB='combat';MOD=null;W=null;touch();paintModal();render(false);
   show(c.name,'Created','Level '+c.level+' '+c.cls+', '+c.hp.max+' HP, AC '+calcAC(),'')}
 

@@ -45,7 +45,7 @@ function itemShown(t){var q=IF.q.trim().toLowerCase(),tags=itemTagsAll(t);
 function itemRows(){if(!S.items.length)return '<p class="empty">Nothing carried. Tap Browse gear to add items.</p>';
   var out=S.items.map(function(t,i){if(!itemShown(t))return '';var tags=itemTagsAll(t).slice(0,3),st=itemStat(t);
     return '<div class="irow'+(N(t.att)?' att':'')+'">'+dot('items.'+i+'.eq',N(t.eq),'Equipped')
-      +'<button class="iname" data-act="ginfo" data-lp="i'+i+'" data-id="'+itemRefOf(t)+'" data-i="'+i+'"><b>'+esc(t.n||'New item')+(N(t.att)?' <span class="tag att">attuned</span>':'')+'</b><small>'+(N(t.q)!==1?'×'+N(t.q)+' · ':'')+(st?st.replace(/^ · /,''):'')+(tags.length?(st?' · ':'')+esc(tags.join(', ')):'')+'</small></button>'
+      +'<button class="iname" data-act="ginfo" data-lp="i'+i+'" data-id="'+itemRefOf(t)+'" data-i="'+i+'"><b>'+esc(t.n||'New item')+(N(t.att)?' <span class="tag att">attuned</span>':'')+provBadge('it',t)+itemWarn(t)+'</b><small>'+(N(t.q)!==1?'×'+N(t.q)+' · ':'')+(st?st.replace(/^ · /,''):'')+(tags.length?(st?' · ':'')+esc(tags.join(', ')):'')+'</small></button>'
       +'<div class="qmini"><button class="bn" data-act="step" data-p="items.'+i+'.q" data-d="-1" data-min="0" data-max="9999" aria-label="Less '+esc(t.n||'item')+'">−</button><b>'+N(t.q)+'</b><button class="bn" data-act="step" data-p="items.'+i+'.q" data-d="1" data-min="0" data-max="9999" aria-label="More '+esc(t.n||'item')+'">+</button></div></div>'
       +delBar('i'+i,'items',i,t.n||'this item')}).join('');
   return out||'<p class="empty">No items match.</p>'}
@@ -61,24 +61,39 @@ function itemSheetMine(i){var t=S.items[i],ib='items.'+i+'.',auto=itemAutoTags(t
 
 /* ---------- feature categories ---------- */
 var FCATS=[['class','Class features'],['species','Species traits'],['feat','Feats'],['bg','Background'],['other','Other']];
-var SPT=null;
-function speciesTraitNames(){if(SPT)return SPT;SPT={};['2014','2024'].forEach(function(y){var T=srd(y).T||{};Object.keys(T).forEach(function(k){var t=T[k];if(t&&t[0])SPT[String(t[0]).toLowerCase()]=1})});return SPT}
-function featCat(f){if(f.cat)return f.cat;var n=String(f.n||'');
+var FNAMES=null;
+function fnorm(n){return String(n||'').toLowerCase().replace(/^feat:\s*/,'').replace(/\s*\((?:[^()]*|\([^()]*\))*\)\s*$/,'').replace(/[’']/g,"'").trim()}
+function featNameSets(){if(FNAMES)return FNAMES;var R={cls:{},ft:{},sp:{},bg:{}};
+  ['2014','2024'].forEach(function(y){var D=srd(y),F=D.F||{};
+    (D.classes||[]).forEach(function(c){Object.keys(c.lv||{}).forEach(function(L){((c.lv[L]||{}).f||[]).forEach(function(id){if(F[id])R.cls[fnorm(F[id][0])]=1})});
+      (c.subs||[]).forEach(function(sb){R.cls[fnorm(sb.name)]=1;Object.keys(sb.lv||{}).forEach(function(L){(sb.lv[L]||[]).forEach(function(id){if(F[id])R.cls[fnorm(F[id][0])]=1})})})});
+    Object.keys(D.FT||{}).forEach(function(k){R.ft[fnorm(D.FT[k].n)]=1});
+    Object.keys(D.T||{}).forEach(function(k){var t=D.T[k];if(t&&t[0])R.sp[fnorm(t[0])]=1});
+    (D.backgrounds||[]).forEach(function(b){R.bg[fnorm(b.name)]=1;if(b.ft&&b.ft[0])R.bg[fnorm(b.ft[0])]=1})});
+  return FNAMES=R}
+function speciesTraitNames(){return featNameSets().sp}
+function featCat(f){if(f.cat)return f.cat;var n=String(f.n||''),k=fnorm(n),R=featNameSets();
   if(/^feat:/i.test(n)||/\bfeat\b.*\(background\)/i.test(n))return 'feat';
   if(/\(background( feature)?\)\s*$/i.test(n))return 'bg';
-  if(/^(Fighting Style|Weapon Mastery|Metamagic|Invocation|Eldritch Invocation|Maneuver|Subclass|Expertise|Pact Boon):/i.test(n))return 'class';
+  if(/^(Fighting Style|Weapon Mastery|Metamagic|Invocation|Eldritch Invocation|Maneuver|Subclass|Expertise|Pact Boon|Spellcasting|Ability Score Improvement|Optional Rule|ASI)\b/i.test(n))return 'class';
   if(/\([^()]*(?:\([^()]*\))?[^()]*\s\d{1,2}\)\s*$/.test(n))return 'class';
-  if(speciesTraitNames()[n.toLowerCase()])return 'species';
+  if(S&&S.bg&&k===fnorm(S.bg))return 'bg';
+  if(R.ft[k])return 'feat';if(R.sp[k])return 'species';if(R.bg[k])return 'bg';if(R.cls[k])return 'class';
+  if(S&&S.race&&k.indexOf(fnorm(S.race).split(' ').pop())===0)return 'species';
   return 'other'}
 function featRow(t,i){var o=isOpen('f'+i),first=clean(t.d||'').replace(/\s+/g,' ').slice(0,70);
-  return '<div class="item"><button class="who2" data-act="opn" data-lp="f'+i+'" data-id="f'+i+'" aria-expanded="'+o+'"><b>'+esc(t.n||'New feature')+'</b>'+featTag(t.n)+(o?'':'<small>'+esc(first)+(t.d&&t.d.length>70?'…':'')+'</small>')+'</button>'
-    +delBar('f'+i,'feats',i,t.n||'this feature')+(o?'<div class="line">'+fld('feats.'+i+'.n','Feature or feat',{c:'grow'})+sel('feats.'+i+'.cat','Section',FCATS,{c:'s2'})+'</div>'+area('feats.'+i+'.d','Details (hold to edit)',6,1):'')+'</div>'}
-function featSec(cat,title){var idx=[];S.feats.forEach(function(f,i){if(featCat(f)===cat)idx.push(i)});
-  var extra='<span class="btns"><span class="note">'+idx.length+'</span>'+(cat==='feat'?'<button class="btn" data-act="fpick">Pick a feat</button>':'')+'<button class="btn pri" data-act="fadd" data-c="'+cat+'">Add</button></span>';
-  return sec(title,extra,'<div class="list" id="L-feats-'+cat+'">'+idx.map(function(i){return featRow(S.feats[i],i)}).join('')+'</div>')}
+  return '<div class="item"><button class="who2" data-act="opn" data-lp="f'+i+'" data-id="f'+i+'" aria-expanded="'+o+'"><b>'+esc(t.n||'New feature')+provBadge('ft',t)+'</b>'+featTag(t.n)+(o?'':'<small>'+esc(first)+(t.d&&t.d.length>70?'…':'')+'</small>')+'</button>'
+    +delBar('f'+i,'feats',i,t.n||'this feature')+(o?'<div class="line">'+fld('feats.'+i+'.n','Feature or feat',{c:'grow'})+sel('feats.'+i+'.cat','Section',FCATS,{c:'s2'})+'</div>'+area('feats.'+i+'.d','Details (hold to edit)',6,1)+'<div class="btns"><button class="btn" data-act="fhide" data-i="'+i+'">'+(t.hid?'Unhide':'Hide from sheet')+'</button></div>':'')+'</div>'}
+function featSec(){var G={};FCATS.forEach(function(c){G[c[0]]=[]});var nh=0;S.feats.forEach(function(f,i){if(f.hid&&!FSH){nh++;return}var c=featCat(f);(G[c]||G.other).push(i)});
+  var extra='<span class="btns"><button class="btn" data-act="fpick">Pick a feat</button></span>';
+  var body=FCATS.map(function(c){var idx=G[c[0]],o=isOpen('fg'+c[0]);if(!idx.length&&c[0]!=='feat')return '';
+    return '<div class="fgrp"><div class="fgh"><button class="fgt" data-act="opn" data-id="fg'+c[0]+'" aria-expanded="'+o+'"><span class="fgi">'+(o?'−':'+')+'</span>'+esc(c[1])+' <span class="note">'+idx.length+'</span></button><button class="btn" data-act="fadd" data-c="'+c[0]+'" aria-label="Add to '+esc(c[1])+'">+ Add</button></div>'
+      +(o?'<div class="list" id="L-feats-'+c[0]+'">'+(idx.length?idx.map(function(i){return featRow(S.feats[i],i)}).join(''):'<p class="empty">None yet. Tap Pick a feat.</p>')+'</div>':'')+'</div>'}).join('');
+  return sec('Features','',extra+body+(nh||FSH?'<p class="hint"><button class="lnk" data-act="fshow">'+(FSH?'Hide hidden features':'Show hidden ('+nh+')')+'</button></p>':''))}
+var FSH=0;
 
 /* ---------- feat picker ---------- */
-var FP={q:'',sel:'',ab:''};
+var FP={q:'',sel:'',ab:'',fs:null};
 function fpList(){var q=FP.q.trim().toLowerCase(),r=[];
   ['2014','2024'].forEach(function(y){var FT=srd(y).FT;Object.keys(FT).forEach(function(id){var f=FT[id];if(q&&f.n.toLowerCase().indexOf(q)<0)return;r.push([y+':'+id,f,y])})});
   r.sort(function(a,b){return a[1].n.localeCompare(b[1].n)||a[2].localeCompare(b[2])});return r}
@@ -92,8 +107,8 @@ function fpHTML(){var L=fpList(),sel=FP.sel?featById(S.ed,FP.sel):null;
       +(preT?'<p class="note">Prerequisite: '+esc(preT)+'</p>':'')+(sel.t?'<p class="note">Category: '+esc(sel.t)+'</p>':'')
       +'<p class="txt">'+esc(clean(sel.d))+'</p>'
       +(ao.length?'<label class="fld"><span>Ability score +1</span><select data-fp="ab"><option value="">Do not change my scores</option>'+ao.map(function(a){return '<option value="'+a+'"'+(FP.ab===a?' selected':'')+'>'+AN[a]+' ('+N(S.ab[a])+' → '+Math.min(20,N(S.ab[a])+1)+')</option>'}).join('')+'</select></label>':'')
-      +(function(){var fs=featSpells(sel);FP.sp=FP.sp||{};return fs.length?'<h4>Spells this feat gives</h4><div class="chips">'+fs.map(function(n){var on=FP.sp[n]!==0;return '<button class="chip'+(on?' on':'')+'" data-act="fpsp" data-n="'+esc(n)+'" aria-pressed="'+on+'">'+esc(n)+'</button>'}).join('')+'</div><p class="hint">Selected spells are added to your Spells, tagged Granted and marked as from this feat.</p>':''})()
-      +'<p class="hint">Adds the feat to your Feats with its full text'+(ao.length?' and raises the score you pick (max 20)':'')+'. Other choices in the text (skills, spells) are yours to note down.</p>'
+      +featSpellUI('fp',sel,y,'')
+      +'<p class="hint">Adds the feat to your Feats with its full text'+(ao.length?' and raises the score you pick (max 20)':'')+'. Other choices in the text (skills, tools) are yours to note down.</p>'
       +'<div class="sh-f"><button class="btn pri" data-act="fpadd">Add feat</button></div></div>'}
   return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="Pick a feat"><div class="sh-h"><h3>Pick a feat</h3><button class="btn" data-act="close">Done</button></div>'
     +'<label class="fld"><span>Search</span><input data-fp="q" type="text" value="'+esc(FP.q)+'" placeholder="Feat name" autocomplete="off"></label>'
@@ -155,3 +170,161 @@ function mdTxt(t){var lines=clean(t).split('\n'),out='',tb=[];
   function flush(){if(!tb.length)return;var rows=tb.filter(function(r){return !/^\|?\s*:?-{2,}/.test(r)}).map(function(r){return r.replace(/^\||\|$/g,'').split('|').map(function(c){return c.trim()})});
     out+='<div class="tbl"><table>'+rows.map(function(r,i){return '<tr>'+r.map(function(c){return(i?'<td>':'<th>')+esc(c)+(i?'</td>':'</th>')}).join('')+'</tr>'}).join('')+'</table></div>';tb=[]}
   lines.forEach(function(l){if(/^\s*\|/.test(l))tb.push(l.trim());else{flush();if(/\(table\)\s*$/i.test(l)){out+='<h4>'+esc(l.replace(/\s*\(table\)\s*$/i,''))+'</h4>';return}if(l.trim())out+='<p class="txt">'+esc(l).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')+'</p>'}});flush();return out}
+
+/* compact spell row: prep dot, name + short line, uses pips or Cast */
+function spUsePips(s,i){var u=N(s.uses),us=Math.min(u,N(s.used)),h='';for(var j=0;j<u;j++)h+='<button class="pip sq '+(j<u-us?'av':'')+'" data-act="suse" data-i="'+i+'" data-j="'+j+'" aria-pressed="'+(j<u-us)+'" aria-label="'+esc(s.n)+' use '+(j+1)+(j<u-us?', available':', used')+'"></button>';return '<div class="pips spu">'+h+'</div>'}
+function spRowC(s,i,g,has){var tg=spTagsOf(s).slice(0,2),brief=spellBrief(has).split(' · ').slice(0,3).join(' · ');
+  var badges=(s.ap?'<span class="tag ap">AP</span>':'')+tg.map(function(t){return '<span class="tag mine">'+esc(t)+'</span>'}).join('')+provBadge('sp',s)+(has.cc||s.conc?'<span class="tag">C</span>':'')+(has.ri?'<span class="tag">R</span>':'');
+  var lead=g&&!s.ap?'<button class="dot'+(N(s.prep)?' d1':'')+'" data-act="tog" data-p="sp.list.'+i+'.prep" aria-pressed="'+(!!N(s.prep))+'" aria-label="Prepared: '+esc(s.n)+'"></button>':'<span class="dot ghost" aria-hidden="true"></span>';
+  var right=N(s.uses)?spUsePips(s,i):(g?'<button class="btn sm" data-act="cast" data-lv="'+g+'">Cast</button>':'');
+  return '<div class="srowc">'+lead+'<button class="iname" data-act="sinfo"'+(s.ap?'':' data-lp="s'+i+'"')+' data-n="'+esc(s.n)+'"><b>'+esc(s.n.replace(/\s\((?:2014|2024)\)$/,''))+' '+badges+'</b><small>'+esc(brief)+(s.from?' · from '+esc(s.from):'')+'</small></button>'+right+'</div>'+(s.ap?'':delBar('s'+i,'sp.list',i))}
+function spUsesStrip(){var L=[];S.sp.list.forEach(function(s,i){if(N(s.uses))L.push(i)});if(!L.length)return '';
+  return '<div class="card usestrip"><b>Limited-use spells</b>'+L.map(function(i){var s=S.sp.list[i];return '<div class="line"><span class="grow">'+esc(s.n.replace(/\s\((?:2014|2024)\)$/,''))+(s.rech?' <small class="note">'+esc(s.rech)+'</small>':'')+'</span>'+spUsePips(s,i)+'</div>'}).join('')+'<p class="hint" style="margin:4px 0 0">Tap a box to mark a use. They refill on rests.</p></div>'}
+
+/* phone back button: closes the open popup, then goes back to the character list, instead of quitting the app */
+var NAVD={d:0,ign:0};
+function navSync(){var d=(HOME?0:1)+(MOD?1:0);
+  if(d>NAVD.d){while(NAVD.d<d){try{history.pushState({ps:NAVD.d+1},'')}catch(x){}NAVD.d++}}
+  else if(d<NAVD.d){var n=NAVD.d-d;NAVD.d=d;NAVD.ign++;try{history.go(-n)}catch(x){NAVD.ign--}}}
+window.addEventListener('popstate',function(){if(NAVD.ign>0){NAVD.ign--;return}NAVD.d=Math.max(0,NAVD.d-1);
+  if(MOD){if(MOD==='note'&&NT){var rt=NT.ret;NT=null;touch();if(rt){MOD=rt;NAVD.d++;try{history.pushState({ps:NAVD.d},'')}catch(x){}paintModal();render();return}}MOD=null;paintModal();render()}
+  else if(!HOME){HOME=true;render(false)}});
+
+/* defenses: found automatically in feature text, plus your own */
+var DEFK=[['sen','Senses'],['res','Resistances'],['imm','Immunities'],['vul','Vulnerabilities'],['cim','Condition immunities']];
+var DMG='acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder';
+var DCONDS='blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious';
+function defAuto(){var R={sen:{},res:{},imm:{},vul:{},cim:{}},SB={};
+  S.feats.forEach(function(f){var d=' '+String(f.d||'')+' ',src=String(f.n||'').replace(/\s*\((?:[^()]*|\([^()]*\))*\)\s*$/,'');
+    var srx=/\b(darkvision|blindsight|tremorsense|truesight)\b[^.]{0,60}?(\d+)\s*(?:feet|ft)/gi,sm;var sd=' '+String(f.n||'')+' '+d;while((sm=srx.exec(sd))){var sk=sm[1].toLowerCase(),sv=+sm[2];if(!SB[sk]||sv>SB[sk][0])SB[sk]=[sv,src]}
+    function add(k,list){String(list).toLowerCase().split(/,\s*|\s+and\s+|\s+or\s+/).forEach(function(w){w=w.replace(/[^a-z]/g,'');if(!w)return;if(k==='cim'?new RegExp('^('+DCONDS+')$').test(w):new RegExp('^('+DMG+')$').test(w))R[k][w]=R[k][w]||src})}
+    var m,re1=new RegExp('(?:have |gain )?resistance (?:to|against) ((?:(?:'+DMG+')(?:,\\s*|\\s+and\\s+|\\s+or\\s+)?)+) damage','ig');while((m=re1.exec(d)))add('res',m[1]);
+    var re2=new RegExp('resistant to ((?:(?:'+DMG+')(?:,\\s*|\\s+and\\s+)?)+) damage','ig');while((m=re2.exec(d)))add('res',m[1]);
+    var re3=new RegExp('(?:immune to|immunity to) ((?:(?:'+DMG+')(?:,\\s*|\\s+and\\s+)?)+) damage','ig');while((m=re3.exec(d)))add('imm',m[1]);
+    var re4=new RegExp('(?:immune to|immunity to) (?:the )?((?:(?:'+DCONDS+')(?:,\\s*|\\s+and\\s+|\\s+or\\s+)?)+)(?: condition)?','ig');while((m=re4.exec(d)))add('cim',m[1]);
+    var re5=new RegExp('vulnerab(?:le|ility) to ((?:(?:'+DMG+')(?:,\\s*|\\s+and\\s+)?)+) damage','ig');while((m=re5.exec(d)))add('vul',m[1]);
+    var re6=new RegExp('immun[a-z]* to [^.]*?\\bthe ((?:(?:'+DCONDS+')(?:,\\s*|\\s+and\\s+|\\s+or\\s+)?)+) condition','ig');while((m=re6.exec(d)))add('cim',m[1])});
+  Object.keys(SB).forEach(function(k){R.sen[k+' '+SB[k][0]+' ft']=SB[k][1]});
+  return R}
+function defSec(){S.def=S.def||{};var A=defAuto(),any=false;
+  var body=DEFK.map(function(k){var own=(S.def[k[0]]=S.def[k[0]]||[]),auto=Object.keys(A[k[0]]).filter(function(w){return own.map(function(x){return x.toLowerCase()}).indexOf(w)<0&&(S.def.hide||[]).indexOf(k[0]+':'+w)<0});
+    if(!own.length&&!auto.length)return '';any=true;
+    return '<div class="defrow"><small>'+k[1]+'</small><div class="chips">'+auto.map(function(w){return '<button class="chip def auto" data-act="defhide" data-k="'+k[0]+'" data-v="'+w+'" title="From '+esc(A[k[0]][w])+'" aria-label="'+esc(w)+' from '+esc(A[k[0]][w])+', tap to hide">'+esc(w.charAt(0).toUpperCase()+w.slice(1))+' <span class="tag auto">Auto</span></button>'}).join('')
+      +own.map(function(w,i){return '<button class="chip def on" data-act="defdel" data-k="'+k[0]+'" data-i="'+i+'" aria-label="Remove '+esc(w)+'">'+esc(w)+' ×</button>'}).join('')+'</div></div>'}).join('');
+  var add='<div class="line" style="margin-top:8px;align-items:flex-end"><label class="fld s2"><span>Type</span><select id="defk">'+DEFK.map(function(k){return '<option value="'+k[0]+'">'+k[1]+'</option>'}).join('')+'</select></label><label class="fld grow"><span>Add</span><input id="defv" type="text" list="defl" placeholder="e.g. Fire, Poisoned" autocomplete="off"></label><button class="btn" data-act="defadd">Add</button></div><datalist id="defl">'+(DMG+'|'+DCONDS).split('|').map(function(w){return '<option value="'+w.charAt(0).toUpperCase()+w.slice(1)+'">'}).join('')+'</datalist>';
+  return sec('Defenses','',(any?body:'<p class="empty">No resistances, immunities or vulnerabilities.</p>')+'<p class="hint" style="margin:6px 0 0">Auto ones come from your features. Tap one to hide it.'+((S.def.hide||[]).length?' <button class="lnk" data-act="defunhide">Show hidden ('+S.def.hide.length+')</button>':'')+'</p>'+add)}
+
+/* portrait: picked image is cropped square and shrunk so saves stay small */
+function pickPortrait(){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;var fr=new FileReader();
+  fr.onload=function(){var im=new Image();im.onload=function(){var z=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=192;var g=cv.getContext('2d');
+    g.drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,192,192);S.pic=cv.toDataURL('image/jpeg',0.82);touch();render();if(MOD)paintModal()};im.src=String(fr.result)};fr.readAsDataURL(f)};inp.click()}
+
+/* ---------- feat spell picks (Magic Initiate, Fey Touched, Ritual Caster...) ---------- */
+var FSPC={},CLSN=['artificer','bard','cleric','druid','paladin','ranger','sorcerer','warlock','wizard'],SCHN=['abjuration','conjuration','divination','enchantment','evocation','illusion','necromancy','transmutation'],NUMW={a:1,an:1,one:1,two:2,three:3,four:4};
+function wordsIn(s,L){var o=[];String(s||'').toLowerCase().replace(/[^a-z]+/g,' ').split(' ').forEach(function(w){if(L.indexOf(w)>=0&&o.indexOf(w)<0)o.push(w)});return o}
+function pbFor(l){return 2+Math.floor((Math.max(1,N(l))-1)/4)}
+function featPicks(f,y,note){var key=y+'|'+f.n+'|'+(note||'');if(FSPC[key])return FSPC[key];
+  var d=String(f.d||'').replace(/[*_]/g,'').replace(/\s+/g,' '),S2=d.replace(/([.!?])\s+/g,'$1\n').split('\n'),G=[],R={fixed:[],groups:G,pick:null,free:''};
+  S2.forEach(function(s,si){if(s.indexOf('|')>=0)return;var nx=S2[si+1]||'',both=s+' '+nx,m,g;
+    var schOf=function(t){var k=t.match(/from the ([A-Za-z ,]+?) school/i);return k?wordsIn(k[1],SCHN):[]};
+    var listOf=function(t){var k=t.match(/from the ([A-Za-z ,]+?) spell list/i);return k?wordsIn(k[1],CLSN):[]};
+    m=s.match(/\b(?:learn|know)\s+(a|an|one|two|three)\s+([A-Za-z ,]*?)\s*cantrips?\b/i);
+    if(m&&!/different|additional|another/i.test(m[2])){g={lv:0,n:NUMW[m[1].toLowerCase()]||1,cls:wordsIn(m[2],CLSN),sch:[],ri:0,atk:/requires an attack roll/i.test(s)};
+      if(!g.cls.length)g.cls=listOf(s).length?listOf(s):listOf(nx);g.sch=schOf(both);G.push(g)}
+    var re=/\b(a|an|one|two|three)\s+(?:(?:1st-level|level 1)\s+([A-Za-z ]*?)\s*spells?|([A-Za-z ]*?)\s*(?:1st-level|level 1)\s+spells?)\b/ig,k;
+    while((k=re.exec(s))){var mid=(k[2]||'')+(k[3]||'');if(/level|cast|number|additional|another|different/i.test(mid)||/^[^.]{0,40}based on/i.test(s.slice(k.index+k[0].length))||/cast\s*$/i.test(s.slice(Math.max(0,k.index-8),k.index)))continue;
+      g={lv:1,n:NUMW[k[1].toLowerCase()]||1,cls:wordsIn(mid,CLSN),sch:schOf(both),ri:/ritual tag/i.test(both)?1:0,atk:0};
+      if(!g.cls.length)g.cls=listOf(s);if(!g.cls.length&&/(same|that) (spell )?list/i.test(s)&&G.length){g.inh=1;g.cls=G[G.length-1].cls.slice()}G.push(g)}
+    if(/number of level 1 spells equal to your Proficiency Bonus/i.test(s))G.push({lv:1,n:'pb',cls:[],sch:[],ri:/ritual/i.test(s)?1:0,atk:0})});
+  for(var gi=G.length-1;gi>=0;gi--){var gg=G[gi];if(!gg.cls.length&&!gg.sch.length&&!gg.ri&&!gg.atk&&gg.n!=='pb')G.splice(gi,1)}
+  G.forEach(function(g){if(g.inh&&g.cls.length>1)R.pick=g.cls.slice()});
+  if(/without (expending )?a spell slot|at its lowest level|once without a spell slot|cast it again using this feat|cast it again through the mark/i.test(d))R.free=/short or long rest/i.test(d)?'Short or long rest':'Long rest';
+  var fxT=S2.filter(function(s){return s.indexOf('|')<0&&/\b(learn|know|always have|can cast the)\b/i.test(s)&&!/already know/i.test(s)}).join(' ');
+  R.fixed=featSpells({d:fxT}).filter(function(n){if(!allSpells().some(function(s){return s.bn===n}))return false;if(/^(Light|Resistance|Shield|Jump|Divination|Command|Fear|Wish|Gust|Slow|Sleep|Message|Guidance|Friends|Mending|Light)$/.test(n))return new RegExp('\\b'+n+'\\s+(spell|cantrip)','i').test(fxT);return true});
+  return(FSPC[key]=R)}
+function fspObj(o){var p=o.split('~'),root=p[0]==='fp'?FP:p[0]==='u'?U:W,h=root,k='fs';if(!root)return{p:{},off:{}};
+  if(p[1]==='asi'){h=root.asi[p[2]]||(root.asi[p[2]]={})}else if(p[1])k=p[1]+'fs';
+  var st=h[k];if(!st||typeof st!=='object')st=h[k]={cls:'',p:{},off:{}};st.p=st.p||{};st.off=st.off||{};return st}
+function fspLvl(o){var p=o.split('~')[0];return p==='w'?N(W&&W.lvl):p==='u'?N(S.level)+1:N(S.level)}
+function fspPool(y,g,cl){return srd(y).spells.filter(function(s){return s.lv===g.lv&&(!cl.length||(s.cl||[]).some(function(c){return cl.indexOf(c)>=0}))&&(!g.sch.length||g.sch.indexOf(String(s.sc).toLowerCase())>=0)&&(!g.ri||s.ri)&&(!g.atk||/spell attack/i.test(s.d))}).map(function(s){return s.n}).sort()}
+function fspCls(R,g,st){return R.pick&&(g.inh||g.cls.length>1)?(st.cls?[st.cls]:null):g.cls}
+function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function featSpellUI(o,f,y,note){if(!f)return '';var R=featPicks(f,y,note);if(!R.fixed.length&&!R.groups.length)return '';var st=fspObj(o),lv=fspLvl(o);
+  if(R.pick&&!st.cls){var nc=wordsIn(note,CLSN)[0];if(nc&&R.pick.indexOf(nc)>=0)st.cls=nc}
+  var h='<div class="fsp"><h4>Spells from this feat</h4>';
+  if(R.fixed.length)h+='<div class="chips">'+R.fixed.map(function(n){var on=!st.off[n];return '<button class="chip'+(on?' on':'')+'" data-act="fspoff" data-o="'+o+'" data-n="'+esc(n)+'" aria-pressed="'+on+'">'+esc(n)+'</button>'}).join('')+'</div>';
+  if(R.pick)h+='<label class="fld"><span>Spell list</span><select data-fsp="'+o+'|cls"><option value="">Choose...</option>'+R.pick.map(function(c){return '<option value="'+c+'"'+(st.cls===c?' selected':'')+'>'+cap1(c)+'</option>'}).join('')+'</select></label>';
+  R.groups.forEach(function(g,gi){var n=g.n==='pb'?pbFor(lv):g.n,cl=fspCls(R,g,st),cur=st.p[gi]||[];
+    var lbl=(g.lv?'Level 1 spell':'Cantrip')+(n>1?'s':'')+(cl&&cl.length?' · '+cl.map(cap1).join(', '):'')+(g.sch.length?' · '+g.sch.map(cap1).join(' or '):'')+(g.ri?' · ritual':'')+(g.atk?' · attack roll':'');
+    h+='<div class="fspg"><div class="line"><b>'+esc(lbl)+'</b><span class="hint">'+cur.length+' of '+n+'</span></div>';
+    if(!cl){h+='<p class="hint">Pick the spell list first.</p></div>';return}
+    h+=(cur.length?'<div class="chips">'+cur.map(function(x){return '<button class="chip on" data-act="fspdel" data-o="'+o+'" data-g="'+gi+'" data-n="'+esc(x)+'" aria-label="Remove '+esc(x)+'">'+esc(x)+' ✕</button>'}).join('')+'</div>':'');
+    if(cur.length<n){var pool=fspPool(y,g,cl).filter(function(x){return cur.indexOf(x)<0});h+='<label class="fld"><span>Add</span><select data-fsp="'+o+'|'+gi+'"><option value="">Choose a spell ('+pool.length+')</option>'+pool.map(function(x){return '<option>'+esc(x)+'</option>'}).join('')+'</select></label>'}
+    h+='</div>'});
+  return h+'<p class="hint">Added to your Spells tagged Granted and marked from '+esc(f.n)+'.'+(R.free?' Each non-cantrip gets 1 free cast per '+R.free.toLowerCase()+'.':'')+'</p></div>'}
+function featSpellApply(c,f,y,st,note){if(!f)return 0;var R=featPicks(f,y,note),names=[];st=st||{p:{},off:{}};
+  R.fixed.forEach(function(n){if(!(st.off||{})[n])names.push(n)});R.groups.forEach(function(g,gi){((st.p||{})[gi]||[]).forEach(function(n){if(names.indexOf(n)<0)names.push(n)})});
+  names.forEach(function(n){var tn=spTag(n,y);addSpellTo(c,tn,1);c.sp.list.forEach(function(x){if(x.n===tn){x.tags=uniq((x.tags||[]).concat(['Granted']));x.from=x.from||f.n;x.by='auto';if(R.free&&N(x.lv)>0&&!N(x.uses)){x.uses=1;x.used=0;x.rech=R.free}}})});
+  return names.length}
+function asiFeatSpells(c,a,ed){if(!a||a.mode!=='feat'||!a.feat)return 0;var f=featById(ed,a.feat);return featSpellApply(c,f,edSplit(a.feat)[0]||ed,a.fs,'')}
+
+/* ---------- provenance: auto / picked / custom (for DM proofreading) ---------- */
+function markBy(arr,n0,by){(arr||[]).slice(n0).forEach(function(x){if(x&&!x.by)x.by=by})}
+function provOf(k,o){if(!o)return '';if(o.by==='user')return 'custom';if(o.ed)return 'edited';
+  if(k==='sp'&&o.n&&!findSpell(o.n,S.ed))return 'custom';if(k==='it'&&o.n&&!itemRefOf(o)&&!itemByName(o.n))return 'custom';
+  return o.by==='book'?'picked':o.by==='auto'?'auto':'old'}
+var INAME=null;function inorm(n){return String(n||'').toLowerCase().replace(/\bfeet\b/g,'ft').replace(/[^a-z0-9]+/g,'')}
+function itemByName(n){if(!INAME){INAME={};['2014','2024'].forEach(function(y){var E=srd(y).E;Object.keys(E).forEach(function(id){INAME[inorm(E[id].n)]=y+':'+id})})}return INAME[inorm(n)]||''}
+function provBadge(k,o){var p=provOf(k,o);return p==='custom'?'<span class="tag cust">Custom</span>':p==='edited'?'<span class="tag cust">Edited</span>':p==='picked'?'<span class="tag pick">Picked</span>':''}
+/* ---------- DM check: what the player typed or picked, and counts against the rules ---------- */
+function spCounts(s){return !(s.ap||s.from||spTagsOf(s).some(function(t){return /^(Granted|Racial|Innate|Item)$/.test(t)}))}
+function dmLimits(){var cn=0,lim=0,book=0,isBook=false,mode='';
+  S.classes.forEach(function(k){var cd=kDef(S,k);if(!cd||!cd.sc)return;var row=cd.lv[k.lvl]||{},m=mod(S.ab[cd.sc.ab]);cn+=N(row.cn);
+    if(kEd(S,k)==='2024'){lim+=N(row.pr);mode='prepared'}
+    else if(cd.sc.prep==='full'){lim+=Math.max(1,m+k.lvl);mode='prepared';if(cd.id==='wizard'){isBook=true;book+=6+2*(k.lvl-1)}}
+    else if(cd.sc.prep==='half'||cd.sc.prep==='arthalf'){if(k.lvl>=2||cd.sc.prep==='arthalf')lim+=Math.max(1,m+Math.floor(k.lvl/2));mode='prepared'}
+    else if(row.kn!=null){lim+=N(row.kn);mode=mode||'known'}});
+  var L=S.sp.list.filter(spCounts),hc=L.filter(function(s){return !N(s.lv)}).length,lv=L.filter(function(s){return N(s.lv)>0});
+  var r=[];if(cn||hc)r.push(['Cantrips',hc,cn]);
+  if(lim||lv.length){if(mode==='known')r.push(['Spells known',lv.length,lim]);else r.push(['Spells prepared',lv.filter(function(s){return N(s.prep)}).length,lim])}
+  if(isBook)r.push(['Spellbook (free picks; copied spells can add more)',lv.length,book]);
+  return r}
+function dmHP(){var tot=0,maxp=0,first=true,cm=mod(S.ab.con),hb=N(S.hpb);S.classes.forEach(function(k){var cd=kDef(S,k);if(!cd)return;for(var l=1;l<=N(k.lvl);l++){if(first){tot+=cd.hd;maxp+=cd.hd;first=false}else{tot+=hpAvg(cd.hd);maxp+=cd.hd}tot+=cm+hb;maxp+=cm+hb}});return tot?[tot,maxp]:null}
+function dmHTML(){var groups={custom:[],edited:[],picked:[],auto:0,old:0},add=function(k,lbl,o,extra){var p=provOf(k,o);if(p==='auto'||p==='old'){groups[p]++;return}groups[p].push([lbl,o.n||'(no name)',extra||''])};
+  S.feats.forEach(function(f){add('ft','Feature',f)});S.sp.list.forEach(function(s){add('sp','Spell',s,s.from?'from '+s.from:'')});S.items.forEach(function(t){add('it','Item',t,N(t.q)!==1?'×'+N(t.q):'')});
+  var row=function(x){return '<div class="dmr"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b>'+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>'};
+  var lst=function(t,a,cls,hint){return a.length?'<h4>'+t+' <span class="tag '+cls+'">'+a.length+'</span></h4>'+(hint?'<p class="hint">'+hint+'</p>':'')+'<div class="dml">'+a.map(row).join('')+'</div>':''};
+  var lim=dmLimits(),hp=dmHP(),flags=[];
+  lim.forEach(function(l){if(l[1]>l[2])flags.push(l[0]+': '+l[1]+' on the sheet, rules allow '+l[2]+'.')});
+  var mx=0;try{var aso=autoSlotsFor(S.classes,S.ed);(aso.slots||[]).forEach(function(v,i){if(N(v))mx=i+1});if(aso.pact)mx=Math.max(mx,N(aso.pact.lvl))}catch(x){}
+  if(S.classes.length){var hi=S.sp.list.filter(function(s){return spCounts(s)&&N(s.lv)>mx});if(hi.length)flags.push((mx?'Highest spell slot is level '+mx:'No spell slots yet')+', but the sheet has '+hi.map(function(s){return s.n+' (level '+N(s.lv)+')'}).join(', ')+'.')}
+  ABILS.forEach(function(a){if(N(S.ab[a])>20)flags.push(AN[a]+' is '+N(S.ab[a])+' (above 20 needs an Epic Boon or magic item).')});
+  if(hp&&N(S.hp.max)>hp[1])flags.push('Max HP '+N(S.hp.max)+' is above the highest possible roll total ('+hp[1]+').');
+  var h='<div class="sheet tall" role="dialog" aria-modal="true" aria-label="DM check"><div class="sh-h"><h3>DM check</h3><button class="btn" data-act="close">Done</button></div>'
+    +'<p class="note">'+esc(S.name||'Unnamed')+' · Level '+S.level+' '+esc(S.cls||'')+'. Hand this screen to your DM.</p>'
+    +(flags.length?'<div class="card dmflag"><b>Worth a look</b>'+flags.map(function(f){return '<p>'+esc(f)+'</p>'}).join('')+'</div>':'<div class="card dmok"><b>No rule flags</b><p class="hint" style="margin:0">Spell counts, scores and HP are within the rules.</p></div>')
+    +(lim.length?'<h4>Spell counts</h4><div class="dml">'+lim.map(function(l){var over=l[1]>l[2];return '<div class="dmr'+(over?' over':'')+'"><b>'+esc(l[0])+'</b><small>'+l[1]+' of '+l[2]+'</small></div>'}).join('')+'</div><p class="hint">Spells granted by feats, species, items and subclasses don\'t count.</p>':'')
+    +(hp?'<h4>Hit points</h4><div class="dml"><div class="dmr"><b>Max HP '+N(S.hp.max)+'</b><small>average '+hp[0]+' · highest possible '+hp[1]+'</small></div></div>':'')
+    +lst('Custom',groups.custom,'cust','Typed in by the player, or not found in the book data. Check these against the source.')
+    +lst('Edited',groups.edited,'cust','Started from the book or the builder, then the text was changed.')
+    +lst('Picked by the player',groups.picked,'pick','Taken from the book list, so the text is right. Check the player was allowed to take it.')
+    +'<p class="hint">'+groups.auto+' entries were added by the builder or level up'+(groups.old?', '+groups.old+' were made before tracking started (v1.41) and can\'t be sorted.':'.')+'</p></div>';
+  return h}
+function yrChips(act,cur){cur=cur||'';return '<div class="chips" style="margin:6px 0">'+[['','Both years'],['2014','2014'],['2024','2024']].map(function(c){return '<button class="chip'+(cur===c[0]?' on':'')+'" data-act="'+act+'" data-v="'+c[0]+'" aria-pressed="'+(cur===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'}
+/* proficiency and strength warnings for gear (like the original app) */
+function proList(){var L=(S.wpro||[]).map(norm),t=String(S.prof||'').toLowerCase();[['light armor',/light armou?r/],['medium armor',/medium armou?r/],['heavy armor',/heavy armou?r/],['shield',/shields?\b/],['simple weapon',/simple weapons?/],['martial weapon',/martial weapons?/]].forEach(function(x){if(x[1].test(t))L.push(norm(x[0]))});return L}
+function itemWarn(t){var e=eGet(S,itemRefOf(t));if(!e)return '';var L=proList();if(!L.length)return '';var w=[];
+  if(e.k==='a'&&N(t.eq)){var cat=norm(e.ar==='Shield'?'shield':e.ar+' armor');if(L.indexOf(cat)<0&&L.indexOf(norm(e.n))<0)w.push('Not proficient');if(N(e.st)&&N(S.ab.str)<N(e.st))w.push('Needs Str '+e.st)}
+  if(e.k==='w'&&!weaponProf({wpro:L.map(function(x){return x})},e)&&!weaponProf(S,e))w.push('Not proficient');
+  return w.map(function(x){return ' <span class="tag cust">'+x+'</span>'}).join('')}
+function costCp(c){var m=String(c||'').replace(/,/g,'').match(/([\d.]+)\s*(cp|sp|ep|gp|pp)/i);return m?+m[1]*{cp:1,sp:10,ep:50,gp:100,pp:1000}[m[2].toLowerCase()]:0}
+function itemsSummary(){var n=0,cp=0;S.items.forEach(function(t){var q=N(t.q);n+=q;var e=eGet(S,itemRefOf(t))||(itemByName(t.n)?eGet(S,itemByName(t.n)):null);if(e)cp+=costCp(e.c)*q});
+  return S.items.length?'<p class="note isum">'+S.items.length+' entr'+(S.items.length===1?'y':'ies')+' · '+n+' item'+(n===1?'':'s')+(cp?' · worth about '+(cp>=100?Math.round(cp/100)+' gp':cp+' cp')+' at book prices':'')+'</p>':''}
+/* random name for the builder, flavored by species */
+var RN={elf:[['Ae','Thal','Lia','Syl','Ela','Fae','Ili','Va'],['rin','wyn','thas','ndra','riel','lith','neth','sar']],dwarf:[['Thor','Bru','Dag','Gim','Hel','Kil','Ror','Vond'],['in','dak','grim','rek','na','dra','bek','hild']],halfling:[['Pip','Mer','Ros','Cor','Lav','Wil','Tob','Bree'],['pin','ry','ie','do','a','lo','by','wick']],gnome:[['Fiz','Bim','Nim','Zook','Wren','Ori','Tink','Gal'],['zle','ble','wick','ana','sprocket','lin','ko','dabble']],orc:[['Gor','Ush','Thok','Mog','Shar','Kra','Dur','Yev'],['ash','nak','ra','gul','ka','gar','ok','rash']],dragon:[['Ar','Kriv','Bala','Sora','Medr','Nala','Tor','Vyr'],['jhan','ash','sar','nax','ith','thra','inn','oth']],tiefling:[['Ak','Mor','Lev','Dam','Ori','Nem','Zar','Cri'],['menos','thai','ia','akos','bis','eia','ius','ella']],any:[['Al','Bran','Cor','Der','Elin','Fen','Gwen','Hal','Ivo','Jas','Kae','Lor','Mar','Nia','Ros','Tam'],['ric','a','wen','ford','ias','ra','eth','an','o','ine','mund','is']]};
+var RNS=['the Bold','Ashfall','Brightwater','Stormbrook','Ironhand','Thornwood','Duskmantle','Oakenshield','Gallowglass','Swiftwind','Emberheart','Mossbottom'];
+function randName(){var sp=(W&&wSp())||null,k=String(sp?sp.name:'').toLowerCase(),key=Object.keys(RN).filter(function(x){return x!=='any'&&k.indexOf(x)>=0})[0]||(k.indexOf('goliath')>=0?'orc':'any'),L=RN[key],r=function(a){return a[Math.floor(Math.random()*a.length)]};
+  return r(L[0])+r(L[1])+(Math.random()<.6?' '+r(RNS):'')}
+function senseShort(){try{var A=defAuto(),hid=(S.def&&S.def.hide)||[],L=Object.keys(A.sen).filter(function(w){return hid.indexOf('sen:'+w)<0}).concat((S.def&&S.def.sen)||[]);return L.length?'<br>'+esc(L.map(function(w){return w.replace(/^(\w)(\w+) (\d+) ft$/i,function(m,a,b,c){return a.toUpperCase()+b+' '+c})}).join(', ')):''}catch(x){return ''}}
+function spChoiceState(){if(!S.classes.length)return '<span data-c="prepn"></span> prepared';var L=dmLimits(),need=0,over=0;L.forEach(function(l){if(/Spellbook/.test(l[0]))return;if(l[1]<l[2])need+=l[2]-l[1];else if(l[1]>l[2])over+=l[1]-l[2]});
+  return over?'<span class="warnt">'+over+' over</span>':need?need+' to pick':'All set'}

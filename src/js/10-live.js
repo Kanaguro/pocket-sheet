@@ -33,12 +33,12 @@ function presetsHTML(){var L=PRESETS().filter(function(x){return x.ed===PED});
 function homeHTML(){
   var ids=Object.keys(DB.chars).sort(function(a,b){return(a===DB.active?-1:b===DB.active?1:0)});
   var cards=ids.map(function(id){var c=DB.chars[id];
-    return '<div class="item hc"><button class="who2 hcb" data-act="open" data-lp="hm:'+id+'" data-id="'+id+'"><b>'+esc(c.name||'Unnamed')+'</b><small>'+esc(['Lv '+(Math.floor(N(c.level))||1),c.race,((c.classes&&c.classes.length===1?c.cls.replace(/ \d+$/,''):c.cls)||'')+(c.sub?' ('+c.sub+')':'')].filter(Boolean).join(' · ')||'New character')+'</small><small>HP '+N(c.hp.cur)+'/'+N(c.hp.max)+' · AC '+(c.acm==='auto'?'auto':N(c.ac))+'</small></button>'+homeBar(id)+'</div>'}).join('');
+    return '<div class="item hc"><button class="who2 hcb" data-act="open" data-lp="hm:'+id+'" data-id="'+id+'">'+(c.pic?'<img class="pfps" src="'+c.pic+'" alt="">':'')+'<b>'+esc(c.name||'Unnamed')+'</b><small>'+esc(['Lv '+(Math.floor(N(c.level))||1),c.race,((c.classes&&c.classes.length===1?c.cls.replace(/ \d+$/,''):c.cls)||'')+(c.sub?' ('+c.sub+')':'')].filter(Boolean).join(' · ')||'New character')+'</small><small>HP '+N(c.hp.cur)+'/'+N(c.hp.max)+' · AC '+(c.acm==='auto'?'auto':N(c.ac))+'</small></button>'+homeBar(id)+'</div>'}).join('');
   var htabs='<nav class="htabs" aria-label="Characters">'+[['mine','My characters'],['presets','Presets']].map(function(t){return '<button data-act="htab" data-a="'+t[0]+'"'+(HTAB===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('')+'</nav>';
   if(HTAB==='presets')return '<header class="homeh"><div class="hrow"><h1>Pocket Sheet</h1><button class="btn pri" data-act="wiz" aria-label="New character">+ New character</button></div></header>'+htabs+presetsHTML();
   return '<header class="homeh"><div class="hrow"><h1>Pocket Sheet</h1><button class="btn pri" data-act="wiz" aria-label="New character">+ New character</button></div><p class="hint" style="margin:0">Pick a character. Hold a card to export, copy or delete it.</p></header>'+htabs
     +'<section class="sec"><h2><span class="sech" style="cursor:default">Your characters</span></h2><div class="list">'+cards+'</div></section>'
     +(Object.keys(DB.drafts||{}).length?'<section class="sec">'+draftsHTML().replace('<h4>Drafts</h4>','<h2><span class="sech" style="cursor:default">Drafts</span></h2>')+'</section>':'')}
 function render(keep){var y=keep===false?0:window.scrollY;document.body.classList.toggle('home',HOME);
-  $('#app').innerHTML=HOME?homeHTML():hdr()+VIEWS[TAB]();if(HOME)paintHomeNav();else{paintNav();calc()}window.scrollTo(0,y)}
+  $('#app').innerHTML=HOME?homeHTML():hdr()+VIEWS[TAB]();if(HOME)paintHomeNav();else{paintNav();calc()}window.scrollTo(0,y);navSync()}
 

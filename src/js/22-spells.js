@@ -19,6 +19,7 @@ function splRes(){
   for(var i=0;i<all.length;i++){var s=all[i];
     if(B.cls==='mine'){if(mine.length&&!s.cl.some(function(c){return mine.indexOf(c)>=0}))continue}else if(B.cls!=='all'&&s.cl.indexOf(B.cls)<0)continue;
     if(B.lv!==''&&s.lv!==+B.lv)continue;
+    if(B.yr&&String(s.n).slice(-6)!=='('+B.yr+')')continue;
     if(q&&s.n.toLowerCase().indexOf(q)<0)continue;out.push(s)}
   return out}
 function splRows(){
@@ -29,7 +30,7 @@ function splRows(){
 function splHTML(){
   var cl=[['mine','My classes'],['all','All classes']].concat(srd(S.ed).classes.filter(function(c){return c.sc}).map(function(c){return[c.id,c.name]}));
   return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="Browse spells"><div class="sh-h"><h3>Spells</h3><button class="btn" data-act="close">Done</button></div>'
-    +'<div class="grid2">'+csel('b','cls','Class list',cl,B.cls,false)+csel('b','lv','Level',[['','Any'],['0','Cantrips']].concat(ORD.map(function(o,i){return[String(i+1),o]})),B.lv,false)+'</div>'
+    +'<div class="grid2">'+csel('b','cls','Class list',cl,B.cls,false)+csel('b','lv','Level',[['','Any'],['0','Cantrips']].concat(ORD.map(function(o,i){return[String(i+1),o]})),B.lv,false)+'</div>'+yrChips('byr',B.yr)
     +'<label class="fld"><span>Search</span><input data-b="q" type="text" value="'+esc(B.q)+'" placeholder="Name" autocomplete="off"></label>'
     +'<p class="hint">Tap a spell to read it. Every spell shows its 2014 and 2024 versions, tagged by year. Not every book spell is in the data.</p><div id="bres">'+splRows()+'</div></div>'}
 function paintBres(){var n=$('#bres');if(n)n.innerHTML=splRows()}
@@ -46,5 +47,5 @@ function spellToggle(name){
   var i=-1;S.sp.list.forEach(function(x,j){if(x.n===name)i=j});
   if(i>=0){if(S.sp.list[i].ap){toastErr('That spell is always prepared by your subclass.');return}S.sp.list.splice(i,1);return}
   var s=findSpell(name,S.ed);if(!s)return;
-  S.sp.list.push({n:s.n,lv:s.lv,prep:(s.lv>0&&!prepCaster())?1:0,conc:s.cc?1:0,note:[s.ct,s.rg,s.co,s.du].join(' · '),srd:1})}
+  S.sp.list.push({n:s.n,lv:s.lv,prep:(s.lv>0&&!prepCaster())?1:0,conc:s.cc?1:0,note:[s.ct,s.rg,s.co,s.du].join(' · '),srd:1,by:'book'})}
 
