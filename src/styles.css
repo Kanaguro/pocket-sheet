@@ -557,3 +557,50 @@ html.mlock,html.mlock body{overflow:hidden;overscroll-behavior:none}
 .dmflag{border-color:var(--crit)}.dmflag p{margin:4px 0 0}.dmok{border-color:var(--ok)}
 .wname{display:flex;gap:8px;align-items:flex-end}.wname>.fld{flex:1 1 auto;min-width:0}.isum{margin:4px 0 8px}
 .warnt{color:var(--crit)}
+.srcl{display:grid;gap:6px;margin:8px 0 14px}.srcc{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--plate)}
+.srcc b{display:block}.srcc small{color:var(--ink2)}.srcc.off{opacity:.62}.srcc .srcb{grid-column:1/-1;margin:0}
+.wpl{display:grid;gap:6px;max-height:52vh;overflow:auto;overscroll-behavior:contain;padding:2px;margin-bottom:10px}
+.wpc{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:10px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--plate);color:var(--ink)}
+.wpc b{display:block;font:600 16px var(--display)}.wpc small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.wpc.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}div.wpc{display:flex;align-items:center;gap:10px;justify-content:space-between;cursor:default;margin-bottom:10px}
+.wpc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pfpb{all:unset;cursor:pointer;border-radius:50%;flex:0 0 auto;display:block}.pfpb:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pfpimg{width:84px;height:84px;border-radius:50%;border:3px solid var(--gold);object-fit:cover;display:block;box-sizing:border-box}
+.tok{display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,var(--plate),var(--paper));color:var(--accent);border-radius:50%;box-sizing:border-box;overflow:hidden}
+.tok svg{width:70%;height:70%}
+span.pfpimg.tok,span.pfpi.tok,span.pfps.tok{border:2px solid var(--gold)}span.pfpimg.tok{border-width:3px}
+span.pfps.tok{display:grid;float:left}
+.tokg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0}
+.tokb{all:unset;cursor:pointer;display:grid;justify-items:center;gap:4px;padding:6px 2px;border-radius:6px;text-align:center}
+.tokb .tok{width:58px;height:58px;border:2px solid var(--rule)}.tokb.on .tok{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.tokb small{font-size:12px;color:var(--ink2)}.tokb:focus-visible{outline:2px solid var(--accent)}
+
+/* ---------- v1.5 tabletop refresh: Alegreya type, brass corner brackets, paper grain. html.plain turns it off. ---------- */
+@font-face{font-family:'Alegreya';src:url(fonts/alegreya.woff2) format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Alegreya SC';src:url(fonts/alegreyasc-m.woff2) format('woff2');font-weight:400 600;font-display:swap}
+@font-face{font-family:'Alegreya SC';src:url(fonts/alegreyasc-b.woff2) format('woff2');font-weight:700 900;font-display:swap}
+:root[data-theme="tabletop"]{--paper:#1A1613;--plate:#241E19;--ink:#EEE3CF;--ink2:#BBAA90;--rule:#43382E;--gold:#9C7F4E;--accent:#86C2AE;--on-accent:#0F1E19;--shadow:rgba(0,0,0,.55);--ok:#9CCB84;--warn:#E3B95A;--crit:#F08A78;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+html.tt{--display:'Alegreya SC','Alegreya',Georgia,serif;--body:'Alegreya',Georgia,'Noto Serif',serif;--orn:var(--gold)}
+html.tt body{font-size:18px;font-variant-numeric:lining-nums}
+html.tt body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.09;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .22 0 0 0 .9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+/* the one bold thing: brass corner brackets on the sheet's panels */
+html.tt .otile,html.tt .stat3,html.tt .card,html.tt .plate{
+  background-image:linear-gradient(var(--orn),var(--orn)),linear-gradient(var(--orn),var(--orn)),linear-gradient(var(--orn),var(--orn)),linear-gradient(var(--orn),var(--orn)),
+    linear-gradient(var(--orn),var(--orn)),linear-gradient(var(--orn),var(--orn)),linear-gradient(var(--orn),var(--orn)),linear-gradient(var(--orn),var(--orn));
+  background-repeat:no-repeat;
+  background-size:11px 2px,2px 11px,11px 2px,2px 11px,11px 2px,2px 11px,11px 2px,2px 11px;
+  background-position:3px 3px,3px 3px,calc(100% - 3px) 3px,calc(100% - 3px) 3px,3px calc(100% - 3px),3px calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) calc(100% - 3px)}
+html.tt .otile,html.tt .card{border-color:var(--rule)}
+/* section titles end in a small brass lozenge; sections are divided by a double rule */
+html.tt .sec{border-top:3px double var(--rule)}
+html.tt .sec>h2 .sech{font-weight:700;letter-spacing:.03em}
+html.tt .sec>h2 .sech::after{content:"";display:inline-block;width:7px;height:7px;margin-left:9px;transform:rotate(45deg) translateY(-3px);border:1.5px solid var(--orn);vertical-align:middle}
+/* active tab: a lozenge on a short rule instead of a full bar */
+html.tt .tabs button[aria-current=page]::after{left:28%;right:28%;height:2px;background:var(--accent)}
+html.tt .tabs button[aria-current=page]::before{content:"";position:absolute;left:50%;bottom:-3px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:var(--accent)}
+html.tt .tabs button{font-weight:700}
+html.tt .top .who b{font-weight:700;letter-spacing:.02em}
+html.tt .sheet .sh-h h3{font-weight:700;letter-spacing:.03em}
+html.tt .wpc b{font-family:var(--display);font-weight:700}
+@media (prefers-reduced-motion:reduce){html.tt *{transition:none!important}}

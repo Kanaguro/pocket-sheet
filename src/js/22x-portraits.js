@@ -1,0 +1,32 @@
+/* ---------- portraits: your own photo, or a pre-built token (original drawings, themed by colors) ---------- */
+var TOK=[
+ ['sword','Sword','<path d="M32 6l4 6v26h-8V12z"/><path d="M20 38h24v4H20z"/><path d="M30 42h4v10h-4z"/><circle cx="32" cy="55" r="3.5"/>'],
+ ['axe','Axe','<path d="M30 8h4v50h-4z"/><path d="M34 12c10 0 16 5 18 14-2 9-8 14-18 14z"/><path d="M30 12c-10 0-16 5-18 14 2 9 8 14 18 14z"/>'],
+ ['bow','Bow','<path d="M18 8c18 6 26 18 26 24S36 50 18 56" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M18 8v48" stroke="currentColor" stroke-width="1.6"/><path d="M12 32h34" stroke="currentColor" stroke-width="2.4"/><path d="M48 32l-7-4v8z"/><path d="M12 32l-4-4M12 32l-4 4" stroke="currentColor" stroke-width="2"/>'],
+ ['staff','Staff','<path d="M30 22h4v36h-4z"/><circle cx="32" cy="14" r="8"/><path d="M14 10l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5zM50 18l1.2 2.4 2.4 1.2-2.4 1.2L50 25l-1.2-2.4-2.4-1.2 2.4-1.2z"/>'],
+ ['hat','Pointed hat','<path d="M8 50c8-4 40-4 48 0-6 4-42 4-48 0z"/><path d="M18 48L36 8c2 6-2 14 4 18l6 22z"/><path d="M19 42h26v4H19z" fill-opacity=".45"/>'],
+ ['lute','Lute','<ellipse cx="26" cy="40" rx="14" ry="16" transform="rotate(-35 26 40)"/><path d="M34 30l16-18 4 4-18 16z"/><path d="M48 8l8 8-3 3-8-8z"/><circle cx="25" cy="41" r="4" fill="var(--plate)"/>'],
+ ['sun','Sun','<circle cx="32" cy="32" r="10"/><g stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.6 5.6M44.8 44.8l5.6 5.6M13.6 50.4l5.6-5.6M44.8 19.2l5.6-5.6"/></g>'],
+ ['leaf','Leaf','<path d="M12 52C12 26 28 10 54 10c0 26-16 42-42 42z"/><path d="M12 52L42 22" stroke="var(--plate)" stroke-width="2.4"/>'],
+ ['shield','Shield','<path d="M32 6l20 7v16c0 14-9 24-20 29C21 53 12 43 12 29V13z"/><path d="M29 16h6v34h-6zM19 26h26v6H19z" fill="var(--plate)"/>'],
+ ['mask','Mask','<path d="M6 26c8-6 18-6 26 0 8-6 18-6 26 0 0 10-6 18-14 18-6 0-9-4-12-8-3 4-6 8-12 8-8 0-14-8-14-18z"/><ellipse cx="20" cy="31" rx="5" ry="3.5" fill="var(--plate)"/><ellipse cx="44" cy="31" rx="5" ry="3.5" fill="var(--plate)"/>'],
+ ['dagger','Dagger','<path d="M32 4l5 8-2 22h-6l-2-22z"/><path d="M22 34h20v4H22z"/><path d="M30 38h4v12h-4z"/><path d="M32 50l4 4-4 6-4-6z"/>'],
+ ['flame','Flame','<path d="M32 4c4 10 16 16 16 32a16 16 0 0 1-32 0c0-8 4-12 8-16 0 6 2 10 6 10-2-10 2-18 2-26z"/><path d="M32 30c3 5 8 8 8 15a8 8 0 0 1-16 0c0-6 6-8 8-15z" fill="var(--plate)"/>'],
+ ['eye','Eye','<path d="M4 32c8-12 18-18 28-18s20 6 28 18c-8 12-18 18-28 18S12 44 4 32z"/><circle cx="32" cy="32" r="10" fill="var(--plate)"/><path d="M32 23c3 4 3 14 0 18-3-4-3-14 0-18z"/>'],
+ ['gear','Gear','<path d="M28 4h8l1.5 7 5 2 6-4 5.5 5.5-4 6 2 5 7 1.5v8l-7 1.5-2 5 4 6-5.5 5.5-6-4-5 2L36 60h-8l-1.5-7-5-2-6 4L10 49.5l4-6-2-5L5 37v-8l7-1.5 2-5-4-6L15.5 9l6 4 5-2z"/><circle cx="32" cy="32" r="9" fill="var(--plate)"/>'],
+ ['skull','Skull','<path d="M32 6c13 0 22 9 22 21 0 7-3 11-7 14v9H17v-9c-4-3-7-7-7-14C10 15 19 6 32 6z"/><circle cx="23" cy="28" r="6" fill="var(--plate)"/><circle cx="41" cy="28" r="6" fill="var(--plate)"/><path d="M32 34l3 6h-6z" fill="var(--plate)"/><path d="M22 50h4v8h-4zM30 50h4v8h-4zM38 50h4v8h-4z"/>'],
+ ['moon','Moon','<path d="M40 6a26 26 0 1 0 18 40A22 22 0 0 1 40 6z"/><path d="M48 14l1.4 2.8 2.8 1.4-2.8 1.4-1.4 2.8-1.4-2.8-2.8-1.4 2.8-1.4z"/>'],
+ ['d20','d20','<path d="M32 4l24 14v28L32 60 8 46V18z"/><path d="M32 16l14 24H18z" fill="var(--plate)"/><path d="M32 4v12M8 18l10 22M56 18L46 40M18 40L8 46M46 40l10 6M18 40l14 20 14-20" stroke="var(--plate)" stroke-width="1.6" fill="none"/>'],
+ ['crown','Crown','<path d="M8 22l12 10 12-18 12 18 12-10-4 28H12z"/><path d="M12 52h40v6H12z"/><circle cx="8" cy="20" r="3"/><circle cx="32" cy="12" r="3"/><circle cx="56" cy="20" r="3"/>'],
+ ['paw','Paw','<ellipse cx="32" cy="42" rx="13" ry="11"/><ellipse cx="16" cy="28" rx="5" ry="7"/><ellipse cx="26" cy="18" rx="5" ry="7"/><ellipse cx="38" cy="18" rx="5" ry="7"/><ellipse cx="48" cy="28" rx="5" ry="7"/>'],
+ ['feather','Quill','<path d="M52 6C30 10 16 26 14 50l4 2C22 34 34 20 52 6z"/><path d="M52 6c-4 16-14 30-30 40 8-16 18-28 30-40z" fill-opacity=".55"/><path d="M14 50l-6 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'],
+ ['tankard','Tankard','<path d="M14 18h28v34a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z"/><path d="M42 24h6a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-6v-5h5a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-5z"/><path d="M12 12c4-6 12-6 16-2 4-4 12-4 16 2v8H12z" fill-opacity=".55"/>'],
+ ['dragon','Dragon','<path d="M10 40c6-12 16-18 28-18l6-10 2 10c6 2 10 6 12 12l-8-2-4 6 4 8c-10 0-16-4-20-10-4 6-10 8-20 4z"/><circle cx="44" cy="26" r="1.8" fill="var(--plate)"/><path d="M22 34c-4-8-10-12-16-12 4 4 6 8 6 12z" fill-opacity=".6"/>'],
+ ['tower','Tower','<path d="M18 6h6v5h4V6h8v5h4V6h6v12l-4 4v36H22V22l-4-4z"/><path d="M28 40a4 4 0 0 1 8 0v18h-8zM29 26h6v6h-6z" fill="var(--plate)"/>'],
+ ['rose','Rose','<circle cx="32" cy="22" r="14"/><path d="M32 12c6 2 8 8 4 12-4-4-10-2-10 4-4-6 0-14 6-16z" fill="var(--plate)"/><path d="M31 36h2v24h-2z"/><path d="M32 48c-6-6-14-4-16 0 6 2 12 2 16 0zM32 44c6-6 12-4 14 0-6 2-10 2-14 0z"/>']];
+function tokSVG(id){var t=TOK.filter(function(x){return x[0]===id})[0];return t?'<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">'+t[2]+'</svg>':''}
+function picTag(pic,cls,alt){if(!pic)return '';if(/^pre:/.test(pic))return '<span class="'+cls+' tok" role="img" aria-label="'+esc(alt||'Portrait')+'">'+tokSVG(pic.slice(4))+'</span>';return '<img class="'+cls+'" src="'+pic+'" alt="'+esc(alt||'')+'">'}
+function picHTML(){return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="Portrait"><div class="sh-h"><h3>Portrait</h3><button class="btn" data-act="close">Done</button></div>'
+  +'<div class="btns"><button class="btn pri" data-act="picup">Upload a photo</button>'+(S.pic?'<button class="btn dng" data-act="picdel">Remove portrait</button>':'')+'</div><p class="hint">Photos are cropped square and shrunk so your save stays small.</p>'
+  +'<h4>Or pick a token</h4><div class="tokg">'+TOK.map(function(t){var on=S.pic==='pre:'+t[0];return '<button class="tokb'+(on?' on':'')+'" data-act="picpre" data-v="'+t[0]+'" aria-pressed="'+on+'" aria-label="'+t[1]+'"><span class="tok">'+tokSVG(t[0])+'</span><small>'+t[1]+'</small></button>'}).join('')+'</div>'
+  +'<p class="hint">Tokens take your theme\'s colors.</p></div>'}

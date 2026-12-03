@@ -75,8 +75,10 @@ function act(b){
     case 'gdscreset':{var rit=S.items[GD.i];if(rit){delete rit.dsc;delete rit.ed}GD.ed=0;touch();paintModal();break}
     case 'sfil':SF.f=b.dataset.v;render();break;
     case 'defunhide':S.def.hide=[];touch();render();break;
-    case 'picset':pickPortrait();break;
-    case 'picdel':delete S.pic;touch();render();break;
+    case 'picset':MOD='pic';paintModal();break;
+    case 'picup':pickPortrait();break;
+    case 'picpre':S.pic='pre:'+b.dataset.v;touch();render();paintModal();break;
+    case 'picdel':delete S.pic;touch();render();if(MOD==='pic')paintModal();break;
     case 'picopen':TAB='info';render(false);break;
     case 'defadd':{var dk=$('#defk'),dv=$('#defv'),dw=dv?String(dv.value).trim():'';if(!dw)break;S.def=S.def||{};var dl=(S.def[dk.value]=S.def[dk.value]||[]);if(dl.indexOf(dw)<0)dl.push(dw);touch();render();break}
     case 'defdel':{S.def[b.dataset.k].splice(+b.dataset.i,1);touch();render();break}
@@ -95,6 +97,18 @@ function act(b){
     case 'wrname':W.name=randName();saveDraft();paintModal();break;
     case 'fhide':{var fh=S.feats[+b.dataset.i];if(fh){fh.hid=fh.hid?0:1;touch();render()}break}
     case 'fshow':FSH=FSH?0:1;render();break;
+    case 'srcopen':SRCI.msg='';MOD='src';paintModal();break;
+    case 'srctog':{var stp=srcList()[+b.dataset.i];if(stp){stp.on=stp.on?0:1;srcSave();ccRefresh();paintModal();render()}break}
+    case 'srcyr':{var syp=srcList()[+b.dataset.i];if(syp){syp.yr=syp.yr==='2014'?'2024':'2014';srcSave();ccRefresh();paintModal();render()}break}
+    case 'srcdel':{var sdl=srcList();sdl.splice(+b.dataset.i,1);srcSave();ccRefresh();SRCI.msg='Pack deleted. Characters keep what they already took from it.';paintModal();render();break}
+    case 'srcshare':{var ssp=srcList()[+b.dataset.i],sta=$('#srcpaste');if(ssp&&sta){var sp2={};for(var sq in ssp)sp2[sq]=ssp[sq];delete sp2.id;sta.value=JSON.stringify({pocketSheetSource:1,pack:sp2});sta.select();try{navigator.clipboard.writeText(sta.value)}catch(x){try{document.execCommand('copy')}catch(y){}}show(ssp.name,'Copied','Send it to your group; they paste it here','')}break}
+    case 'srcpaste':{var spt=$('#srcpaste');try{srcDone(srcImport(spt?spt.value:'','Pasted pack'))}catch(e){srcFail(e)}break}
+    case 'srcfile':{var sfi=document.createElement('input');sfi.type='file';sfi.accept='.xml,.json,.txt,application/json,text/xml,text/plain';sfi.onchange=function(){var sf=sfi.files&&sfi.files[0];if(!sf)return;var sr=new FileReader();sr.onload=function(){try{srcDone(srcImport(sr.result,sf.name))}catch(e){srcFail(e)}};sr.readAsText(sf)};sfi.click();break}
+    case 'wpick':{setp(W,b.dataset.p,b.dataset.v);wChange(b.dataset.p);WPL.open[b.dataset.p]=0;saveDraft();paintModal();break}
+    case 'wplopen':WPL.open[b.dataset.p]=1;paintModal();{var wqi=$('#modal input[data-wq="'+b.dataset.p+'"]');if(wqi)wqi.focus()}break;
+    case 'wplyr':WPL.yr[b.dataset.p]=b.dataset.v;WPL.n[b.dataset.p]=40;{var wl=$('#wpl-'+b.dataset.p);if(wl)wl.innerHTML=wPickRows(b.dataset.p,'');}paintModal();break;
+    case 'wplmore':WPL.n[b.dataset.p]=(WPL.n[b.dataset.p]||40)+60;{var wl2=$('#wpl-'+b.dataset.p);if(wl2)wl2.innerHTML=wPickRows(b.dataset.p,'')}break;
+    case 'ttstyle':DB.plain=DB.plain?0:1;applyTheme();touch();paintModal();break;
     case 'dmopen':MOD='dm';paintModal();break;
     case 'fpick':FP={q:'',sel:'',ab:''};MOD='fp';paintModal();break;
     case 'fpsel':FP.sel=b.dataset.id;FP.ab='';FP.fs=null;paintModal();break;
@@ -216,13 +230,14 @@ document.addEventListener('mouseup',dragEnd);
 document.addEventListener('contextmenu',function(e){var el=e.target.closest&&e.target.closest('[data-lp]');if(el&&e.target.closest('.rpip,.rsw,.bn')){e.preventDefault();return}if(el){e.preventDefault();clearTimeout(lpT);(function(id){OPEN[id.indexOf('hm:')===0?'hm:x'+id.slice(3):S.id+'x'+id]=1})(el.dataset.lp);LPK=1;render();setTimeout(function(){LPK=0},700)}});
 document.addEventListener('click',function(e){
   if(LPK&&e.target.closest&&e.target.closest('[data-lp]')){LPK=0;e.preventDefault();e.stopPropagation();return}
-  if(e.target.id==='modal'){if(MOD==='mgr'||MOD==='spl'||MOD==='spd'||MOD==='gear'||MOD==='gd'||MOD==='help'||MOD==='fp'||MOD==='dm')closeModal();else if(MOD==='note')act({dataset:{act:'nclose'},hasAttribute:function(){return false}});return}
+  if(e.target.id==='modal'){if(MOD==='mgr'||MOD==='spl'||MOD==='spd'||MOD==='gear'||MOD==='gd'||MOD==='help'||MOD==='fp'||MOD==='dm'||MOD==='src'||MOD==='pic')closeModal();else if(MOD==='note')act({dataset:{act:'nclose'},hasAttribute:function(){return false}});return}
   var b=e.target.closest('[data-act]');if(!b)return;
   if(b.hasAttribute('data-confirm')&&!armed(b))return;
   act(b)});
 document.addEventListener('input',function(e){
   var el=e.target;if(el.id==='themesel')return;
   var bo=boundObj(el);if(bo){var bv=el.dataset.t==='num'?N(el.value):el.value;setp(bo[0],bo[1],bv);if(bo[2]==='e'){var sv=document.querySelector('[data-act="edsave"]');if(sv)sv.disabled=!String(ED.d.n||'').trim()}if(bo[2]==='b'){if(bo[1]==='q')B.n=60;paintBres()}if(bo[2]==='g'){GB.n=60;paintGres()}if(bo[2]==='w')saveDraft();return}
+  if(el.dataset&&el.dataset.wq){var wqp=el.dataset.wq;WPL.q[wqp]=el.value;WPL.n[wqp]=40;var wql=$('#wpl-'+wqp);if(wql)wql.innerHTML=wPickRows(wqp,'');return}
   if(el.dataset&&el.dataset.iq){IF.q=el.value;var il=$('#L-items');if(il)il.innerHTML=itemRows();return}
   if(el.dataset&&el.dataset.fp==='q'){FP.q=el.value;var fr2=$('#fpres');if(fr2)fr2.innerHTML=fpRows();return}
   if(el.dataset&&el.dataset.fp==='ab'){FP.ab=el.value;return}
@@ -232,6 +247,7 @@ document.addEventListener('input',function(e){
 document.addEventListener('change',function(e){
   var el=e.target;
   if(el.id==='themesel'){DB.theme=el.value;applyTheme();touch();return}
+  if(el.id==='srcyrsel'){SRCI.yr=el.value;return}
   if(el.dataset&&el.dataset.fp==='ab'){FP.ab=el.value;return}
   if(el.dataset&&el.dataset.fsp){var fq=el.dataset.fsp.split('|'),fst=fspObj(fq[0]);if(fq[1]==='cls'){fst.cls=el.value;fst.p={}}else if(el.value){var fg=fst.p[fq[1]]||(fst.p[fq[1]]=[]);if(fg.indexOf(el.value)<0)fg.push(el.value)}if(W)saveDraft();paintModal();return}
   if(el.id==='bkfile'){var f=el.files&&el.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){$('#bk').value=String(fr.result);act({dataset:{act:'import'},hasAttribute:function(){return false}})};fr.readAsText(f);return}

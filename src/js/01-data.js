@@ -33,8 +33,9 @@ function load(){
   S=DB.chars[DB.active]}
 function flush(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 function touch(){clearTimeout(saveT);saveT=setTimeout(flush,250)}
-var THEMES=[['auto','Match device'],['light','Parchment (light)'],['dark','Charcoal (dark)'],['slate','Slate'],['midnight','Midnight blue'],['forest','Forest'],['arcane','Arcane'],['crimson','Crimson'],['oled','OLED black'],['daylight','Daylight (light)'],['sage','Sage (light)'],['feywild','Feywild (light)'],['underdark','Underdark'],['infernal','Infernal'],['celestial','Celestial (light)'],['frost','Frostmaiden'],['tavern','Tavern'],['shadowfell','Shadowfell'],['spelljammer','Spelljammer'],['sepia','Sepia (light)'],['contrast','High contrast'],['goblin','Goblin Mode'],['mimic','Mimic'],['bardcore','Bardcore (light)'],['gameboy','Gameboy (light)'],['win98','Windows 98 (light)'],['terminal','Terminal'],['nat1','Nat 1'],['nat20','Nat 20'],['bagofholding','Bag of Holding'],['owlbear','Owlbear (light)']];
+var THEMES=[['auto','Match device'],['tabletop','Tabletop (walnut and brass)'],['light','Parchment (light)'],['dark','Charcoal (dark)'],['slate','Slate'],['midnight','Midnight blue'],['forest','Forest'],['arcane','Arcane'],['crimson','Crimson'],['oled','OLED black'],['daylight','Daylight (light)'],['sage','Sage (light)'],['feywild','Feywild (light)'],['underdark','Underdark'],['infernal','Infernal'],['celestial','Celestial (light)'],['frost','Frostmaiden'],['tavern','Tavern'],['shadowfell','Shadowfell'],['spelljammer','Spelljammer'],['sepia','Sepia (light)'],['contrast','High contrast'],['goblin','Goblin Mode'],['mimic','Mimic'],['bardcore','Bardcore (light)'],['gameboy','Gameboy (light)'],['win98','Windows 98 (light)'],['terminal','Terminal'],['nat1','Nat 1'],['nat20','Nat 20'],['bagofholding','Bag of Holding'],['owlbear','Owlbear (light)']];
 function applyTheme(){var r=document.documentElement;
   if(THEMES.some(function(t){return t[0]===DB.theme&&t[0]!=='auto'}))r.setAttribute('data-theme',DB.theme);
-  else if(hostTheme)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme')}
+  else if(hostTheme)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme');
+  r.classList.toggle('tt',!DB.plain);r.classList.toggle('plain',!!DB.plain)}
 

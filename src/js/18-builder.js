@@ -183,8 +183,8 @@ function wS0(){
     +'<div class="btns" style="margin-top:14px"><button class="btn" data-act="blanksheet">Skip the builder: blank sheet</button></div>'}
 
 function wS1(){
-  var D=srd(spEd()),sp=wSp(),opts=[];['2014','2024'].forEach(function(y){srd(y).species.forEach(function(x){opts.push([y+':'+x.id,x.name+' ('+y+')'])})});opts.sort(function(a,b){return a[1].localeCompare(b[1])});
-  var h=csel('w','sp','Species *',opts,W.sp&&W.sp.indexOf(':')<0?W.ed+':'+W.sp:W.sp);
+  var D=srd(spEd()),sp=wSp(),opts=[];['2014','2024'].forEach(function(y){srd(y).species.forEach(function(x){opts.push([y+':'+x.id,x.name+' ('+y+')',[x.sz,(x.sp||30)+' ft',asiTxt(x.asi),x.subs&&x.subs.length?x.subs.length+' '+String(x.subs[0].group||'subraces').toLowerCase():'',x.src&&/★/.test(x.name)?x.src:''].filter(Boolean).join(' · '),y])})});opts.sort(function(a,b){return a[1].localeCompare(b[1])});
+  var h=wPick('sp','Species *',opts,W.sp&&W.sp.indexOf(':')<0?W.ed+':'+W.sp:W.sp);
   if(!sp)return h;
   if(sp.subs.length)h+=csel('w','ssub',sp.subs[0].group||'Subrace',sp.subs.map(function(x){return[x.id,x.name]}),W.ssub);
   var sb=wSub(sp);
@@ -206,8 +206,8 @@ function wS1(){
   return h}
 
 function wS2(){
-  var D=srd(W.ed),cd=W.cls?cdef(W.ed,W.cls):null,copts=[];['2014','2024'].forEach(function(y){srd(y).classes.forEach(function(c){copts.push([y+':'+c.id,c.name+' ('+y+') (d'+c.hd+')'])})});copts.sort(function(a,b){return a[1].localeCompare(b[1])});
-  var h=csel('w','cls','Class *',copts,W.cls?W.ed+':'+W.cls:'');
+  var D=srd(W.ed),cd=W.cls?cdef(W.ed,W.cls):null,copts=[];['2014','2024'].forEach(function(y){srd(y).classes.forEach(function(c){copts.push([y+':'+c.id,c.name+' ('+y+')',['Hit die d'+c.hd,'Saves '+c.saves.map(function(x){return x.toUpperCase()}).join(', '),c.sc?'Spellcaster ('+c.sc.ab.toUpperCase()+')':'',(c.pro||[]).filter(function(p){return /armor|shield/i.test(p)}).join(', ').replace(/ Armor/g,'')].filter(Boolean).join(' · '),y])})});copts.sort(function(a,b){return a[1].localeCompare(b[1])});
+  var h=wPick('cls','Class *',copts,W.cls?W.ed+':'+W.cls:'');
   if(!cd)return h;
   (function(){var it=[['Hit die','d'+cd.hd+' per level'],['Saving throws',cd.saves.map(function(x){return x.toUpperCase()}).join(', ')],['Proficiencies',cd.pro.join(', ')]];
     if(cd.sc)it.push(['Spellcasting','Uses '+cd.sc.ab.toUpperCase()+(cd.sc.kind==='pact'?' (Pact Magic)':'')]);
@@ -226,8 +226,8 @@ function wS2(){
   return h}
 
 function wS3(){
-  var D=srd(bgEd()==='custom'?W.ed:bgEd()),bgs=[];['2014','2024'].forEach(function(y){srd(y).backgrounds.forEach(function(b){bgs.push([y+':'+b.id,b.name+' ('+y+')'])})});bgs.sort(function(a,b){return a[1].localeCompare(b[1])});bgs=bgs.concat([['custom','Other (type your own)']]);
-  var h=csel('w','bg','Background *',bgs,W.bg&&W.bg!=='custom'&&W.bg.indexOf(':')<0?W.ed+':'+W.bg:W.bg),bg=wBg();
+  var D=srd(bgEd()==='custom'?W.ed:bgEd()),bgs=[];['2014','2024'].forEach(function(y){srd(y).backgrounds.forEach(function(b){bgs.push([y+':'+b.id,b.name+' ('+y+')',[b.sk&&b.sk.length?'Skills: '+b.sk.join(', '):'',b.ab&&b.ab.length?'Abilities: '+b.ab.map(function(x){return x.toUpperCase()}).join(', '):'',b.feat?'Feat: '+b.feat.n+(b.feat.note?' ('+b.feat.note+')':''):'',b.ft?'Feature: '+b.ft[0]:''].filter(Boolean).join(' · '),y])})});bgs.sort(function(a,b){return a[1].localeCompare(b[1])});bgs=[['custom','Other (type your own)','Name your own 1 to 3 word history','']].concat(bgs);
+  var h=wPick('bg','Background *',bgs,W.bg&&W.bg!=='custom'&&W.bg.indexOf(':')<0?W.ed+':'+W.bg:W.bg),bg=wBg();
   h+='<p class="hint">House rules: your background is a 1 to 3 word history, and you pick 2 proficiencies below instead of the book ones. An SRD background also keeps its feature and starting equipment. To invoke your background, ask your DM; if they agree, add 1d4 to the roll.</p>';
   if(!bg)return h+guildHTML();
   if(W.bg==='custom')h+=cinp('w','cbg','Background name * (1 to 3 words)',W.cbg,false,' maxlength="40" autocomplete="off"');

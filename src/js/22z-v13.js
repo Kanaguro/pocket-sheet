@@ -163,7 +163,7 @@ function ccMerge(txt){var co=JSON.parse(String(txt)),cdat=co.data||co,cur=custom
   ['items','spells','feats'].forEach(function(k){(cdat[k]||[]).forEach(function(x){if(!x||!x.n)return;var ex=cur[k].filter(function(y){return y.n===x.n})[0];if(ex)Object.assign(ex,x);else{cur[k].push(x);nadd++}})});
   ccRefresh();touch();return nadd}
 function ccFld(p,l){var v=getp(DB,p);if(p.slice(-4)==='.clt'){var it=getp(DB,p.slice(0,-4));v=(it&&it.cl||[]).join(', ')}return '<label class="fld grow"><span>'+l+'</span><input type="text" data-cc="'+p+'" value="'+esc(v==null?'':v)+'" autocomplete="off"></label>'}
-function ccRefresh(){SRDC={};ALLSP=null;SPT=null}
+function ccRefresh(){SRDC={};ALLSP=null;INAME=null;FSPC={}}
 
 /* rules text with markdown tables (magic items) rendered as real tables */
 function mdTxt(t){var lines=clean(t).split('\n'),out='',tb=[];
@@ -328,3 +328,16 @@ function randName(){var sp=(W&&wSp())||null,k=String(sp?sp.name:'').toLowerCase(
 function senseShort(){try{var A=defAuto(),hid=(S.def&&S.def.hide)||[],L=Object.keys(A.sen).filter(function(w){return hid.indexOf('sen:'+w)<0}).concat((S.def&&S.def.sen)||[]);return L.length?'<br>'+esc(L.map(function(w){return w.replace(/^(\w)(\w+) (\d+) ft$/i,function(m,a,b,c){return a.toUpperCase()+b+' '+c})}).join(', ')):''}catch(x){return ''}}
 function spChoiceState(){if(!S.classes.length)return '<span data-c="prepn"></span> prepared';var L=dmLimits(),need=0,over=0;L.forEach(function(l){if(/Spellbook/.test(l[0]))return;if(l[1]<l[2])need+=l[2]-l[1];else if(l[1]>l[2])over+=l[1]-l[2]});
   return over?'<span class="warnt">'+over+' over</span>':need?need+' to pick':'All set'}
+/* builder pick lists: search + year chips + cards, like the original's builder */
+var WPL={open:{},q:{},yr:{},n:{},o:{}};
+function wPick(path,label,opts,cur){WPL.o[path]=opts;var sel=opts.filter(function(o){return o[0]===cur})[0];
+  if(sel&&!WPL.open[path])return '<div class="fld"><span>'+esc(label)+'</span></div><div class="wpc on"><div><b>'+esc(sel[1])+'</b>'+(sel[2]?'<small>'+esc(sel[2])+'</small>':'')+'</div><button class="btn" data-act="wplopen" data-p="'+path+'">Change</button></div>';
+  var yr=WPL.yr[path]||'';
+  return '<div class="fld"><span>'+esc(label)+'</span></div><label class="fld isearch"><span>Search</span><input type="search" data-wq="'+path+'" value="'+esc(WPL.q[path]||'')+'" placeholder="Search options" autocomplete="off"></label>'
+    +'<div class="chips" style="margin:6px 0">'+[['','All'],['2024','2024'],['2014','2014']].map(function(c){return '<button class="chip'+(yr===c[0]?' on':'')+'" data-act="wplyr" data-p="'+path+'" data-v="'+c[0]+'" aria-pressed="'+(yr===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'
+    +'<div class="wpl" id="wpl-'+path+'">'+wPickRows(path,cur)+'</div>'}
+function wPickRows(path,cur){var q=String(WPL.q[path]||'').trim().toLowerCase(),yr=WPL.yr[path]||'',n=WPL.n[path]||40;
+  var L=(WPL.o[path]||[]).filter(function(o){return(!yr||!o[3]||o[3]===yr)&&(!q||(o[1]+' '+(o[2]||'')).toLowerCase().indexOf(q)>=0)});
+  return (L.length?L.slice(0,n).map(function(o){return '<button class="wpc'+(o[0]===cur?' on':'')+'" data-act="wpick" data-p="'+path+'" data-v="'+esc(o[0])+'"><b>'+esc(o[1])+'</b>'+(o[2]?'<small>'+esc(o[2])+'</small>':'')+'</button>'}).join(''):'<p class="empty">Nothing matches.</p>')
+    +(L.length>n?'<button class="btn" data-act="wplmore" data-p="'+path+'">Show more ('+(L.length-n)+' left)</button>':'')}
+function asiTxt(a){return Object.keys(a||{}).map(function(k){return(a[k]>0?'+':'')+a[k]+' '+k.toUpperCase()}).join(', ')}
