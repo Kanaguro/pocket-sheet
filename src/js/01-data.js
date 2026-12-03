@@ -29,11 +29,11 @@ function load(){
   try{var r=localStorage.getItem(KEY);if(r)DB=JSON.parse(r)}catch(e){}
   if(!DB||!DB.chars||!Object.keys(DB.chars).length){DB={v:1,active:null,theme:'dark',chars:{}};var c=sample();DB.chars[c.id]=c;DB.active=c.id}
   if(!DB.chars[DB.active])DB.active=Object.keys(DB.chars)[0];
-  Object.keys(DB.chars).forEach(function(id){DB.chars[id]=fill(blank(),DB.chars[id]);DB.chars[id].id=id;try{syncAP(DB.chars[id])}catch(e){}});
+  Object.keys(DB.chars).forEach(function(id){DB.chars[id]=migChar(fill(blank(),DB.chars[id]));DB.chars[id].id=id;try{syncAP(DB.chars[id])}catch(e){}});
   S=DB.chars[DB.active]}
 function flush(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 function touch(){clearTimeout(saveT);saveT=setTimeout(flush,250)}
-var THEMES=[['auto','Match device'],['light','Parchment (light)'],['dark','Charcoal (dark)'],['slate','Slate'],['midnight','Midnight blue'],['forest','Forest'],['arcane','Arcane'],['crimson','Crimson'],['oled','OLED black'],['daylight','Daylight (light)'],['sage','Sage (light)']];
+var THEMES=[['auto','Match device'],['light','Parchment (light)'],['dark','Charcoal (dark)'],['slate','Slate'],['midnight','Midnight blue'],['forest','Forest'],['arcane','Arcane'],['crimson','Crimson'],['oled','OLED black'],['daylight','Daylight (light)'],['sage','Sage (light)'],['feywild','Feywild (light)'],['underdark','Underdark'],['infernal','Infernal'],['celestial','Celestial (light)'],['frost','Frostmaiden'],['tavern','Tavern'],['shadowfell','Shadowfell'],['spelljammer','Spelljammer'],['sepia','Sepia (light)'],['contrast','High contrast'],['goblin','Goblin Mode'],['mimic','Mimic'],['bardcore','Bardcore (light)'],['gameboy','Gameboy (light)'],['win98','Windows 98 (light)'],['terminal','Terminal'],['nat1','Nat 1'],['nat20','Nat 20'],['bagofholding','Bag of Holding'],['owlbear','Owlbear (light)']];
 function applyTheme(){var r=document.documentElement;
   if(THEMES.some(function(t){return t[0]===DB.theme&&t[0]!=='auto'}))r.setAttribute('data-theme',DB.theme);
   else if(hostTheme)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme')}

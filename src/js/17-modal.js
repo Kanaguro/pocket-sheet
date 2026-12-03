@@ -40,7 +40,7 @@ function restSum(k,a,b){
 function paintModal(){
   if(MOD==='wiz')saveDraft();var m=$('#modal'),sh=m.querySelector('.sheet'),y=sh?sh.scrollTop:0;
   var ae=document.activeElement;if(ae&&ae!==document.body&&m.contains(ae)){try{ae.blur()}catch(e){}}
-  var h=MOD==='mgr'?mgrHTML():MOD==='wiz'?wizHTML():MOD==='lvl'?lvlHTML():MOD==='sum'?sumHTML():MOD==='spl'?splHTML():MOD==='spd'?spdHTML():MOD==='help'?helpHTML():MOD==='gear'?gearHTML():MOD==='gd'?gdetHTML():MOD==='ed'?edHTML():MOD==='lay'?layHTML():MOD==='pre'?'':'';
+  var h=MOD==='mgr'?mgrHTML():MOD==='wiz'?wizHTML():MOD==='lvl'?lvlHTML():MOD==='sum'?sumHTML():MOD==='spl'?splHTML():MOD==='spd'?spdHTML():MOD==='help'?helpHTML():MOD==='gear'?gearHTML():MOD==='gd'?gdetHTML():MOD==='ed'?edHTML():MOD==='lay'?layHTML():MOD==='note'?noteHTML():MOD==='fp'?fpHTML():MOD==='cc'?ccHTML():MOD==='pre'?'':'';
   m.innerHTML=h;m.hidden=!MOD;document.documentElement.classList.toggle('mlock',!!MOD);var s2=m.querySelector('.sheet');if(s2)s2.scrollTop=y}
 function openMgr(){MOD='mgr';paintModal()}
 function closeModal(){MOD=null;paintModal();render()}

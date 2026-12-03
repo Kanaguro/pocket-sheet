@@ -58,3 +58,6 @@ android/
 .DS_Store
 Thumbs.db
 *.log
+
+# scratch
+.trash/

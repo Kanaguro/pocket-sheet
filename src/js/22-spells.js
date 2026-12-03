@@ -40,7 +40,7 @@ function spdHTML(){
     btn='<h4>Cast</h4><div class="btns">'+(opts.join('')||'<span class="hint">No spell slots to cast with.</span>')+'</div>'}
   return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="'+esc(s.n)+'"><div class="sh-h"><h3>'+esc(s.n)+'</h3><button class="btn" data-act="back">Back</button></div>'
     +spellFull(s,S.ed)
-    +(on&&s.lv>0?(ent.ap?'<div class="chips" style="margin-top:10px"><span class="tag ap">Always prepared</span></div>':'<div class="chips" style="margin-top:10px"><button class="chip'+(N(ent.prep)?' on':'')+'" data-act="sprep" data-n="'+esc(s.n)+'" aria-pressed="'+(!!N(ent.prep))+'">Prepared</button></div>'):(on&&ent.ap?'<div class="chips" style="margin-top:10px"><span class="tag ap">Always prepared</span></div>':''))+btn
+    +(on&&s.lv>0?(ent.ap?'<div class="chips" style="margin-top:10px"><span class="tag ap">Always prepared</span></div>':'<div class="chips" style="margin-top:10px"><button class="chip'+(N(ent.prep)?' on':'')+'" data-act="sprep" data-n="'+esc(s.n)+'" aria-pressed="'+(!!N(ent.prep))+'">Prepared</button></div>'):(on&&ent.ap?'<div class="chips" style="margin-top:10px"><span class="tag ap">Always prepared</span></div>':''))+btn+(on?spellTagEditor(S.sp.list.indexOf(ent)):'')
     +(on?'':'<div class="sh-f"><button class="btn pri" data-act="sadd" data-n="'+esc(s.n)+'" data-from="spd">Add to sheet</button></div>')+'</div>'}
 function spellToggle(name){
   var i=-1;S.sp.list.forEach(function(x,j){if(x.n===name)i=j});

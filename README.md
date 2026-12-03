@@ -12,4 +12,11 @@ Edit the files in `src/`, then run `node build.js`. It writes `www/index.html`, 
   - 13 to 17: 2014/2024 data loading and mixing, spell slots, ability helpers, bindings and popup plumbing.
   - 18: the character builder.
   - 19 to 22: equipment and the gear browser, feature choices and spell picks, level up, and the spell browser.
-  - 23: tap handlers.
+  - 22z: v1.3 features (note lists, item tags, attunement, feature sections, feat picker, spell tags, custom content).
+  - 23: tap handlers. It closes the app's wrapper, so new code files must sort before it.
+
+## Data tools (tools/)
+Run from the repo root with Python 3. They rewrite `src/data/srd2014.json` and `srd2024.json` in place.
+- `merge_items.py <5e-database clone> src` adds SRD gear text, weapon property rules and SRD magic items, including spell scrolls at every level. Source: github.com/5e-bits/5e-database (MIT), which packages SRD 5.1 and 5.2.1 (CC BY 4.0).
+- `fill_gear.py <5e-database clone> src` fills short info for gear with no SRD text: container capacities, ammunition, and 2024 tool uses.
+- `fix_feat_abilities.py <FightClub5eXML clone> src` restores the ability choice on feats like Observant (+1 to INT or WIS).

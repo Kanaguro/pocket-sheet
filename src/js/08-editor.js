@@ -64,6 +64,6 @@ function vCombat(){
     'Overview':sec('Overview','',ovTiles()+hp+'<h4 class="subh">Hit dice</h4>'+hd+'<details class="mini" data-acd="1" style="margin-top:12px"><summary>Edit AC, initiative bonus and speed</summary>'+core+'</details>'),
     'Attacks':sec('Attacks','<button class="btn pri" data-act="add" data-k="attacks">Add</button>','<p class="hint">Hit and Damage show your bonuses. Tap a name to edit, hold it to delete.</p><div class="list" id="L-attacks">'+atk+'</div>'),
     'Status':sec('Status','','<h4 class="subh">Death saves</h4>'+ds('s','Successes')+ds('f','Failures')+'<h4 class="subh">Exhaustion <span class="note">PHB 2014</span></h4>'+exh+'<h4 class="subh">Conditions</h4>'+conds)};
-  return layoutOrder().filter(function(n){return !layoutHidden(n)}).map(function(n){return P[n]||''}).join('')
+  return layoutOrder('basic').filter(function(n){return !layoutHidden(n,'basic')}).map(function(n){return P[n]||''}).join('')
     +'<div class="btns" style="margin-top:18px"><button class="btn" data-act="layopen">Customize this tab</button></div>'}
 

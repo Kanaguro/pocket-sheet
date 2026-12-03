@@ -46,16 +46,16 @@ function dmgExpr(i){var t=S.attacks[i];if(!t.auto)return t.dmg+modDmg();var m=mo
 function costCp(s){var m=String(s||'').match(/^([\d.]+) (\w+)$/);return m?Math.round(+m[1]*CPV[m[2]]):0}
 function totalCp(){var t=0;for(var k in CPV)t+=N(S.coins[k])*CPV[k];return t}
 function pay(cp){var t=totalCp();if(t<cp)return false;t-=cp;S.coins={cp:t%10,sp:Math.floor((t%100)/10),ep:0,gp:Math.floor(t/100),pp:0};return true}
-function itemMeta(e){var a=[];
+function itemMeta(e){var a=[];if(e.k==='m'){if(e.mt)a.push(e.mt);if(e.r)a.push(e.r);if(e.at)a.push('attunement')}
   if(e.k==='w')a.push(e.d+' '+String(e.dt).toLowerCase()+(e.p&&e.p.length?', '+e.p.join(', ').toLowerCase():''));
   if(e.k==='a')a.push(e.ar==='Shield'?'+'+e.ac+' AC':'AC '+e.ac+(e.dx?(e.mx?' + Dex (max '+e.mx+')':e.ar==='Medium'?' + Dex (max 2)':' + Dex'):''));
   if(e.c)a.push(e.c);if(e.w)a.push(e.w+' lb');return a.join(' · ')}
 
 /* gear browser */
 function gearMatch(e,cat){
-  if(cat==='w')return e.k==='w';if(cat==='a')return e.k==='a';if(cat==='p')return!!e.ct;
+  if(cat==='m')return e.k==='m'||!!e.r;if(cat==='w')return e.k==='w';if(cat==='a')return e.k==='a';if(cat==='p')return!!e.ct;
   var tool=(e.g||[]).some(function(x){return/tool|instrument|gaming/.test(x)});
-  if(cat==='t')return tool;if(cat==='g')return e.k==='g'&&!e.ct&&!tool;return true}
+  if(cat==='t')return tool;if(cat==='g')return e.k==='g'&&!e.ct&&!tool&&!e.r;return true}
 function gearRows(){
   var q=(GB.q||'').trim().toLowerCase(),E={},ids=[];
   ['2014','2024'].forEach(function(y){var EY=srd(y).E;Object.keys(EY).forEach(function(id){var e=EY[id];if(!gearMatch(e,GB.cat)||(q&&e.n.toLowerCase().indexOf(q)<0))return;var k=y===S.ed?id:y+':'+id;E[k]={e:e,y:y};ids.push(k)})});
@@ -65,16 +65,16 @@ function gearRows(){
       return '<div class="srow"><button class="who2" data-act="gdet" data-id="'+id+'"><b>'+esc(e.n)+' <span class="hint">('+y+')</span></b><small>'+esc(itemMeta(e))+'</small></button><div class="btns"><button class="btn pri" data-act="gadd" data-id="'+id+'">Add</button></div></div>'}).join('')
     +(ids.length>GB.n?'<div class="btns" style="margin-top:10px"><button class="btn" data-act="gmore">Show more</button></div>':'')}
 function gearHTML(){
-  var cats=[['all','All'],['w','Weapons'],['a','Armor'],['p','Packs'],['g','Gear'],['t','Tools']];
+  var cats=[['all','All'],['w','Weapons'],['a','Armor'],['m','Magic items'],['p','Packs'],['g','Gear'],['t','Tools']];
   return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="Browse gear"><div class="sh-h"><h3>Gear</h3><button class="btn" data-act="close">Done</button></div>'
     +'<div class="chips">'+cats.map(function(c){return '<button class="chip'+(GB.cat===c[0]?' on':'')+'" data-act="gcat" data-v="'+c[0]+'" aria-pressed="'+(GB.cat===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'
     +'<label class="fld"><span>Search</span><input data-g="q" type="text" value="'+esc(GB.q)+'" placeholder="Name" autocomplete="off"></label>'
     +'<p class="hint">Add puts the item on your sheet. Take the gold out of your coins yourself on the Gear tab. Weapons also create an attack. Tap the circle on armor to equip it and update AC. Items from both 2014 and 2024 are listed, tagged by year.</p><div id="gres">'+gearRows()+'</div></div>'}
 function paintGres(){var n=$('#gres');if(n)n.innerHTML=gearRows()}
-function itemStat(t){var e=eGet(S,itemRefOf(t)),x='';
+function itemStat(t){var e=eGet(S,itemRefOf(t)),x='';if(e&&e.k==='m')x=[e.r,e.at?'attunement':''].filter(Boolean).join(', ');
   if(e&&e.k==='a')x=e.ar==='Shield'?'+'+e.ac+' AC':'AC '+e.ac+(e.dx?(e.mx!=null?' + Dex (max '+e.mx+')':e.ar==='Medium'?' + Dex (max 2)':' + Dex'):'');
   else if(e&&e.k==='w')x=e.d+' '+String(e.dt).toLowerCase()+(e.th?' ('+e.th+' two-handed)':'');
-  var nt=t.note?String(t.note).replace(/\s+/g,' ').slice(0,40)+(String(t.note).length>40?'…':''):'';
+  var nl=Array.isArray(t.noteL)?t.noteL.length:0,nt=nl?nl+(nl===1?' note':' notes'):'';
   return (x?' · '+esc(x):'')+(nt?' · '+esc(nt):'')}
 function itemRefOf(t){var E=srd(S.ed).E;if(!t)return '';if(t.ref&&eGet(S,t.ref))return t.ref;
   var s=String(t.n||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/^\s*\d+\s*x?\s+/,'').replace(/\s*[x×]\s*\d+\s*$/,'').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -83,13 +83,17 @@ function itemRefOf(t){var E=srd(S.ed).E;if(!t)return '';if(t.ref&&eGet(S,t.ref))
   if(best)return best;var m='';Object.keys(E).forEach(function(k){if(!m&&E[k].n&&E[k].n.toLowerCase().replace(/[^a-z0-9]+/g,'-')===s)m=k});return m}
 function gdetHTML(){
   var it=GD&&GD.i!=null?S.items[GD.i]:null,e=GD&&GD.id?eGet(S,GD.id):null,ib=it?'items.'+GD.i+'.':'';
-  var mine=it?'<h4>On your sheet</h4><div class="line">'+fld(ib+'n','Name',{c:'grow'})+fld(ib+'q','Qty',{t:'num',c:'s'})+fld(ib+'w','Weight (lb)',{t:'num',c:'s'})+'</div>'+area(ib+'note','Notes',3):'';
+  var mine=it?itemSheetMine(GD.i):'';
   if(!e)return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="'+esc(it?it.n||'Item':'Item')+'"><div class="sh-h"><h3>'+esc(it?it.n||'Item':'Item')+'</h3><button class="btn" data-act="gback">'+(it?'Close':'Back')+'</button></div><p class="hint">'+(it?'This item is not in the book list, so there is no rules text for it. Write what it does in Notes.':'No SRD data for this item.')+'</p>'+mine+'</div>';
   var h='<div class="sheet tall" role="dialog" aria-modal="true" aria-label="'+esc(e.n)+'"><div class="sh-h"><h3>'+esc(e.n)+'</h3><button class="btn" data-act="gback">Back</button></div><div class="note">'+esc(itemMeta(e))+'</div>';
   if(e.k==='w')h+='<div class="stat3"><div><small>Damage</small><b style="font-size:15px">'+esc(e.d)+(e.th?' ('+esc(e.th)+')':'')+'</b></div><div><small>Type</small><b style="font-size:15px">'+esc(e.dt)+'</b></div><div><small>Range</small><b style="font-size:15px">'+esc(e.rn||'5')+' ft</b></div></div><p class="hint" style="margin:0">'+esc(e.wc+' '+e.rg.toLowerCase()+' weapon'+(e.p&&e.p.length?'. Properties: '+e.p.join(', '):'')+(e.ms?'. Mastery: '+e.ms:''))+'</p>';
   if(e.k==='a')h+='<p class="hint" style="margin:0">'+esc(e.ar+' armor'+(e.st?'. Needs Strength '+e.st:'')+(e.sd?'. Stealth disadvantage':''))+'</p>';
+  if(e.k==='w'){var WD=srd(edSplit(GD.id)[0]||S.ed),pr=(e.p||[]).map(function(p){var k=String(p).replace(/\s*\(.*$/,''),d=WD.WP&&(WD.WP[k]||WD.WP[k.charAt(0).toUpperCase()+k.slice(1).toLowerCase()]);return d?'<p class="txt"><b>'+esc(p)+'.</b> '+esc(d)+'</p>':''}).join('');
+    var ms=e.ms&&WD.WM&&WD.WM[e.ms]?'<p class="txt"><b>Mastery: '+esc(e.ms)+'.</b> '+esc(WD.WM[e.ms])+'</p>':'';if(pr||ms)h+='<h4>Properties</h4>'+pr+ms}
+  if(e.k==='m'||e.r){h+='<div class="chips" style="margin:8px 0">'+(e.mt?'<span class="tag">'+esc(e.mt)+'</span>':'')+(e.r?'<span class="tag">'+esc(e.r)+'</span>':'')+(e.at?'<span class="tag att">'+esc(e.at)+'</span>':'')+'</div>'}
   if(e.ct)h+='<h4>Contains</h4><p class="txt">'+esc(e.ct.map(function(x){var it=eGet({ed:edSplit(GD.id)[0]||S.ed},x[0]);return(it?it.n:x[0])+(x[1]>1?' ×'+x[1]:'')}).join(', '))+'</p>';
-  if(e.t)h+='<p class="txt">'+esc(clean(e.t))+'</p>';
+  if(e.t)h+=mdTxt(e.t);else if(e.k==='g')h+='<p class="hint">The rules give no extra details for this item.</p>';
+  h+='<p class="hint">Source: '+esc(e.src||'SRD')+' ('+(edSplit(GD.id)[0]||S.ed)+').</p>';
   if(it){if(it.n&&it.n!==e.n)h=h.replace('<h3>'+esc(e.n)+'</h3>','<h3>'+esc(it.n)+'</h3>').replace('<div class="note">','<div class="note">Book entry: '+esc(e.n)+' · ');return h.replace('data-act="gback">Back<','data-act="gback">Close<')+mine+'</div>'}
   return h+'<div class="sh-f"><button class="btn pri" data-act="gadd" data-id="'+GD.id+'" data-from="gd">Add to sheet</button></div></div>'}
 

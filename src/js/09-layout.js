@@ -1,11 +1,14 @@
 /* ---------- layout customization (Basic tab) ---------- */
 var BASIC_DEF=['Overview','Resources','Experience and rest','Attack modifiers','Actions','Bonus actions','Reactions','Attacks','Status'];
-function layoutOrder(){var l=(DB.layout&&DB.layout.basic)||{},o=(l.order||[]).filter(function(n){return BASIC_DEF.indexOf(n)>=0});BASIC_DEF.forEach(function(n){if(o.indexOf(n)<0)o.push(n)});o=o.filter(function(n){return n!=='Overview'});o.unshift('Overview');return o}
-function layoutHidden(n){var l=(DB.layout&&DB.layout.basic)||{};return !!(l.hide&&l.hide[n])}
-function layoutSave(o,h){DB.layout=DB.layout||{};DB.layout.basic={order:o,hide:h||((DB.layout.basic||{}).hide)||{}};touch()}
+var INFO_DEF=['Identity','Equipment','Attunement','Coins','Class features','Species traits','Feats','Background','Other features','Proficiencies and languages','Personality','Notes'];
+var LAYT='basic';
+function layDef(t){return t==='info'?INFO_DEF:BASIC_DEF}
+function layoutOrder(t){t=t||LAYT;var DEFS=layDef(t),l=(DB.layout&&DB.layout[t])||{},o=(l.order||[]).filter(function(n){return DEFS.indexOf(n)>=0});DEFS.forEach(function(n){if(o.indexOf(n)<0)o.splice(Math.min(DEFS.indexOf(n),o.length),0,n)});if(t==='basic'){o=o.filter(function(n){return n!=='Overview'});o.unshift('Overview')}return o}
+function layoutHidden(n,t){t=t||LAYT;var l=(DB.layout&&DB.layout[t])||{};return !!(l.hide&&l.hide[n])}
+function layoutSave(o,h,t){t=t||LAYT;DB.layout=DB.layout||{};DB.layout[t]={order:o,hide:h||((DB.layout[t]||{}).hide)||{}};touch()}
 function layHTML(){
   var o=layoutOrder();
-  return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Customize layout"><div class="sh-h"><h3>Customize Basic tab</h3><button class="btn" data-act="close">Done</button></div>'
+  return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Customize layout"><div class="sh-h"><h3>Customize '+(LAYT==='info'?'Info':'Basic')+' tab</h3><button class="btn" data-act="close">Done</button></div>'
     +'<p class="hint">Move sections up or down and tap the eye to show or hide them. Hidden sections keep their data.</p>'
     +o.map(function(n,i){var hid=layoutHidden(n);return '<div class="lay'+(hid?' off':'')+'" data-n="'+esc(n)+'"><button class="drag" aria-label="Drag to reorder '+esc(n)+'">&#9776;</button><button class="eye" data-act="layeye" data-n="'+esc(n)+'" aria-pressed="'+(!hid)+'" aria-label="'+(hid?'Show ':'Hide ')+esc(n)+'">'+(hid?'&#9675;':'&#9679;')+'</button><span class="grow">'+esc(n)+'</span><button class="bn" data-act="laymv" data-i="'+i+'" data-d="-1" '+(i===0?'disabled':'')+' aria-label="Move up">&uarr;</button><button class="bn" data-act="laymv" data-i="'+i+'" data-d="1" '+(i===o.length-1?'disabled':'')+' aria-label="Move down">&darr;</button></div>'}).join('')
     +'<div class="sh-f"><button class="btn" data-act="layreset">Reset to default</button><button class="btn pri" data-act="close">Done</button></div></div>'}
@@ -31,12 +34,12 @@ function vSpells(){
   var lim=S.classes.length?spellLimits():[];
   var limH=lim.length?'<div class="card" style="margin-top:12px"><b>Limits by class</b>'+lim.map(function(x){return '<p class="hint" style="margin:4px 0 0">'+esc(x)+'</p>'}).join('')+'</div>':'';
   var groups='';
-  for(var g=0;g<=9;g++){var idx=[];S.sp.list.forEach(function(s,i){if(N(s.lv)===g)idx.push(i)});if(!idx.length&&!(g>0&&slotMax(g)>0))continue;
+  for(var g=0;g<=9;g++){var idx=[];S.sp.list.forEach(function(s,i){if(N(s.lv)===g&&(SF.f==='all'||spTagsOf(s).indexOf(SF.f)>=0))idx.push(i)});if(!idx.length&&!(g>0&&slotMax(g)>0))continue;
     var gOpen=!isOpen('gc'+g);
     groups+='<div class="group"><div class="gh"><button class="gtog" data-act="opn" data-id="gc'+g+'" aria-expanded="'+gOpen+'"><i class="chev"></i>'+(g?ORD[g-1]+' level':'Cantrips')+'</button>'+(g&&slotMax(g)?'<div class="ghp">'+slotPips(g)+'</div>':'')+'</div>'+(gOpen?(idx.length?'':'<p class="hint" style="margin:8px 0 0">No spells at this level yet.</p>')+'<div class="list">'+idx.map(function(i){var s=S.sp.list[i],has=findSpell(s.n,S.ed);
       if(has)return '<div class="item sp"><div class="line"><button class="who2 grow" data-act="sinfo"'+(s.ap?'':' data-lp="s'+i+'"')+' data-n="'+esc(s.n)+'" aria-label="Details for '+esc(s.n)+'"><b>'+esc(s.n)+'</b><small>'+esc(spellBrief(has))+'</small></button>'
         +(s.ap?'':(g?'<button class="chip '+(N(s.prep)?'on':'')+'" data-act="tog" data-p="sp.list.'+i+'.prep" aria-pressed="'+(!!N(s.prep))+'">Prep</button>':''))+(g?'<button class="btn" data-act="cast" data-lv="'+g+'">Cast</button>':'')+'</div>'
-        +'<div class="line tags">'+(s.ap?'<span class="tag ap">Always prepared</span>':'')+spellTags(has).map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>'+(s.ap?'':delBar('s'+i,'sp.list',i))+'</div>';
+        +'<div class="line tags">'+(s.ap?'<span class="tag ap">Always prepared</span>':'')+spTagsOf(s).map(function(t){return '<span class="tag mine">'+esc(t)+'</span>'}).join('')+(N(s.uses)?'<span class="tag">'+Math.max(0,N(s.uses)-N(s.used))+'/'+N(s.uses)+' uses</span>':'')+spellTags(has).map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>'+(s.ap?'':delBar('s'+i,'sp.list',i))+'</div>';
       return '<div class="item"><div class="line" data-lp="s'+i+'">'+fld('sp.list.'+i+'.n','Spell',{c:'grow'})+'</div>'+delBar('s'+i,'sp.list',i)+fld('sp.list.'+i+'.note','Notes',{ph:'Range, duration, components...'})
         +'<div class="line">'+(g?'<button class="chip '+(N(s.prep)?'on':'')+'" data-act="tog" data-p="sp.list.'+i+'.prep" aria-pressed="'+(!!N(s.prep))+'">Prepared</button>':'')+'<button class="chip '+(N(s.conc)?'on':'')+'" data-act="tog" data-p="sp.list.'+i+'.conc" aria-pressed="'+(!!N(s.conc))+'">Concentration</button>'+(g?'<button class="btn" data-act="cast" data-lv="'+g+'" style="margin-left:auto">Cast</button>':'')+'</div></div>'}).join('')+'</div>':'')+'</div>'}
   if(!groups)groups='<p class="empty">No spells yet. Use Browse spells, or pick a level and tap Add spell.</p>';
@@ -45,17 +48,24 @@ function vSpells(){
   var needSec=man||pactN||t==='none';
   return '<div style="margin-top:14px">'+stats+'</div>'
     +(needSec?sec('Spell slots','<span class="note">Filled = available</span>',pact+'<div class="list">'+rows+'</div>'):'')
-    +sec('Spells','',add+'<div id="L-spells">'+groups+'</div>')
+    +sec('Spells','',add+spellFilterChips()+'<div id="L-spells">'+groups+'</div>')
     +sec('Caster setup','',(t==='none'?'<p class="hint">Pick a caster type so slots fill in. Choose Automatic if you built the character here.</p>':'')+head.slice(0,head.indexOf('<div class="stat3"'))+limH)}
 
-function vGear(){
+function vGear(){var P=infoParts();return ''}
+function infoParts(){
   var coins='<div class="grid5">'+['cp','sp','ep','gp','pp'].map(function(c){return fld('coins.'+c,c.toUpperCase(),{t:'num'})}).join('')+'</div>';
-  var items=S.items.length?S.items.map(function(t,i){var o=isOpen('i'+i);
-    return '<div class="item"><div class="line" style="flex-wrap:nowrap;align-items:center">'+dot('items.'+i+'.eq',N(t.eq),'Equipped')+'<button class="who2 grow" data-act="opn" data-lp="i'+i+'" data-id="i'+i+'" aria-expanded="'+o+'"><b>'+esc(t.n||'New item')+'</b><small>×'+N(t.q)+(N(t.eq)?' · equipped':'')+itemStat(t)+'</small></button>'+'<div class="stepper"><button class="bn" data-act="step" data-p="items.'+i+'.q" data-d="-1" data-min="0" data-max="9999" aria-label="Less '+esc(t.n||'item')+'">−</button><b class="cnt">'+N(t.q)+'</b><button class="bn" data-act="step" data-p="items.'+i+'.q" data-d="1" data-min="0" data-max="9999" aria-label="More '+esc(t.n||'item')+'">+</button></div>'+'<button class="x" data-act="ginfo" data-id="'+itemRefOf(t)+'" data-i="'+i+'">Info</button>'+'</div>'+delBar('i'+i,'items',i)
-      +(o?'<div class="line">'+fld('items.'+i+'.n','Item',{c:'grow'})+fld('items.'+i+'.q','Qty',{t:'num',c:'s'})+'</div>':'')+'</div>'}).join(''):'<p class="empty">Nothing carried. Tap Browse gear to add items.</p>';
   var load='<div class="stat3"><div><small>Carried</small><b data-c="wt"></b></div><div><small>Capacity (STR × 15)</small><b data-c="cap"></b></div><div><small>Coins</small><b data-c="coinw"></b></div></div><div class="wbar" aria-hidden="true"><i id="wfill"></i></div><div class="note" data-c="enc"></div>';
-  return sec('Coins','',coins+'<div class="line" style="margin-top:10px;align-items:flex-end"><label class="fld s"><span>Coin</span><select id="cgc">'+['cp','sp','ep','gp','pp'].map(function(c){return '<option value="'+c+'"'+(c==='gp'?' selected':'')+'>'+c.toUpperCase()+'</option>'}).join('')+'</select></label><label class="fld grow"><span>Amount</span><input id="cga" type="number" inputmode="numeric" min="0" placeholder="0"></label><button class="btn dng" data-act="coin" data-a="-">Lost</button><button class="btn pri" data-act="coin" data-a="+">Got</button></div><p class="hint" style="margin-top:8px">Use Got and Lost to add or spend coins, or type the totals above. When you add gear, take the gold out yourself.</p>')
-    +sec('Equipment','<span class="btns"><button class="btn" data-act="gear">Browse gear</button><button class="btn pri" data-act="add" data-k="items">Add</button></span>','<p class="hint">Tap the circle to equip (armor and shield set your AC). Tap a name to edit quantity or weight, hold it to delete.</p><div class="list" id="L-items">'+items+'</div>')}
+  var id='<div class="grid2">'+fld('name','Character name',{c:'wide'})+fld('player','Player')+fld('align','Alignment')+(S.classes.length?ro('Class',S.cls)+ro('Subclass',S.sub||'None yet')+ro('Level',lvl()):fld('cls','Class')+fld('sub','Subclass')+fld('level','Level',{t:'num'}))+sel('ed','Default year (classes without their own year, older spells and gear)',[['2014','2014 (SRD 5.1)'],['2024','2024 (SRD 5.2.1)']],{c:'wide',r:1})+fld('race','Species / race')+fld('bg','Background')+fld('xp','Experience points',{t:'num'})+'</div><div class="note" data-c="xpn" style="margin-top:6px"></div>';
+  var att=S.items.filter(function(t){return N(t.att)});
+  return {
+    'Identity':sec('Identity','',id),
+    'Class features':featSec('class','Class features'),'Species traits':featSec('species','Species traits'),'Feats':featSec('feat','Feats'),'Background':featSec('bg','Background'),'Other features':featSec('other','Other features'),
+    'Proficiencies and languages':sec('Proficiencies and languages','',profTiles()+'<details class="mini" style="margin-top:12px"><summary>Edit proficiency text</summary>'+area('prof','Armor, weapons, tools, languages',4)+'</details>'),
+    'Personality':sec('Personality','','<div class="grid2">'+area('traits','Personality traits',3)+area('ideals','Ideals',3)+area('bonds','Bonds',3)+area('flaws','Flaws',3)+'</div>'),
+    'Notes':sec('Notes','',noteListHTML('','notes')),
+    'Coins':sec('Coins','',coins+'<div class="line" style="margin-top:10px;align-items:flex-end"><label class="fld s"><span>Coin</span><select id="cgc">'+['cp','sp','ep','gp','pp'].map(function(c){return '<option value="'+c+'"'+(c==='gp'?' selected':'')+'>'+c.toUpperCase()+'</option>'}).join('')+'</select></label><label class="fld grow"><span>Amount</span><input id="cga" type="number" inputmode="numeric" min="0" placeholder="0"></label><button class="btn dng" data-act="coin" data-a="-">Lost</button><button class="btn pri" data-act="coin" data-a="+">Got</button></div>'),
+    'Attunement':sec('Attunement','',attStrip()+(att.length?'<div class="list">'+att.map(function(t){var i=S.items.indexOf(t);return '<div class="irow att"><button class="iname" data-act="ginfo" data-id="'+itemRefOf(t)+'" data-i="'+i+'"><b>'+esc(t.n)+'</b><small>'+esc(itemTagsAll(t).join(', '))+'</small></button><button class="btn" data-act="tog" data-p="items.'+i+'.att">Unattune</button></div>'}).join('')+'</div>':'<p class="empty">Nothing attuned. Open an item and tap Attune.</p>')),
+    'Equipment':sec('Equipment','<span class="btns"><button class="btn" data-act="gear">Browse gear</button><button class="btn pri" data-act="add" data-k="items">Add</button></span>','<label class="fld isearch"><span>Search your items</span><input data-iq="1" type="search" value="'+esc(IF.q)+'" placeholder="Name or tag" autocomplete="off"></label>'+itemFilterChips()+'<div class="list ilist" id="L-items">'+itemRows()+'</div><p class="hint">Tap an item for its info, notes and tags. Tap the circle to equip, hold to delete.</p>'+load)}}
 
 function ro(l,v){return '<div class="fld"><span>'+l+'</span><div class="rov">'+esc(v)+'</div></div>'}
 function featTag(n){n=String(n||'');var m=n.match(/\(([^)]{2,30})\)\s*$/),q=n.match(/^(Fighting Style|Guild|Weapon Mastery|Optional Rule|Metamagic|Invocation|Maneuver):/i);
@@ -78,6 +88,7 @@ function vStory(){
     +'<p class="hint" style="margin-top:24px">'+ATTR+'</p>'}
 
 var ATTR='Rules text from the System Reference Document 5.1 and 5.2.1 by Wizards of the Coast LLC, used under the Creative Commons Attribution 4.0 license (creativecommons.org/licenses/by/4.0). Fighting style, invocation and metamagic lists for the 2024 rules also use Open5e data of SRD 5.2 (CC BY 4.0). This app is unofficial and not affiliated with Wizards of the Coast.';
-var VIEWS={stats:vStats,combat:vCombat,spells:vSpells,info:function(){return vStory()+vGear()}};
+var VIEWS={stats:vStats,combat:vCombat,spells:vSpells,info:vInfo};
+function vInfo(){var P=infoParts();return layoutOrder('info').filter(function(n){return !layoutHidden(n,'info')}).map(function(n){return P[n]||''}).join('')+'<div class="btns" style="margin-top:18px"><button class="btn" data-act="layopen" data-a="info">Customize this tab</button></div>'}
 var TABS=[['combat','Basic'],['stats','Attributes'],['spells','Spells'],['info','Info']];
 
