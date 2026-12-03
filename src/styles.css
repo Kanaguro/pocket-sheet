@@ -582,7 +582,7 @@ span.pfps.tok{display:grid;float:left}
 :root[data-theme="tabletop"]{--paper:#1A1613;--plate:#241E19;--ink:#EEE3CF;--ink2:#BBAA90;--rule:#43382E;--gold:#9C7F4E;--accent:#86C2AE;--on-accent:#0F1E19;--shadow:rgba(0,0,0,.55);--ok:#9CCB84;--warn:#E3B95A;--crit:#F08A78;--scrim:rgba(0,0,0,.72);color-scheme:dark}
 html.tt{--display:'Alegreya SC','Alegreya',Georgia,serif;--body:'Alegreya',Georgia,'Noto Serif',serif;--orn:var(--gold)}
 html.tt body{font-size:18px;font-variant-numeric:lining-nums}
-html.tt body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.09;
+html.tt::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.09;
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .22 0 0 0 .9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
 /* the one bold thing: brass corner brackets on the sheet's panels */
 html.tt .otile,html.tt .stat3,html.tt .card,html.tt .plate{
