@@ -624,3 +624,8 @@ html.tt .wpc b{font-family:var(--display);font-weight:700}
 .hsech{margin:14px 0 6px;font:400 20px/1.2 var(--display);font-variant:small-caps;letter-spacing:.04em}
 html.tt .hsech .sech{font-weight:700}.hsec{border-top:0!important;margin-top:0!important;padding-top:0!important}
 .homeh h1{display:flex;align-items:center;gap:10px}.homeh h1 .logo{flex:none;width:34px;height:34px}
+/* v1.5: no sideways panning, and section buttons that wrap instead of pushing past the screen edge */
+html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
+.sec>h2{flex-wrap:wrap;row-gap:8px}
+.sec h2 .btns{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:100%}
+.sec h2 .btns .btn{min-height:40px;padding:6px 12px;font-size:15px}
