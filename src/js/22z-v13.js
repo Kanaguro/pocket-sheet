@@ -289,7 +289,7 @@ function dmLimits(){var cn=0,lim=0,book=0,isBook=false,mode='';
     else if(row.kn!=null){lim+=N(row.kn);mode=mode||'known'}});
   if(cn){var hasRac=S.sp.list.some(function(s){return spTagsOf(s).some(function(t){return /^(Racial|Innate)$/.test(t)})});
     S.feats.forEach(function(f){var c=featCat(f);if(c!=='class'&&!(c==='species'&&!hasRac))return;if(/(one|two) of the following/i.test(f.d||''))return;if(S.sp.list.some(function(s){return s.from&&f.n&&String(f.n).indexOf(s.from)===0}))return;
-      var m=String(f.d||'').match(/\b(?:learn|know|gain)\s+(one|two|three)\s+(?:extra|additional|bonus|more)?\s*(?:[A-Za-z]+\s+)?cantrips?\b/i);if(m&&!/\bthe\s+[A-Z]/.test(m[0]))cn+=({one:1,two:2,three:3})[m[1].toLowerCase()]})}
+      if(/^(spellcasting|pact magic)\b/i.test(String(f.n||'')))return;var m=String(f.d||'').match(/\b(?:learn|know|gain)\s+(one|two|three)\s+(?:extra|additional|bonus|more)\s+(?:[A-Za-z]+\s+)?cantrips?\b/i);if(m&&!/\bthe\s+[A-Z]/.test(m[0]))cn+=({one:1,two:2,three:3})[m[1].toLowerCase()]})}
   var L=S.sp.list.filter(spCounts),hc=L.filter(function(s){return !N(s.lv)}).length,lv=L.filter(function(s){return N(s.lv)>0});
   var r=[];if(cn||hc)r.push(['Cantrips',hc,cn]);
   if(lim||lv.length){if(mode==='known')r.push(['Spells known',lv.length,lim]);else r.push(['Spells prepared',lv.filter(function(s){return N(s.prep)}).length,lim])}
