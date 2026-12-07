@@ -604,3 +604,23 @@ html.tt .top .who b{font-weight:700;letter-spacing:.02em}
 html.tt .sheet .sh-h h3{font-weight:700;letter-spacing:.03em}
 html.tt .wpc b{font-family:var(--display);font-weight:700}
 @media (prefers-reduced-motion:reduce){html.tt *{transition:none!important}}
+.stat3>.stb{cursor:pointer}.stb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.stb b{text-decoration:underline dotted;text-underline-offset:4px}
+
+/* ---------- v1.5 animated themes (palettes; motion lives in 22v-anim.js) ---------- */
+#animbg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:none}
+:root[data-theme="a-hearth"]{--paper:#1C130D;--plate:#28190F;--ink:#F3E1C4;--ink2:#C9A37A;--rule:#4A3220;--gold:#9A6A3A;--accent:#F0A24A;--on-accent:#1E1006;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,0.72);color-scheme:dark}
+:root[data-theme="a-library"]{--paper:#14122A;--plate:#1D1A3A;--ink:#E8E4FF;--ink2:#A9A3D6;--rule:#36316A;--gold:#6F63C2;--accent:#B9A6FF;--on-accent:#160F33;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,0.72);color-scheme:dark}
+:root[data-theme="a-feywild"]{--paper:#13201F;--plate:#1B2C2A;--ink:#EAF6EE;--ink2:#A6CBB9;--rule:#2F4A45;--gold:#6A8F7E;--accent:#F5A3D3;--on-accent:#2A0A1D;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,0.72);color-scheme:dark}
+:root[data-theme="a-underdark"]{--paper:#0F0C14;--plate:#19141F;--ink:#E6E1F0;--ink2:#A79FB8;--rule:#2E2638;--gold:#4F3F63;--accent:#5EE6D0;--on-accent:#04201B;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,0.72);color-scheme:dark}
+:root[data-theme="a-frost"]{--paper:#0E1A26;--plate:#152434;--ink:#E8F3FA;--ink2:#A8C3D6;--rule:#27405A;--gold:#5D86A8;--accent:#9AD9FF;--on-accent:#04192A;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,0.72);color-scheme:dark}
+:root[data-theme="a-avernus"]{--paper:#1C0B09;--plate:#2A110D;--ink:#F7E1D6;--ink2:#D19C8A;--rule:#4E1E16;--gold:#8C3A24;--accent:#FF7A45;--on-accent:#2A0A02;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,0.72);color-scheme:dark}
+:root[data-theme="a-astral"]{--paper:#0C0A1A;--plate:#151229;--ink:#ECE8FF;--ink2:#ADA6D8;--rule:#2A2550;--gold:#5C54A8;--accent:#FFD27A;--on-accent:#2A1B00;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,0.72);color-scheme:dark}
+:root[data-theme="a-storm"]{--paper:#12171C;--plate:#1A2129;--ink:#E6EDF3;--ink2:#A3B1BF;--rule:#2C3742;--gold:#50606F;--accent:#8FB8FF;--on-accent:#0A1A33;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,0.72);color-scheme:dark}
+:root[data-theme="a-dice"]{--paper:#050A06;--plate:#0B140D;--ink:#CFFFD8;--ink2:#7FBF8C;--rule:#1B3320;--gold:#2E5C38;--accent:#39FF6A;--on-accent:#002109;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,0.72);color-scheme:dark;--display:'Courier New',monospace}
+:root[data-theme="a-rgb"]{--paper:#0B0B12;--plate:#14141F;--ink:#F0F0FF;--ink2:#A8A8C8;--rule:#2A2A40;--gold:#3A3A5C;--accent:#FF6FE0;--on-accent:#1A0016;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,0.72);color-scheme:dark}
+:root[data-theme="a-dvd"]{--paper:#0A0A0A;--plate:#161616;--ink:#F2F2F2;--ink2:#ABABAB;--rule:#2E2E2E;--gold:#4A4A4A;--accent:#7AA2FF;--on-accent:#0A1430;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,0.72);color-scheme:dark}
+/* v1.5: character list header stays put, only the cards scroll */
+.hstick{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--paper);padding-bottom:2px}
+.hsech{margin:14px 0 6px;font:400 20px/1.2 var(--display);font-variant:small-caps;letter-spacing:.04em}
+html.tt .hsech .sech{font-weight:700}.hsec{border-top:0!important;margin-top:0!important;padding-top:0!important}
+.homeh h1{display:flex;align-items:center;gap:10px}.homeh h1 .logo{flex:none;width:34px;height:34px}

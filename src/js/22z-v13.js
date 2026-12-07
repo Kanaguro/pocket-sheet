@@ -51,7 +51,7 @@ function itemRows(){if(!S.items.length)return '<p class="empty">Nothing carried.
   return out||'<p class="empty">No items match.</p>'}
 function itemSheetMine(i){var t=S.items[i],ib='items.'+i+'.',auto=itemAutoTags(t),need=itemNeedsAtt(t);
   return '<h4>On your sheet</h4><div class="line">'+fld(ib+'n','Name',{c:'grow'})+fld(ib+'q','Qty',{t:'num',c:'s'})+fld(ib+'w','Weight (lb)',{t:'num',c:'s'})+'</div>'
-    +'<div class="chips" style="margin-top:8px"><button class="chip'+(N(t.eq)?' on':'')+'" data-act="tog" data-p="'+ib+'eq" aria-pressed="'+(!!N(t.eq))+'">Equipped</button><button class="chip'+(N(t.att)?' on':'')+'" data-act="tog" data-p="'+ib+'att" aria-pressed="'+(!!N(t.att))+'">'+(N(t.att)?'Attuned':'Attune')+'</button></div>'
+    +'<div class="chips" style="margin-top:8px"><button class="chip'+(N(t.eq)?' on':'')+'" data-act="tog" data-p="'+ib+'eq" aria-pressed="'+(!!N(t.eq))+'">Equipped</button><button class="chip'+(N(t.att)?' on':'')+'" data-act="tog" data-p="'+ib+'att" aria-pressed="'+(!!N(t.att))+'">'+(N(t.att)?'Attuned':'Attune')+'</button>'+(function(){var ie=eGet(S,itemRefOf(t));if(!ie||(ie.k!=='a'&&ie.k!=='w'))return '';var pk=N(t.pok);if(!pk&&!/Not proficient/.test(itemWarn(t)))return '';return '<button class="chip'+(pk?' on':'')+'" data-act="tog" data-p="'+ib+'pok" aria-pressed="'+(!!pk)+'">I\'m proficient</button>'})()+'</div>'+(N(t.pok)?'<p class="hint">You marked yourself proficient with this. It shows in the DM check.</p>':'')
     +'<p class="hint">'+(need?'This item needs attunement. ':'')+'Attuned: '+attCount()+' of '+attMax()+'.'+(attCount()>attMax()?' You are over the limit.':'')+'</p>'
     +'<h4>Tags</h4><div class="chips">'+auto.map(function(x){return '<span class="tag">'+esc(x)+'</span>'}).join('')
     +(t.tags||[]).map(function(x,j){return '<button class="chip on" data-act="itagdel" data-i="'+i+'" data-j="'+j+'" aria-label="Remove tag '+esc(x)+'">#'+esc(x)+' ×</button>'}).join('')+'</div>'
@@ -277,13 +277,16 @@ var INAME=null;function inorm(n){return String(n||'').toLowerCase().replace(/\bf
 function itemByName(n){if(!INAME){INAME={};['2014','2024'].forEach(function(y){var E=srd(y).E;Object.keys(E).forEach(function(id){INAME[inorm(E[id].n)]=y+':'+id})})}return INAME[inorm(n)]||''}
 function provBadge(k,o){var p=provOf(k,o);return p==='custom'?'<span class="tag cust">Custom</span>':p==='edited'?'<span class="tag cust">Edited</span>':p==='picked'?'<span class="tag pick">Picked</span>':''}
 /* ---------- DM check: what the player typed or picked, and counts against the rules ---------- */
-function spCounts(s){return !(s.ap||s.from||spTagsOf(s).some(function(t){return /^(Granted|Racial|Innate|Item)$/.test(t)}))}
+function spCounts(s){return !(s.ap||s.from||N(s.nc)||spTagsOf(s).some(function(t){return /^(Granted|Racial|Innate|Item)$/.test(t)}))}
 function dmLimits(){var cn=0,lim=0,book=0,isBook=false,mode='';
   S.classes.forEach(function(k){var cd=kDef(S,k);if(!cd||!cd.sc)return;var row=cd.lv[k.lvl]||{},m=mod(S.ab[cd.sc.ab]);cn+=N(row.cn);
     if(kEd(S,k)==='2024'){lim+=N(row.pr);mode='prepared'}
     else if(cd.sc.prep==='full'){lim+=Math.max(1,m+k.lvl);mode='prepared';if(cd.id==='wizard'){isBook=true;book+=6+2*(k.lvl-1)}}
     else if(cd.sc.prep==='half'||cd.sc.prep==='arthalf'){if(k.lvl>=2||cd.sc.prep==='arthalf')lim+=Math.max(1,m+Math.floor(k.lvl/2));mode='prepared'}
     else if(row.kn!=null){lim+=N(row.kn);mode=mode||'known'}});
+  if(cn){var hasRac=S.sp.list.some(function(s){return spTagsOf(s).some(function(t){return /^(Racial|Innate)$/.test(t)})});
+    S.feats.forEach(function(f){var c=featCat(f);if(c!=='class'&&!(c==='species'&&!hasRac))return;if(/(one|two) of the following/i.test(f.d||''))return;if(S.sp.list.some(function(s){return s.from&&f.n&&String(f.n).indexOf(s.from)===0}))return;
+      var m=String(f.d||'').match(/\b(?:learn|know|gain)\s+(one|two|three)\s+(?:extra|additional|bonus|more)?\s*(?:[A-Za-z]+\s+)?cantrips?\b/i);if(m&&!/\bthe\s+[A-Z]/.test(m[0]))cn+=({one:1,two:2,three:3})[m[1].toLowerCase()]})}
   var L=S.sp.list.filter(spCounts),hc=L.filter(function(s){return !N(s.lv)}).length,lv=L.filter(function(s){return N(s.lv)>0});
   var r=[];if(cn||hc)r.push(['Cantrips',hc,cn]);
   if(lim||lv.length){if(mode==='known')r.push(['Spells known',lv.length,lim]);else r.push(['Spells prepared',lv.filter(function(s){return N(s.prep)}).length,lim])}
@@ -295,6 +298,8 @@ function dmHTML(){var groups={custom:[],edited:[],picked:[],auto:0,old:0},add=fu
   var row=function(x){return '<div class="dmr"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b>'+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>'};
   var lst=function(t,a,cls,hint){return a.length?'<h4>'+t+' <span class="tag '+cls+'">'+a.length+'</span></h4>'+(hint?'<p class="hint">'+hint+'</p>':'')+'<div class="dml">'+a.map(row).join('')+'</div>':''};
   var lim=dmLimits(),hp=dmHP(),flags=[];
+  var ncL=S.sp.list.filter(function(s){return N(s.nc)}).map(function(s){return s.n}),pkL=S.items.filter(function(t){return N(t.pok)}).map(function(t){return t.n});
+  if(ncL.length)flags.push('Player marked these spells as not counting toward limits: '+ncL.join(', ')+'.');if(pkL.length)flags.push('Player marked themselves proficient with: '+pkL.join(', ')+'.');
   lim.forEach(function(l){if(l[1]>l[2])flags.push(l[0]+': '+l[1]+' on the sheet, rules allow '+l[2]+'.')});
   var mx=0;try{var aso=autoSlotsFor(S.classes,S.ed);(aso.slots||[]).forEach(function(v,i){if(N(v))mx=i+1});if(aso.pact)mx=Math.max(mx,N(aso.pact.lvl))}catch(x){}
   if(S.classes.length){var hi=S.sp.list.filter(function(s){return spCounts(s)&&N(s.lv)>mx});if(hi.length)flags.push((mx?'Highest spell slot is level '+mx:'No spell slots yet')+', but the sheet has '+hi.map(function(s){return s.n+' (level '+N(s.lv)+')'}).join(', ')+'.')}
@@ -312,10 +317,14 @@ function dmHTML(){var groups={custom:[],edited:[],picked:[],auto:0,old:0},add=fu
   return h}
 function yrChips(act,cur){cur=cur||'';return '<div class="chips" style="margin:6px 0">'+[['','Both years'],['2014','2014'],['2024','2024']].map(function(c){return '<button class="chip'+(cur===c[0]?' on':'')+'" data-act="'+act+'" data-v="'+c[0]+'" aria-pressed="'+(cur===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'}
 /* proficiency and strength warnings for gear (like the original app) */
-function proList(){var L=(S.wpro||[]).map(norm),t=String(S.prof||'').toLowerCase();[['light armor',/light armou?r/],['medium armor',/medium armou?r/],['heavy armor',/heavy armou?r/],['shield',/shields?\b/],['simple weapon',/simple weapons?/],['martial weapon',/martial weapons?/]].forEach(function(x){if(x[1].test(t))L.push(norm(x[0]))});return L}
+function featPros(){var o=[];S.feats.forEach(function(f){if(/(one|two) of the following/i.test(f.d||''))return;String((f.n||'')+'. '+(f.d||'')).replace(/\s+/g,' ').replace(/([.!?])\s+/g,'$1\n').split('\n').forEach(function(s){
+    if(!/\b(gain|gains|have|get|learn|trained|training|proficient|proficiency)\b/i.test(s)||/prerequisite|must (have|be|already)|\bif you (are|have|were)|requires?\b|already have/i.test(s))return;
+    if(!/(proficiency|proficient|training|trained)/i.test(s))return;o.push(s.toLowerCase())})});return o.join(' ')}
+function proList(){var L=(S.wpro||[]).map(norm),t=(String(S.prof||'')+' '+featPros()).toLowerCase();if(L.indexOf(norm('all armor'))>=0||/all armou?r/.test(t))['light armor','medium armor','heavy armor'].forEach(function(x){L.push(norm(x))});[['light armor',/light( and medium)? armou?r|light,/],['medium armor',/medium armou?r|medium (and|or) heavy armou?r/],['heavy armor',/heavy armou?r/],['shield',/shields?\b/],['simple weapon',/simple weapons?/],['martial weapon',/martial weapons?/]].forEach(function(x){if(x[1].test(t))L.push(norm(x[0]))});return L}
 function itemWarn(t){var e=eGet(S,itemRefOf(t));if(!e)return '';var L=proList();if(!L.length)return '';var w=[];
   if(e.k==='a'&&N(t.eq)){var cat=norm(e.ar==='Shield'?'shield':e.ar+' armor');if(L.indexOf(cat)<0&&L.indexOf(norm(e.n))<0)w.push('Not proficient');if(N(e.st)&&N(S.ab.str)<N(e.st))w.push('Needs Str '+e.st)}
   if(e.k==='w'&&!weaponProf({wpro:L.map(function(x){return x})},e)&&!weaponProf(S,e))w.push('Not proficient');
+  if(N(t.pok))w=w.filter(function(x){return x!=='Not proficient'});
   return w.map(function(x){return ' <span class="tag cust">'+x+'</span>'}).join('')}
 function costCp(c){var m=String(c||'').replace(/,/g,'').match(/([\d.]+)\s*(cp|sp|ep|gp|pp)/i);return m?+m[1]*{cp:1,sp:10,ep:50,gp:100,pp:1000}[m[2].toLowerCase()]:0}
 function itemsSummary(){var n=0,cp=0;S.items.forEach(function(t){var q=N(t.q);n+=q;var e=eGet(S,itemRefOf(t))||(itemByName(t.n)?eGet(S,itemByName(t.n)):null);if(e)cp+=costCp(e.c)*q});
@@ -326,8 +335,17 @@ var RNS=['the Bold','Ashfall','Brightwater','Stormbrook','Ironhand','Thornwood',
 function randName(){var sp=(W&&wSp())||null,k=String(sp?sp.name:'').toLowerCase(),key=Object.keys(RN).filter(function(x){return x!=='any'&&k.indexOf(x)>=0})[0]||(k.indexOf('goliath')>=0?'orc':'any'),L=RN[key],r=function(a){return a[Math.floor(Math.random()*a.length)]};
   return r(L[0])+r(L[1])+(Math.random()<.6?' '+r(RNS):'')}
 function senseShort(){try{var A=defAuto(),hid=(S.def&&S.def.hide)||[],L=Object.keys(A.sen).filter(function(w){return hid.indexOf('sen:'+w)<0}).concat((S.def&&S.def.sen)||[]);return L.length?'<br>'+esc(L.map(function(w){return w.replace(/^(\w)(\w+) (\d+) ft$/i,function(m,a,b,c){return a.toUpperCase()+b+' '+c})}).join(', ')):''}catch(x){return ''}}
-function spChoiceState(){if(!S.classes.length)return '<span data-c="prepn"></span> prepared';var L=dmLimits(),need=0,over=0;L.forEach(function(l){if(/Spellbook/.test(l[0]))return;if(l[1]<l[2])need+=l[2]-l[1];else if(l[1]>l[2])over+=l[1]-l[2]});
-  return over?'<span class="warnt">'+over+' over</span>':need?need+' to pick':'All set'}
+function spChoiceState(){if(!S.classes.length)return '<span data-c="prepn"></span> prepared';var L=dmLimits(),o=[],u=[];L.forEach(function(l){if(/Spellbook/.test(l[0]))return;var w=/Cantrip/.test(l[0])?'cantrip':/known/.test(l[0])?'known':'prepared',d=l[1]-l[2];if(d>0)o.push(d+' '+w+(w==='cantrip'&&d>1?'s':'')+' over');else if(d<0)u.push(-d+' '+w+(w==='cantrip'&&d<-1?'s':''))});
+  return o.length?'<span class="warnt">'+o.join(', ')+'</span>':u.length?u.join(', ')+' to pick':'All set'}
+function spcHTML(){var L=dmLimits(),C=S.sp.list.map(function(s,i){return[s,i]}).filter(function(x){return spCounts(x[0])}),NC=S.sp.list.map(function(s,i){return[s,i]}).filter(function(x){return N(x[0].nc)});
+  var row=function(x,on){var s=x[0];return '<div class="dmr"><b>'+esc(s.n)+'</b><small>'+(N(s.lv)?'Level '+N(s.lv)+(N(s.prep)?' · prepared':' · not prepared'):'Cantrip')+'</small><button class="btn" data-act="spnc" data-i="'+x[1]+'">'+(on?'Doesn\'t count':'Counts again')+'</button></div>'};
+  return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="Spell choices"><div class="sh-h"><h3>Spell choices</h3><button class="btn" data-act="close">Done</button></div>'
+    +'<div class="dml">'+L.map(function(l){var over=l[1]>l[2];return '<div class="dmr'+(over?' over':'')+'"><b>'+esc(l[0])+'</b><small>'+l[1]+' of '+l[2]+'</small></div>'}).join('')+'</div>'
+    +'<p class="hint">Spells from feats, species, items and subclasses (always prepared) don\'t count. Extra cantrips from features like Thaumaturge or Magician raise the cantrip limit.</p>'
+    +'<h4>Cantrips that count</h4><div class="dml">'+(C.filter(function(x){return !N(x[0].lv)}).map(function(x){return row(x,1)}).join('')||'<p class="empty">None.</p>')+'</div>'
+    +'<h4>Prepared spells that count</h4><div class="dml">'+(C.filter(function(x){return N(x[0].lv)&&N(x[0].prep)}).map(function(x){return row(x,1)}).join('')||'<p class="empty">None.</p>')+'</div>'
+    +(NC.length?'<h4>You marked as not counting</h4><div class="dml">'+NC.map(function(x){return row(x,0)}).join('')+'</div>':'')
+    +'<p class="hint">Got a spell from somewhere the app missed, like a species trait or a magic item? Tap Doesn\'t count on it. The DM check lists what you marked.</p></div>'}
 /* builder pick lists: search + year chips + cards, like the original's builder */
 var WPL={open:{},q:{},yr:{},n:{},o:{}};
 function wPick(path,label,opts,cur){WPL.o[path]=opts;var sel=opts.filter(function(o){return o[0]===cur})[0];
@@ -341,3 +359,10 @@ function wPickRows(path,cur){var q=String(WPL.q[path]||'').trim().toLowerCase(),
   return (L.length?L.slice(0,n).map(function(o){return '<button class="wpc'+(o[0]===cur?' on':'')+'" data-act="wpick" data-p="'+path+'" data-v="'+esc(o[0])+'"><b>'+esc(o[1])+'</b>'+(o[2]?'<small>'+esc(o[2])+'</small>':'')+'</button>'}).join(''):'<p class="empty">Nothing matches.</p>')
     +(L.length>n?'<button class="btn" data-act="wplmore" data-p="'+path+'">Show more ('+(L.length-n)+' left)</button>':'')}
 function asiTxt(a){return Object.keys(a||{}).map(function(k){return(a[k]>0?'+':'')+a[k]+' '+k.toUpperCase()}).join(', ')}
+/* phone back button in the Android app: close the popup, then the sheet, then ask before exiting */
+var BKX=0;function backBtn(A){if(MOD==='wiz'&&W&&W.step>0){var ns=W.step-1;while(ns>0&&wSkip(ns))ns--;W.step=ns;paintModal();var sh0=$('#modal .sheet');if(sh0)sh0.scrollTop=0;return}
+  if(MOD||!HOME){if(NAVD.d>0){try{history.back();return}catch(x){}}
+    if(MOD){if(MOD==='note'&&NT&&NT.ret){var rt=NT.ret;NT=null;touch();MOD=rt;paintModal();render();return}MOD=null;paintModal();render();return}
+    HOME=true;render(false);return}
+  var now=Date.now();if(now-BKX<2200){try{A.exitApp()}catch(x){}return}BKX=now;show('Back','press again to exit')}
+(function(){try{var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;if(!A||!A.addListener)return;A.addListener('backButton',function(){backBtn(A)})}catch(x){}})();

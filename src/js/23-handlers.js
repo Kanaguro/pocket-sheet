@@ -109,6 +109,9 @@ function act(b){
     case 'wplyr':WPL.yr[b.dataset.p]=b.dataset.v;WPL.n[b.dataset.p]=40;{var wl=$('#wpl-'+b.dataset.p);if(wl)wl.innerHTML=wPickRows(b.dataset.p,'');}paintModal();break;
     case 'wplmore':WPL.n[b.dataset.p]=(WPL.n[b.dataset.p]||40)+60;{var wl2=$('#wpl-'+b.dataset.p);if(wl2)wl2.innerHTML=wPickRows(b.dataset.p,'')}break;
     case 'ttstyle':DB.plain=DB.plain?0:1;applyTheme();touch();paintModal();break;
+    case 'spcopen':MOD='spc';paintModal();break;
+    case 'spnc':{var ncs=S.sp.list[+b.dataset.i];if(ncs){ncs.nc=N(ncs.nc)?0:1;touch();render();paintModal()}break}
+    case 'animset':DB.anim=b.dataset.v;touch();animStart();paintModal();break;
     case 'dmopen':MOD='dm';paintModal();break;
     case 'fpick':FP={q:'',sel:'',ab:''};MOD='fp';paintModal();break;
     case 'fpsel':FP.sel=b.dataset.id;FP.ab='';FP.fs=null;paintModal();break;
@@ -230,7 +233,7 @@ document.addEventListener('mouseup',dragEnd);
 document.addEventListener('contextmenu',function(e){var el=e.target.closest&&e.target.closest('[data-lp]');if(el&&e.target.closest('.rpip,.rsw,.bn')){e.preventDefault();return}if(el){e.preventDefault();clearTimeout(lpT);(function(id){OPEN[id.indexOf('hm:')===0?'hm:x'+id.slice(3):S.id+'x'+id]=1})(el.dataset.lp);LPK=1;render();setTimeout(function(){LPK=0},700)}});
 document.addEventListener('click',function(e){
   if(LPK&&e.target.closest&&e.target.closest('[data-lp]')){LPK=0;e.preventDefault();e.stopPropagation();return}
-  if(e.target.id==='modal'){if(MOD==='mgr'||MOD==='spl'||MOD==='spd'||MOD==='gear'||MOD==='gd'||MOD==='help'||MOD==='fp'||MOD==='dm'||MOD==='src'||MOD==='pic')closeModal();else if(MOD==='note')act({dataset:{act:'nclose'},hasAttribute:function(){return false}});return}
+  if(e.target.id==='modal'){if(MOD==='mgr'||MOD==='spl'||MOD==='spd'||MOD==='gear'||MOD==='gd'||MOD==='help'||MOD==='fp'||MOD==='dm'||MOD==='src'||MOD==='pic'||MOD==='spc')closeModal();else if(MOD==='note')act({dataset:{act:'nclose'},hasAttribute:function(){return false}});return}
   var b=e.target.closest('[data-act]');if(!b)return;
   if(b.hasAttribute('data-confirm')&&!armed(b))return;
   act(b)});

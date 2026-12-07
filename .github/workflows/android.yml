@@ -20,6 +20,8 @@ jobs:
       - run: npm install
       - run: node build.js
       - run: npx cap add android
+      # App icon and splash from assets/ (the dragon-eye logo). If this step fails the build goes on with the default icon.
+      - run: npx capacitor-assets generate --android --iconBackgroundColor '#1A1613' --iconBackgroundColorDark '#1A1613' --splashBackgroundColor '#1A1613' --splashBackgroundColorDark '#1A1613' || echo "Icon step failed, keeping the default icon"
       - run: npx cap sync android
       # Same signing key every build. The key is written into the Android project itself so Gradle cannot ignore it.
       - run: |
