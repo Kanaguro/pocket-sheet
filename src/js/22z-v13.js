@@ -204,6 +204,7 @@ function defAuto(){var R={sen:{},res:{},imm:{},vul:{},cim:{}},SB={};
     var re4=new RegExp('(?:immune to|immunity to) (?:the )?((?:(?:'+DCONDS+')(?:,\\s*|\\s+and\\s+|\\s+or\\s+)?)+)(?: condition)?','ig');while((m=re4.exec(d)))add('cim',m[1]);
     var re5=new RegExp('vulnerab(?:le|ility) to ((?:(?:'+DMG+')(?:,\\s*|\\s+and\\s+)?)+) damage','ig');while((m=re5.exec(d)))add('vul',m[1]);
     var re6=new RegExp('immun[a-z]* to [^.]*?\\bthe ((?:(?:'+DCONDS+')(?:,\\s*|\\s+and\\s+|\\s+or\\s+)?)+) condition','ig');while((m=re6.exec(d)))add('cim',m[1])});
+  (S.items||[]).forEach(function(t){if(!itActive(t)||!t.rvi)return;['res','vul','imm','cim'].forEach(function(k){(t.rvi[k]||[]).forEach(function(w){w=String(w).toLowerCase();if(w)R[k][w]=R[k][w]||(t.n||'Item')})})});
   Object.keys(SB).forEach(function(k){R.sen[k+' '+SB[k][0]+' ft']=SB[k][1]});
   return R}
 function defSec(){S.def=S.def||{};var A=defAuto(),any=false;
@@ -281,7 +282,7 @@ function provBadge(k,o){var p=provOf(k,o);return p==='custom'?'<span class="tag 
 /* ---------- DM check: what the player typed or picked, and counts against the rules ---------- */
 function spCounts(s){return !(s.ap||s.from||N(s.nc)||spTagsOf(s).some(function(t){return /^(Granted|Racial|Innate|Item)$/.test(t)}))}
 function dmLimits(){var cn=0,lim=0,book=0,isBook=false,mode='';
-  S.classes.forEach(function(k){var cd=kDef(S,k);if(!cd||!cd.sc)return;var row=cd.lv[k.lvl]||{},m=mod(S.ab[cd.sc.ab]);cn+=N(row.cn);
+  S.classes.forEach(function(k){var cd=kDef(S,k);if(!cd||!cd.sc)return;var row=cd.lv[k.lvl]||{},m=mod(abv(cd.sc.ab));cn+=N(row.cn);
     if(kEd(S,k)==='2024'){lim+=N(row.pr);mode='prepared'}
     else if(cd.sc.prep==='full'){lim+=Math.max(1,m+k.lvl);mode='prepared';if(cd.id==='wizard'){isBook=true;book+=6+2*(k.lvl-1)}}
     else if(cd.sc.prep==='half'||cd.sc.prep==='arthalf'){if(k.lvl>=2||cd.sc.prep==='arthalf')lim+=Math.max(1,m+Math.floor(k.lvl/2));mode='prepared'}
@@ -322,9 +323,9 @@ function yrChips(act,cur){cur=cur||'';return '<div class="chips" style="margin:6
 function featPros(){var o=[];S.feats.forEach(function(f){if(/(one|two) of the following/i.test(f.d||''))return;String((f.n||'')+'. '+(f.d||'')).replace(/\s+/g,' ').replace(/([.!?])\s+/g,'$1\n').split('\n').forEach(function(s){
     if(!/\b(gain|gains|have|get|learn|trained|training|proficient|proficiency)\b/i.test(s)||/prerequisite|must (have|be|already)|\bif you (are|have|were)|requires?\b|already have/i.test(s))return;
     if(!/(proficiency|proficient|training|trained)/i.test(s))return;o.push(s.toLowerCase())})});return o.join(' ')}
-function proList(){var L=(S.wpro||[]).map(norm),t=(String(S.prof||'')+' '+featPros()).toLowerCase();if(L.indexOf(norm('all armor'))>=0||/all armou?r/.test(t))['light armor','medium armor','heavy armor'].forEach(function(x){L.push(norm(x))});[['light armor',/light( and medium)? armou?r|light,/],['medium armor',/medium armou?r|medium (and|or) heavy armou?r/],['heavy armor',/heavy armou?r/],['shield',/shields?\b/],['simple weapon',/simple weapons?/],['martial weapon',/martial weapons?/]].forEach(function(x){if(x[1].test(t))L.push(norm(x[0]))});return L}
+function proList(){var L=(S.wpro||[]).map(norm),t=(String(S.prof||'')+' '+featPros()).toLowerCase();if(L.indexOf(norm('all armor'))>=0||/all armou?r/.test(t))['light armor','medium armor','heavy armor'].forEach(function(x){L.push(norm(x))});[['light armor',/light( and medium)? armou?r|light,/],['medium armor',/medium armou?r|medium (and|or) heavy armou?r/],['heavy armor',/heavy armou?r/],['shield',/shields?\b/],['simple weapon',/simple (?:and martial |or martial )?weapons?/],['martial weapon',/martial weapons?/]].forEach(function(x){if(x[1].test(t))L.push(norm(x[0]))});return L}
 function itemWarn(t){var e=eGet(S,itemRefOf(t));if(!e)return '';var L=proList();if(!L.length)return '';var w=[];
-  if(e.k==='a'&&N(t.eq)){var cat=norm(e.ar==='Shield'?'shield':e.ar+' armor');if(L.indexOf(cat)<0&&L.indexOf(norm(e.n))<0)w.push('Not proficient');if(N(e.st)&&N(S.ab.str)<N(e.st))w.push('Needs Str '+e.st)}
+  if(e.k==='a'&&N(t.eq)){var cat=norm(e.ar==='Shield'?'shield':e.ar+' armor');if(L.indexOf(cat)<0&&L.indexOf(norm(e.n))<0)w.push('Not proficient');if(N(e.st)&&abv('str')<N(e.st))w.push('Needs Str '+e.st)}
   if(e.k==='w'&&!weaponProf({wpro:L.map(function(x){return x})},e)&&!weaponProf(S,e))w.push('Not proficient');
   if(N(t.pok))w=w.filter(function(x){return x!=='Not proficient'});
   return w.map(function(x){return ' <span class="tag cust">'+x+'</span>'}).join('')}

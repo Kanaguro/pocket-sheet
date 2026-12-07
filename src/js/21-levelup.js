@@ -33,7 +33,7 @@ function luInfo(){
   choicesDone(U,r.chs,proficientMap('u'),S.langs||[],ed).forEach(function(t){r.is.push('Finish: '+t+'.')});
   r.sp=null;
   if(cd.sc){
-    var m0=mod(S.ab[cd.sc.ab]),m1=mod(ab[cd.sc.ab]),po=planFor(ed,cd,nl-1,m0),pn=planFor(ed,cd,nl,m1),have=S.sp.list.map(function(x){return x.n}).concat(apForNew(ed,cd.id,nl,subId,S.feats)),isW=cd.id==='wizard';
+    var m0=mod(abv(cd.sc.ab)),m1=mod(ab[cd.sc.ab]),po=planFor(ed,cd,nl-1,m0),pn=planFor(ed,cd,nl,m1),have=S.sp.list.map(function(x){return x.n}).concat(apForNew(ed,cd.id,nl,subId,S.feats)),isW=cd.id==='wizard';
     var g={cn:Math.max(0,pn.cn-po.cn),known:Math.max(0,pn.known-po.known),book:Math.max(0,pn.book-po.book),prep:Math.max(0,pn.prep-po.prep)};
     var PL={cn:spellPool(ed,cd.id,0,true,have),sp:spellPool(ed,cd.id,pn.maxLvl,false,have)};
     if(isW){var nm=U.spc.sp.concat(S.sp.list.filter(function(x){return N(x.lv)>0&&!N(x.prep)}).map(function(x){return x.n}));

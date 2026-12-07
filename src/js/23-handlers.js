@@ -6,7 +6,7 @@ function focusLast(id){var l=$('#'+id),it=l&&l.lastElementChild,i=it&&it.querySe
 function rest(k){
   var before=snap();
   if(k==='long'){var back=Math.max(1,Math.floor(N(S.hd.total)/2));
-    S.hp.cur=N(S.hp.max);S.hp.temp=0;S.hd.used=Math.max(0,N(S.hd.used)-back);S.sp.used=S.sp.used.map(function(){return 0});S.sp.pact.used=0;
+    S.hp.cur=hpMax();S.hp.temp=0;S.hd.used=Math.max(0,N(S.hd.used)-back);S.sp.used=S.sp.used.map(function(){return 0});S.sp.pact.used=0;
     var ks=Object.keys(S.hdp||{});if(ks.length){var tt=0;ks.forEach(function(k){tt+=S.hdp[k].t});var bk=Math.max(1,Math.floor(tt/2));
       ks.sort(function(a,b){return b-a}).forEach(function(k){var g=Math.min(bk,S.hdp[k].u);S.hdp[k].u-=g;bk-=g})}
     S.exh=Math.max(0,N(S.exh)-1);S.ds={s:0,f:0};(S.sp.list||[]).forEach(function(s){if(N(s.uses)&&!/short/i.test(s.rech||'')||N(s.uses)&&/short|long|dawn|day/i.test(s.rech||''))s.used=0});(S.res||[]).forEach(function(r){if(r.rec&&r.rec.l)r.used=0})}
@@ -66,7 +66,7 @@ function act(b){
     case 'back':if(PREV==='spl'){MOD='spl';PREV=null;paintModal()}else closeModal();break;
     case 'ppip':{var pm=autoSlots().pact;if(!pm)break;var pi=+b.dataset.i,pav=pm.n-Math.min(pm.n,N(S.sp.pact.used));S.sp.pact.used=pm.n-(pi<pav?pi:pi+1);touch();render();break}
     case 'sdie2':{var pl=S.hdp[a];if(!pl||pl.t-pl.u<=0){show('Hit dice','—','No d'+a+' left','');break}
-      var rr2=d(+a),cm2=mod(S.ab.con),hl=Math.max(0,rr2+cm2);pl.u++;S.hp.cur=Math.min(N(S.hp.max),N(S.hp.cur)+hl);
+      var rr2=d(+a),cm2=mod(abv('con')),hl=Math.max(0,rr2+cm2);pl.u++;S.hp.cur=Math.min(hpMax(),N(S.hp.cur)+hl);
       show('Hit die d'+a,'+'+hl+' HP','rolled '+rr2+' '+fmt(cm2),'');touch();render();break}
     case 'close':closeModal();break;
     case 'tog':setp(S,b.dataset.p,N(getp(S,b.dataset.p))?0:1);touch();render();if(MOD)paintModal();break;
@@ -111,6 +111,8 @@ function act(b){
     case 'ttstyle':DB.plain=DB.plain?0:1;applyTheme();touch();paintModal();break;
     case 'spcopen':MOD='spc';paintModal();break;
     case 'spnc':{var ncs=S.sp.list[+b.dataset.i];if(ncs){ncs.nc=N(ncs.nc)?0:1;touch();render();paintModal()}break}
+    case 'doomup':var dov=document.getElementById('doomov');if(dov)dov.parentNode.removeChild(dov);break;
+    case 'rtheme':var was=RTHEME;for(var ri=0;ri<5&&RTHEME===was;ri++){RTHEME=null;themeNow()}applyTheme();paintModal();break;
     case 'animset':DB.anim=b.dataset.v;touch();animStart();paintModal();break;
     case 'wbgrules':DB.bgrules=b.dataset.v;touch();saveDraft();paintModal();break;
     case 'wbgsk':{W.bgsk=W.bgsk||[];var bsv=b.dataset.v,bsi=W.bgsk.indexOf(bsv),bso=wSrdBg();if(bsi>=0)W.bgsk.splice(bsi,1);else if(bso&&W.bgsk.length<(bso.skc||2))W.bgsk.push(bsv);saveDraft();paintModal();break}
@@ -163,7 +165,7 @@ function act(b){
       else h.temp=Math.max(h.temp,amt);
       touch();render();break}
     case 'sdie':{if(N(S.hd.total)-N(S.hd.used)<=0){show('Hit dice','—','None left to spend','');break}
-      var die=N(S.hd.die)||8,rr=d(die),cm=mod(S.ab.con),heal=Math.max(0,rr+cm);S.hd.used=N(S.hd.used)+1;S.hp.cur=Math.min(N(S.hp.max),N(S.hp.cur)+heal);
+      var die=N(S.hd.die)||8,rr=d(die),cm=mod(abv('con')),heal=Math.max(0,rr+cm);S.hd.used=N(S.hd.used)+1;S.hp.cur=Math.min(hpMax(),N(S.hp.cur)+heal);
       show('Hit die d'+die,'+'+heal+' HP','rolled '+rr+' '+fmt(cm),'');touch();render();break}
     case 'rest':rest(a);break;
     case 'rpip':{var rr0=S.res[+b.dataset.i],rj=+b.dataset.j,rav=N(rr0.max)-N(rr0.used);rr0.used=Math.max(0,Math.min(N(rr0.max),N(rr0.used)+(rj<rav?1:-1)));touch();render();break}
@@ -257,7 +259,7 @@ document.addEventListener('input',function(e){
   var v=el.value;if(el.dataset.t==='num')v=N(v);setp(S,p,v);var pm=p.match(/^(feats|sp\.list|items)\.(\d+)\.(n|d|dsc)$/);if(pm){var po=getp(S,pm[1])[+pm[2]];if(po&&po.by!=='user')po.ed=1}touch();calc()});
 document.addEventListener('change',function(e){
   var el=e.target;
-  if(el.id==='themesel'){DB.theme=el.value;applyTheme();touch();return}
+  if(el.id==='themesel'){DB.theme=el.value;RTHEME=null;applyTheme();touch();paintModal();return}
   if(el.id==='srcyrsel'){SRCI.yr=el.value;return}
   if(el.id==='advgsel'){advData().guild=el.value;QF.gopen=0;touch();render();return}
   if(el.dataset&&el.dataset.fp==='ab'){FP.ab=el.value;return}

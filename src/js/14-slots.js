@@ -12,7 +12,7 @@ function autoSlots(){return autoSlotsFor(S.classes,S.ed)}
 function prepCaster(){return S.classes.some(function(k){var cd=kDef(S,k);return cd&&cd.sc&&(kEd(S,k)==='2024'||cd.sc.prep)})}
 function spellLimits(){
   var out=[];S.classes.forEach(function(k){var cd=kDef(S,k);if(!cd||!cd.sc)return;
-    var row=cd.lv[k.lvl]||{},m=mod(S.ab[cd.sc.ab]),t=[];
+    var row=cd.lv[k.lvl]||{},m=mod(abv(cd.sc.ab)),t=[];
     if(row.cn)t.push(row.cn+' cantrips');
     if(kEd(S,k)==='2024'){if(row.pr)t.push(row.pr+' prepared')}
     else if(cd.sc.prep==='full')t.push(Math.max(1,m+k.lvl)+' prepared');

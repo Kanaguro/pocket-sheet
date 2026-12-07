@@ -1,12 +1,12 @@
 /* ---------- live values ---------- */
 var CALC={
-  mod:function(a){return fmt(mod(S.ab[a]))},save:function(a){return fmt(saveB(a))},skill:function(i){return fmt(skillB(+i))},
-  prof:function(){return fmt(pb())},init:function(){return fmt(mod(S.ab.dex)+N(S.initMisc))},pass:function(){return 10+skillB(PERC)},
+  mod:function(a){return fmt(mod(abv(a)))},abfx:function(a){var v=abv(a);return v!==N(S.ab[a])?v+' with items':''},save:function(a){return fmt(saveB(a))},skill:function(i){return fmt(skillB(+i))},
+  prof:function(){return fmt(pb())},init:function(){return fmt(mod(abv('dex'))+N(S.initMisc)+itemB('init')+itemB('ck'))},pass:function(){return 10+skillB(PERC)+N(S.ppMisc)+itemB('pp')},
   ac:function(){return calcAC()},dmgt:function(i){return dmgText(+i)},hdrname:function(){return (S.name||'Unnamed')+', Level '+lvl()+((S.race||S.cls)?' '+[S.race,(S.classes.length===1?S.cls.replace(/ \d+$/,''):S.cls)].filter(Boolean).join(' ')+(S.sub?' ('+S.sub+')':''):'')},
-  hdrsub:function(){return ''},speedt:function(){return N(S.speed)+' ft.'},hdie:function(){var k=Object.keys(S.hdp||{});return k.length?k.map(function(x){return 'd'+x}).join(' '):'d'+N(S.hd.die)},hdtot:function(){var k=Object.keys(S.hdp||{});return k.length?k.reduce(function(a,x){return a+N(S.hdp[x].t)},0):N(S.hd.total)},hdl:function(){var k=Object.keys(S.hdp||{});return k.length?k.reduce(function(a,x){return a+Math.max(0,N(S.hdp[x].t)-N(S.hdp[x].u))},0):Math.max(0,N(S.hd.total)-N(S.hd.used))},size:function(){var n=String(S.race||'').toLowerCase().trim(),l=srd(S.spe||S.ed).species||[],h=null;l.forEach(function(x){var m=x.name.toLowerCase();if(!h&&(n===m||n.indexOf(m)>=0))h=x});return h&&h.sz?h.sz:(spSize(S.race)||'—')},
-  hdrhp:function(){return N(S.hp.cur)+'/'+N(S.hp.max)+(N(S.hp.temp)>0?' +'+N(S.hp.temp):'')},
-  hpcur:function(){return N(S.hp.cur)},hpmaxt:function(){return '/ '+N(S.hp.max)},hptmp:function(){return N(S.hp.temp)>0?'+'+N(S.hp.temp)+' temp':''},
-  atk:function(i){return fmt(atkB(+i))},dc:function(){return 8+pb()+spMod()},satk:function(){return fmt(pb()+spMod())},
+  hdrsub:function(){return ''},speedt:function(){return (N(S.speed)+itemB('speed'))+' ft.'},hdie:function(){var k=Object.keys(S.hdp||{});return k.length?k.map(function(x){return 'd'+x}).join(' '):'d'+N(S.hd.die)},hdtot:function(){var k=Object.keys(S.hdp||{});return k.length?k.reduce(function(a,x){return a+N(S.hdp[x].t)},0):N(S.hd.total)},hdl:function(){var k=Object.keys(S.hdp||{});return k.length?k.reduce(function(a,x){return a+Math.max(0,N(S.hdp[x].t)-N(S.hdp[x].u))},0):Math.max(0,N(S.hd.total)-N(S.hd.used))},size:function(){var n=String(S.race||'').toLowerCase().trim(),l=srd(S.spe||S.ed).species||[],h=null;l.forEach(function(x){var m=x.name.toLowerCase();if(!h&&(n===m||n.indexOf(m)>=0))h=x});return h&&h.sz?h.sz:(spSize(S.race)||'—')},
+  hdrhp:function(){return N(S.hp.cur)+'/'+hpMax()+(N(S.hp.temp)>0?' +'+N(S.hp.temp):'')},
+  hpcur:function(){return N(S.hp.cur)},hpmaxt:function(){return '/ '+hpMax()},hptmp:function(){return N(S.hp.temp)>0?'+'+N(S.hp.temp)+' temp':''},
+  atk:function(i){return fmt(atkB(+i))},dc:function(){return 8+pb()+spMod()+itemB('spd')},satk:function(){return fmt(pb()+spMod()+itemB('spa'))},
   hdleft:function(){return Math.max(0,N(S.hd.total)-N(S.hd.used))},
   wt:function(){return fw(totalW())+' lb'},cap:function(){return N(S.ab.str)*15+' lb'},enc:encText,
   coinw:function(){var c=S.coins;return fw((N(c.cp)+N(c.sp)+N(c.ep)+N(c.gp)+N(c.pp))/50)+' lb'},
@@ -17,7 +17,7 @@ var CALC={
 function calc(){
   document.querySelectorAll('[data-c]').forEach(function(el){var p=el.dataset.c.split(':'),f=CALC[p[0]];
     if(f){var v=String(f(p[1]));if(el.textContent!==v)el.textContent=v}});
-  var f=$('#hpfill');if(f){var r=N(S.hp.max)>0?Math.max(0,Math.min(1,N(S.hp.cur)/N(S.hp.max))):0;f.style.width=(r*100)+'%';f.dataset.s=r>.5?'ok':r>.25?'warn':'crit'}
+  var f=$('#hpfill');if(f){var r=hpMax()>0?Math.max(0,Math.min(1,N(S.hp.cur)/hpMax())):0;f.style.width=(r*100)+'%';f.dataset.s=r>.5?'ok':r>.25?'warn':'crit'}
   var xf=$('#xpfill');if(xf){var nx=lvl()>=20?1:Math.max(0,Math.min(1,(N(S.xp)-XPT[lvl()-1])/(XPT[lvl()]-XPT[lvl()-1])));xf.style.width=(nx*100)+'%'}var lb=$('#lvbtn');if(lb)lb.classList.toggle('pri',lvl()<20&&N(S.xp)>=XPT[lvl()]);
   var w=$('#wfill');if(w){var cap=N(S.ab.str)*15;w.style.width=(cap>0?Math.max(0,Math.min(1,totalW()/cap)):0)*100+'%'}}
 

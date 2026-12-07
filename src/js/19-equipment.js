@@ -32,17 +32,22 @@ function autoEquip(c){var best=null,sh=null;
   if(best)best.eq=1;if(sh)sh.eq=1}
 function calcAC(){
   if(S.acm!=='auto')return N(S.ac);
-  var E=srd(S.ed).E,dm=mod(S.ab.dex),arm=null,sh=0;
-  S.items.forEach(function(it){if(!N(it.eq))return;var e=eGet(S,itemRefOf(it));if(!e||e.k!=='a')return;
-    if(e.ar==='Shield')sh=Math.max(sh,e.ac);else if(!arm||e.ac>arm.ac)arm=e});
+  var dm=mod(abv('dex')),best=null,sh=0,bon=0;
+  S.items.forEach(function(it){if(!N(it.eq))return;
+    if(N(it.cx)){if(it.iac==null||it.iac==='')return;var v=N(it.iac);if(it.ty==='Shield'){sh=Math.max(sh,v);return}if(N(it.iacb)){bon+=v;return}
+      var ab=(it.acab||[]).reduce(function(a,x){return a+mod(abv(x))},0);if(it.acmx!==''&&it.acmx!=null)ab=Math.min(ab,N(it.acmx));
+      if(best==null||v+ab>best)best=v+ab;return}
+    var e=eGet(S,itemRefOf(it));if(!e||e.k!=='a')return;
+    if(e.ar==='Shield'){sh=Math.max(sh,e.ac);return}
+    var cap=!e.dx?0:(e.mx!=null?e.mx:(e.ar==='Medium'?2:99)),tot=e.ac+(e.dx?Math.min(dm,cap):0);if(best==null||tot>best)best=tot});
   var base;
-  if(arm){var cap=!arm.dx?0:(arm.mx!=null?arm.mx:(arm.ar==='Medium'?2:99));base=arm.ac+(arm.dx?Math.min(dm,cap):0)}
+  if(best!=null)base=best;
   else{base=10+dm;var cl=S.classes.map(function(k){return k.id});
-    if(cl.indexOf('barbarian')>=0)base=Math.max(base,10+dm+mod(S.ab.con));
-    if(cl.indexOf('monk')>=0&&!sh)base=Math.max(base,10+dm+mod(S.ab.wis))}
-  return base+sh+N(S.acb)}
-function dmgText(i){var t=S.attacks[i];if(!t)return'';if(!t.auto)return t.dmg+modDmg();var m=mod(S.ab[t.ab])+N(t.dmgb);return t.dice+(m?(m<0?'−':'+')+Math.abs(m):'')+modDmg()}
-function dmgExpr(i){var t=S.attacks[i];if(!t.auto)return t.dmg+modDmg();var m=mod(S.ab[t.ab])+N(t.dmgb);return t.dice+(m>=0?'+':'-')+Math.abs(m)+modDmg()}
+    if(cl.indexOf('barbarian')>=0)base=Math.max(base,10+dm+mod(abv('con')));
+    if(cl.indexOf('monk')>=0&&!sh)base=Math.max(base,10+dm+mod(abv('wis')))}
+  return base+sh+bon+N(S.acb)+itemB('ac')}
+function dmgText(i){var t=S.attacks[i];if(!t)return'';if(!t.auto)return t.dmg+modDmg();var m=(N(t.nomod)?0:mod(abv(dmgAb(t))))+N(t.dmgb)+itemDmgB(t);return t.dice+(m?(m<0?'−':'+')+Math.abs(m):'')+(t.xd||'')+itOwnDmg(t)+modDmg()}
+function dmgExpr(i){var t=S.attacks[i];if(!t.auto)return t.dmg+modDmg();var m=(N(t.nomod)?0:mod(abv(dmgAb(t))))+N(t.dmgb)+itemDmgB(t);return t.dice+(m>=0?'+':'-')+Math.abs(m)+String((t.xd||'')+itOwnDmg(t)).replace(/ [a-z]+/g,'')+modDmg()}
 function costCp(s){var m=String(s||'').match(/^([\d.]+) (\w+)$/);return m?Math.round(+m[1]*CPV[m[2]]):0}
 function totalCp(){var t=0;for(var k in CPV)t+=N(S.coins[k])*CPV[k];return t}
 function pay(cp){var t=totalCp();if(t<cp)return false;t-=cp;S.coins={cp:t%10,sp:Math.floor((t%100)/10),ep:0,gp:Math.floor(t/100),pp:0};return true}

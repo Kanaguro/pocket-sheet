@@ -1,7 +1,7 @@
 /* ---------- SRD data (lazy) ---------- */
 var SRDC={};
 var EMPTY_SRD={classes:[],species:[],backgrounds:[],spells:[],F:{},T:{},FT:{}};
-function srd(ed){if(!SRDC[ed]){var el=document.getElementById('srd'+ed);SRDC[ed]=el?JSON.parse(el.textContent):EMPTY_SRD;if(el)try{mergeOtherSubs(ed,SRDC[ed])}catch(x){}try{applyCustom(ed,SRDC[ed])}catch(x){}try{applySources(ed,SRDC[ed])}catch(x){}}return SRDC[ed]}
+function srd(ed){if(!SRDC[ed]){var el=document.getElementById('srd'+ed);SRDC[ed]=el?JSON.parse(el.textContent):EMPTY_SRD;if(el)try{mergeOtherSubs(ed,SRDC[ed])}catch(x){}try{applyCustom(ed,SRDC[ed])}catch(x){}try{applySources(ed,SRDC[ed])}catch(x){}try{applyXItems(ed,SRDC[ed])}catch(x){}}return SRDC[ed]}
 /* each edition also offers the other edition's subclasses that it lacks, tagged with their year */
 function subNorm(n){return String(n||'').toLowerCase().replace(/\s*\((?:2014|2024)\)$/,'').replace(/^(?:circle|path|college|oath|way|school|domain|order|the)\s+of\s+(?:the\s+)?/,'').replace(/\s+(?:domain|patron|magic|sorcery|archetype)$/,'').replace(/^the\s+/,'').replace(/[^a-z0-9]+/g,' ').trim()}
 function mergeOtherSubs(ed,D){var o=ed==='2014'?'2024':'2014',el=document.getElementById('srd'+o);if(!el)return;

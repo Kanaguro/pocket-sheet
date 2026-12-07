@@ -25,8 +25,8 @@ function snap(){var hd=0;if(Object.keys(S.hdp||{}).length){Object.keys(S.hdp).fo
 function restSum(k,a,b){
   var rows=[],lg=k==='long',nm={1:'1st',2:'2nd',3:'3rd'};
   var hp=b.hp-a.hp;
-  if(lg)rows.push(['Hit points',[hp>0?{t:'+'+hp+' HP, now '+b.hp+' / '+N(S.hp.max),c:'up'}:{t:'Already at full HP ('+b.hp+' / '+N(S.hp.max)+')',c:'no'}].concat(a.tmp?[{t:'Temporary HP lost ('+a.tmp+')'}]:[])]);
-  else rows.push(['Hit points',[{t:'No automatic healing. Spend hit dice to heal (now '+b.hp+' / '+N(S.hp.max)+').',c:'no'}]]);
+  if(lg)rows.push(['Hit points',[hp>0?{t:'+'+hp+' HP, now '+b.hp+' / '+hpMax(),c:'up'}:{t:'Already at full HP ('+b.hp+' / '+hpMax()+')',c:'no'}].concat(a.tmp?[{t:'Temporary HP lost ('+a.tmp+')'}]:[])]);
+  else rows.push(['Hit points',[{t:'No automatic healing. Spend hit dice to heal (now '+b.hp+' / '+hpMax()+').',c:'no'}]]);
   var hdr=a.hd-b.hd;
   if(lg)rows.push(['Hit dice',[hdr>0?{t:'+'+hdr+' hit di'+(hdr===1?'e':'ce')+' back (half your total, minimum 1)',c:'up'}:{t:'None to recover',c:'no'}]]);
   var sl=[];
@@ -40,7 +40,7 @@ function restSum(k,a,b){
 function paintModal(){
   if(MOD==='wiz')saveDraft();var m=$('#modal'),sh=m.querySelector('.sheet'),y=sh?sh.scrollTop:0;
   var ae=document.activeElement;if(ae&&ae!==document.body&&m.contains(ae)){try{ae.blur()}catch(e){}}
-  var h=MOD==='mgr'?mgrHTML():MOD==='wiz'?wizHTML():MOD==='lvl'?lvlHTML():MOD==='sum'?sumHTML():MOD==='spl'?splHTML():MOD==='spd'?spdHTML():MOD==='help'?helpHTML():MOD==='gear'?gearHTML():MOD==='gd'?gdetHTML():MOD==='ed'?edHTML():MOD==='lay'?layHTML():MOD==='note'?noteHTML():MOD==='fp'?fpHTML():MOD==='cc'?ccHTML():MOD==='dm'?dmHTML():MOD==='src'?srcHTML():MOD==='pic'?picHTML():MOD==='spc'?spcHTML():MOD==='pre'?'':'';
+  var h=MOD==='mgr'?mgrHTML():MOD==='wiz'?wizHTML():MOD==='lvl'?lvlHTML():MOD==='sum'?sumHTML():MOD==='spl'?splHTML():MOD==='spd'?spdHTML():MOD==='help'?helpHTML():MOD==='gear'?gearHTML():MOD==='gd'?gdetHTML():MOD==='ed'?edHTML():MOD==='lay'?layHTML():MOD==='note'?noteHTML():MOD==='fp'?fpHTML():MOD==='cc'?ccHTML():MOD==='dm'?dmHTML():MOD==='src'?srcHTML():MOD==='pic'?picHTML():MOD==='spc'?spcHTML():MOD==='ie'?ieHTML():MOD==='pre'?'':'';
   m.innerHTML=h;m.hidden=!MOD;document.documentElement.classList.toggle('mlock',!!MOD);var s2=m.querySelector('.sheet');if(s2)s2.scrollTop=y;navSync()}
 function openMgr(){MOD='mgr';paintModal()}
 function closeModal(){MOD=null;paintModal();render()}
