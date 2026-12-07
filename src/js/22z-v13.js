@@ -239,8 +239,10 @@ function featPicks(f,y,note){var key=y+'|'+f.n+'|'+(note||'');if(FSPC[key])retur
   for(var gi=G.length-1;gi>=0;gi--){var gg=G[gi];if(!gg.cls.length&&!gg.sch.length&&!gg.ri&&!gg.atk&&gg.n!=='pb')G.splice(gi,1)}
   G.forEach(function(g){if(g.inh&&g.cls.length>1)R.pick=g.cls.slice()});
   if(/without (expending )?a spell slot|at its lowest level|once without a spell slot|cast it again using this feat|cast it again through the mark/i.test(d))R.free=/short or long rest/i.test(d)?'Short or long rest':'Long rest';
+  var aw=d.match(/always have the ([A-Z][A-Za-z' ]+?) spell prepared/);
   var fxT=S2.filter(function(s){return s.indexOf('|')<0&&/\b(learn|know|always have|can cast the)\b/i.test(s)&&!/already know/i.test(s)}).join(' ');
   R.fixed=featSpells({d:fxT}).filter(function(n){if(!allSpells().some(function(s){return s.bn===n}))return false;if(/^(Light|Resistance|Shield|Jump|Divination|Command|Fear|Wish|Gust|Slow|Sleep|Message|Guidance|Friends|Mending|Light)$/.test(n))return new RegExp('\\b'+n+'\\s+(spell|cantrip)','i').test(fxT);return true});
+  if(aw&&R.fixed.indexOf(aw[1])<0&&allSpells().some(function(s){return s.bn===aw[1]}))R.fixed.push(aw[1]);
   return(FSPC[key]=R)}
 function fspObj(o){var p=o.split('~'),root=p[0]==='fp'?FP:p[0]==='u'?U:W,h=root,k='fs';if(!root)return{p:{},off:{}};
   if(p[1]==='asi'){h=root.asi[p[2]]||(root.asi[p[2]]={})}else if(p[1])k=p[1]+'fs';
@@ -306,7 +308,7 @@ function dmHTML(){var groups={custom:[],edited:[],picked:[],auto:0,old:0},add=fu
   ABILS.forEach(function(a){if(N(S.ab[a])>20)flags.push(AN[a]+' is '+N(S.ab[a])+' (above 20 needs an Epic Boon or magic item).')});
   if(hp&&N(S.hp.max)>hp[1])flags.push('Max HP '+N(S.hp.max)+' is above the highest possible roll total ('+hp[1]+').');
   var h='<div class="sheet tall" role="dialog" aria-modal="true" aria-label="DM check"><div class="sh-h"><h3>DM check</h3><button class="btn" data-act="close">Done</button></div>'
-    +'<p class="note">'+esc(S.name||'Unnamed')+' · Level '+S.level+' '+esc(S.cls||'')+'. Hand this screen to your DM.</p>'
+    +'<p class="note">'+esc(S.name||'Unnamed')+' · Level '+S.level+' '+esc(S.cls||'')+'. Hand this screen to your DM.</p>'+(function(){var q=advData().q,m=advMarks();return '<p class="note">Adventurer: '+esc(advRank(m).r[0])+' rank, '+m+' marks from '+q.length+' quest'+(q.length===1?'':'s')+(q.length?' ('+q.map(function(x){return esc(x.n)+' '+N(x.sk)}).join(', ')+')':'')+'.</p>'})()
     +(flags.length?'<div class="card dmflag"><b>Worth a look</b>'+flags.map(function(f){return '<p>'+esc(f)+'</p>'}).join('')+'</div>':'<div class="card dmok"><b>No rule flags</b><p class="hint" style="margin:0">Spell counts, scores and HP are within the rules.</p></div>')
     +(lim.length?'<h4>Spell counts</h4><div class="dml">'+lim.map(function(l){var over=l[1]>l[2];return '<div class="dmr'+(over?' over':'')+'"><b>'+esc(l[0])+'</b><small>'+l[1]+' of '+l[2]+'</small></div>'}).join('')+'</div><p class="hint">Spells granted by feats, species, items and subclasses don\'t count.</p>':'')
     +(hp?'<h4>Hit points</h4><div class="dml"><div class="dmr"><b>Max HP '+N(S.hp.max)+'</b><small>average '+hp[0]+' · highest possible '+hp[1]+'</small></div></div>':'')

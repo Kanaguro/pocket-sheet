@@ -1,5 +1,5 @@
 /* ---------- layout customization (Basic tab) ---------- */
-var BASIC_DEF=['Overview','Defenses','Resources','Experience and rest','Attack modifiers','Actions','Bonus actions','Reactions','Attacks','Status'];
+var BASIC_DEF=['Overview','Adventurer','Defenses','Resources','Experience and rest','Attack modifiers','Actions','Bonus actions','Reactions','Attacks','Status'];
 var INFO_DEF=['Identity','Features','Proficiencies and languages','Personality','Notes'];
 var GEAR_DEF=['Equipment','Attunement','Coins'];
 var LAYT='basic';

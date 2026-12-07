@@ -629,3 +629,33 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
 .sec>h2{flex-wrap:wrap;row-gap:8px}
 .sec h2 .btns{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:100%}
 .sec h2 .btns .btn{min-height:40px;padding:6px 12px;font-size:15px}
+/* v1.6: adventurer's card */
+.advcard{border:2px solid var(--rk);border-radius:10px;padding:14px 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--rk) 16%,var(--plate)),var(--plate) 60%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);margin-bottom:10px}
+.advtop{display:flex;align-items:center;gap:14px}.advtop svg{flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.advrk{display:flex;flex-direction:column;gap:2px;min-width:0}.advrk small{color:var(--ink2);font-size:13px}.advrk b{font:700 26px/1.05 var(--display);color:var(--ink)}.advrk span{color:var(--ink2);font-size:15px}
+.advbar{height:8px;border-radius:4px;background:rgba(0,0,0,.3);margin:12px 0 10px;overflow:hidden}.advbar i{display:block;height:100%;background:var(--rk);border-radius:4px}
+.advdl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:0}.advdl div{min-width:0}.advdl dt{font-size:12px;color:var(--ink2)}.advdl dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.advranks{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:13px;color:var(--ink2)}.advranks span{display:inline-flex;align-items:center;gap:5px;opacity:.55}.advranks span.on{opacity:1;color:var(--ink)}
+.advranks i{width:10px;height:10px;border-radius:50%;display:inline-block}.advranks small{opacity:.8}
+.skulls{display:inline-flex;gap:1px;vertical-align:-2px;color:var(--ink)}.chip .skulls{color:inherit}.advform .chips .chip{min-width:44px;justify-content:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.advq{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}.advq .who2{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}.advq .x{flex:none}
+#animfg{position:fixed;inset:0;width:100vw;height:100vh;z-index:9000;pointer-events:none;display:none}
+
+/* ---------- v1.6 themes ---------- */
+:root[data-theme="a-sakura"]{--paper:#F7EEF0;--plate:#FFF8F9;--ink:#3A1F2B;--ink2:#6E4757;--rule:#E2C9D1;--gold:#C98A9E;--accent:#A8325C;--on-accent:#FFFFFF;--shadow:rgba(0,0,0,.18);--ok:#2E7D32;--warn:#9A6700;--crit:#B3261E;--scrim:rgba(0,0,0,.45);color-scheme:light}
+:root[data-theme="a-bard"]{--paper:#1A0F17;--plate:#261622;--ink:#F6E6EF;--ink2:#C9A9BC;--rule:#47283E;--gold:#8E5A78;--accent:#FFD27A;--on-accent:#2A1A00;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme="a-wild"]{--paper:#0E0B1E;--plate:#17132E;--ink:#EEEAFF;--ink2:#ABA4D6;--rule:#2E2858;--gold:#6C5CC0;--accent:#7CF2D2;--on-accent:#04241C;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme="a-hoard"]{--paper:#18120A;--plate:#231A0E;--ink:#F7EBD0;--ink2:#CDB485;--rule:#4A3818;--gold:#A8842F;--accent:#FFCF4A;--on-accent:#2A1D00;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme="a-crypt"]{--paper:#0F1311;--plate:#171C19;--ink:#E4EEE8;--ink2:#A3B5AB;--rule:#2C3631;--gold:#5E7368;--accent:#9EF0C4;--on-accent:#04210F;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme="a-grove"]{--paper:#16140D;--plate:#201D13;--ink:#F2EAD8;--ink2:#C7B78F;--rule:#3E3824;--gold:#8C6A2E;--accent:#F0A24A;--on-accent:#2A1503;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme="a-beholder"]{--paper:#140C1C;--plate:#1E1428;--ink:#F1E9F8;--ink2:#B8A7C9;--rule:#3A2A4A;--gold:#7A4F9E;--accent:#C49BFF;--on-accent:#1C0A33;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme="a-ooze"]{--paper:#0C140C;--plate:#132014;--ink:#E6F7E3;--ink2:#A6C9A3;--rule:#263D27;--gold:#4F8A4C;--accent:#9CFF6B;--on-accent:#0A2A05;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme="parchment"]{--paper:#EFE3C7;--plate:#F8F0DC;--ink:#2B1D10;--ink2:#5E4A33;--rule:#CDB88F;--gold:#9C7A43;--accent:#8C2F23;--on-accent:#FFFFFF;--shadow:rgba(0,0,0,.18);--ok:#2E7D32;--warn:#9A6700;--crit:#B3261E;--scrim:rgba(0,0,0,.45);color-scheme:light}
+:root[data-theme="moonlight"]{--paper:#101624;--plate:#182033;--ink:#E7ECF7;--ink2:#A9B4CC;--rule:#2C3852;--gold:#8C9BB8;--accent:#C9D7FF;--on-accent:#10172A;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme="forge"]{--paper:#17120F;--plate:#221A15;--ink:#F1E4D6;--ink2:#C2A88E;--rule:#45342A;--gold:#B36A3A;--accent:#FF9B54;--on-accent:#2A1205;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme="oath"]{--paper:#EEF1F6;--plate:#FFFFFF;--ink:#1C2333;--ink2:#4E5872;--rule:#D3D9E4;--gold:#B8921E;--accent:#2F55B8;--on-accent:#FFFFFF;--shadow:rgba(0,0,0,.18);--ok:#2E7D32;--warn:#9A6700;--crit:#B3261E;--scrim:rgba(0,0,0,.45);color-scheme:light}
+:root[data-theme="drow"]{--paper:#120D17;--plate:#1C1424;--ink:#EFE6F5;--ink2:#B3A2C2;--rule:#35273F;--gold:#7A4F8F;--accent:#FF6FB5;--on-accent:#2A0718;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme="chalk"]{--paper:#1F2A24;--plate:#26332C;--ink:#F1F4EE;--ink2:#BFCAC0;--rule:#3E4E44;--gold:#E8D9A0;--accent:#F7E07A;--on-accent:#2A2300;--shadow:rgba(0,0,0,.55);--ok:#8CC27A;--warn:#E0B24E;--crit:#F08070;--scrim:rgba(0,0,0,.72);color-scheme:dark}
+:root[data-theme="crayon"]{--paper:#FFF6DC;--plate:#FFFFFF;--ink:#1E1E28;--ink2:#4A4A5A;--rule:#FFC93C;--gold:#FF8A00;--accent:#D7263D;--on-accent:#FFFFFF;--shadow:rgba(0,0,0,.18);--ok:#2E7D32;--warn:#9A6700;--crit:#B3261E;--scrim:rgba(0,0,0,.45);color-scheme:light}
+:root[data-theme="receipt"]{--paper:#F1F1EC;--plate:#FFFFFF;--ink:#111111;--ink2:#4A4A4A;--rule:#C9C9C2;--gold:#8A8A80;--accent:#111111;--on-accent:#FFFFFF;--shadow:rgba(0,0,0,.18);--ok:#2E7D32;--warn:#9A6700;--crit:#B3261E;--scrim:rgba(0,0,0,.45);color-scheme:light;--display:'Courier New',monospace;--body:'Courier New',monospace}

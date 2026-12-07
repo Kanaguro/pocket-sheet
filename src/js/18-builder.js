@@ -1,5 +1,5 @@
 /* ---------- character builder (wizard) ---------- */
-var WSTEPS=['Basics','Species','Class','Background','Scores','Choices','Gear','Spells','Review'];
+var WSTEPS=['Basics','Species','Class','Background','Guild','Scores','Choices','Gear','Spells','Review'];
 function newW(){var pbv={},man={};ABILS.forEach(function(a){pbv[a]=8;man[a]=10});
   return{did:uid(),step:0,guild:'',gw:'',gpw:'',gs:'',gopt:'',ed:'2014',name:'',player:'',align:'',lvl:1,sp:'',ssub:'',aso:[],spk:[],spfeat:'',ksk:'',anc:'',tool:'',cls:'',sk:[],sub:'',bg:'',bgf:'',bp:[{t:'',v:''},{t:'',v:''}],cbg:'',cbs:[],bgmode:'21',bga:[],method:'std',pool:STD.slice(),asg:{},pb:pbv,man:man,asi:{},ch:{},eq:{},eqp:{},spc:{cn:[],sp:[],pr:[],x:[]},extra:'',rolled:true,rpool:null}}
 function wSp(){var p=edSplit(W.sp);if(!p[1])return null;return srd(p[0]||W.ed).species.filter(function(x){return x.id===p[1]})[0]||null}
@@ -70,7 +70,7 @@ function guildApply(c){var G=wGuild();if(!G)return;var E=srd(c.ed).E,lines=[];
   var wn=function(id){return E[id]?E[id].n:id};
   var txt='Starting gear: '+G.gear+(W.gw?' Weapon: '+wn(W.gw)+'.':'')+'\nGuild benefits: '+G.ben;
   if(G.extra)txt+='\n'+G.extra+'.';
-  c.feats.push({n:'Guild: '+G.name,d:txt});
+  c.feats.push({n:'Guild: '+G.name,d:txt});c.adv={q:[],guild:G.name};
   if(G.pw&&W.gpw){c.wpro=(c.wpro||[]).concat([wn(W.gpw)]);lines.push('weapon proficiency: '+wn(W.gpw))}
   if(G.prof)lines.push('proficiency: '+G.prof);
   if(G.opt&&W.gopt)lines.push('proficiency: '+W.gopt);
@@ -80,12 +80,37 @@ var BPT=[['skill','Skill'],['tool','Tool'],['vehicle','Vehicle'],['simple','Simp
 function bpInit(){if(!W.bp||W.bp.length!==2)W.bp=[{t:'',v:''},{t:'',v:''}];W.cbg=W.cbg||''}
 function bpSk(){bpInit();return W.bp.filter(function(x){return x.t==='skill'&&x.v}).map(function(x){return x.v})}
 function wSrdBg(){if(!W.bg||W.bg==='custom')return null;var p=edSplit(W.bg);return srd(p[0]||W.ed).backgrounds.filter(function(x){return x.id===p[1]})[0]||null}
+var BG_GAME=['Dice set','Dragonchess set','Playing card set','Three-Dragon Ante set'],BG_INST=['Bagpipes','Drum','Dulcimer','Flute','Horn','Lute','Lyre','Pan flute','Shawm','Viol'],
+  BG_ART=["Alchemist's supplies","Brewer's supplies","Calligrapher's supplies","Carpenter's tools","Cartographer's tools","Cobbler's tools","Cook's utensils","Glassblower's tools","Jeweler's tools","Leatherworker's tools","Mason's tools","Painter's supplies","Potter's tools","Smith's tools","Tinker's tools","Weaver's tools","Woodcarver's tools"];
+function bgRules(){return DB.bgrules==='house'?'house':'book'}
+function bgToolSlots(o){var out=[],cat=function(x){var l=x.toLowerCase();return /gaming/.test(l)?BG_GAME:/instrument/.test(l)?BG_INST:/artisan/.test(l)?BG_ART:null},cap=function(x){x=x.trim().replace(/^(one type of|one kind of|one|any one|choose one kind of|choose one)\s+/i,'');return x.charAt(0).toUpperCase()+x.slice(1)};
+  ((o&&o.tools)||[]).forEach(function(t){var s=String(t),l=s.toLowerCase();
+    if(/choose two from among/.test(l)){var op=["Thieves' tools"].concat(BG_GAME,BG_INST);out.push({lbl:'Tool (1 of 2)',opts:op},{lbl:'Tool (2 of 2)',opts:op});return}
+    var subs=/\band\b/.test(l)&&s.split(/\s+and\s+/i).every(function(x){return cat(x)})?s.split(/\s+and\s+/i):[s];
+    subs.forEach(function(p){var pl=p.toLowerCase();
+      if(/\bor\b/.test(pl)){var op=[];p.split(/\s+or\s+/i).forEach(function(a){var c=cat(a);op=op.concat(c?c:[cap(a)])});out.push({lbl:p,opts:uniq(op)});return}
+      var c=cat(p);if(c){out.push({lbl:p,opts:c});return}
+      if(/house tool|special|likely something|of your choice/.test(pl)){out.push({lbl:p,free:1});return}
+      out.push({fixed:p})})});return out}
+function bgFeatOf(o,y){if(!o)return null;if(o.feat)return o.feat;var t=String(o.ft?o.ft[1]:''),FT=srd(y).FT,m=t.match(/You gain the ([A-Z][^.]*?) feat\b([^.]*)/);if(!m)return null;
+  var names=m[1].split(/,\s*(?:or\s+)?|\s+or\s+/).map(function(x){return x.trim()}).filter(Boolean),must=(m[2].match(/must choose (\w+)/i)||[])[1]||'';
+  var find=function(n){var want=n.toLowerCase()+(must&&/initiate/i.test(n)&&FT[n.toLowerCase().replace(/\s+/g,'-')+'-'+must.toLowerCase()]?' ('+must.toLowerCase()+')':'');var k=Object.keys(FT).filter(function(id){return String(FT[id].n).toLowerCase()===want})[0];
+    if(!k)k=Object.keys(FT).filter(function(id){return String(FT[id].n).toLowerCase()===n.toLowerCase()})[0];
+    return k?[k]:Object.keys(FT).filter(function(id){return String(FT[id].n).toLowerCase().indexOf(n.toLowerCase()+' (')===0})};
+  var ids=[];names.forEach(function(n){find(n).forEach(function(k){if(ids.indexOf(k)<0)ids.push(k)})});if(!ids.length)return null;
+  if(ids.length>1){var pk=W.bgfc&&ids.indexOf(W.bgfc)>=0?W.bgfc:'';return{choose:ids,id:pk,n:pk?FT[pk].n:'',note:must}}
+  return{id:ids[0],n:FT[ids[0]].n,note:must&&!/\(/.test(FT[ids[0]].n)?must:''}}
+function bgTaken(){return W.sk.concat(W.spk,W.ksk?[W.ksk]:[])}
+function bgBookSkills(o){var base=o.skc?(W.bgsk||[]).filter(function(s){return o.sk.indexOf(s)>=0}).slice(0,o.skc):o.sk.slice(),tk=bgTaken();W.bgrep=W.bgrep||{};
+  return base.map(function(s){return tk.indexOf(s)>=0?(W.bgrep[s]||''):s}).filter(Boolean)}
 function wBg(){bpInit();if(!W.bg)return null;var o=wSrdBg();
   if(!o)return{id:'custom',name:W.cbg||'Background',sk:bpSk(),tools:[],ab:ABILS.slice(),custom:1,house:1,eq:[],eqf:[],srd:null};
-  var r={};Object.keys(o).forEach(function(k){r[k]=o[k]});r.sk=bpSk();r.tools=[];r.lang=0;r.house=1;r.srd=o;return r}
+  var r={};Object.keys(o).forEach(function(k){r[k]=o[k]});r.srd=o;
+  if(bgRules()==='house'){r.sk=bpSk();r.tools=[];r.lang=0;r.house=1;return r}
+  W.bgt=W.bgt||{};var bf0=bgFeatOf(o,edSplit(W.bg)[0]||W.ed);if(bf0&&!o.feat)r.feat=bf0.id?bf0:null;r.sk=bgBookSkills(o);r.tools=bgToolSlots(o).map(function(sl,i){return sl.fixed||String(W.bgt[i]||'').trim()}).filter(Boolean);r.lang=N(o.lang);r.house=0;return r}
 function bpWeapons(cat){var E=srd(W.ed).E;return Object.keys(E).filter(function(id){return E[id].k==='w'&&E[id].wc===cat}).map(function(id){return E[id].n}).sort()}
 function bx0(){return bpExtra()}
-function bpExtra(){bpInit();var o={tools:[],veh:[],wpn:[],lang:[]};W.bp.forEach(function(x){if(!x.v)return;var v=String(x.v).trim();if(x.t==='tool')o.tools.push(v);else if(x.t==='vehicle')o.veh.push(v);else if(x.t==='simple'||x.t==='martial')o.wpn.push(v);else if(x.t==='lang')o.lang.push(v)});return o}
+function bpExtra(){bpInit();var o={tools:[],veh:[],wpn:[],lang:[]};if(W.bg&&W.bg!=='custom'&&bgRules()==='book')return o;W.bp.forEach(function(x){if(!x.v)return;var v=String(x.v).trim();if(x.t==='tool')o.tools.push(v);else if(x.t==='vehicle')o.veh.push(v);else if(x.t==='simple'||x.t==='martial')o.wpn.push(v);else if(x.t==='lang')o.lang.push(v)});return o}
 function wTraits(){var sp=wSp(),sb=wSub(sp);return sp?sp.tr.concat(sb?sb.tr:[]):[]}
 function wSpecSkillCount(sp){if(!sp)return 0;if(spEd()==='2014')return sp.skillPick||0;return sp.tr.indexOf('skillful')>=0?1:0}
 function wBase(){var r={},ok=true,msg='';
@@ -128,7 +153,7 @@ function wSpellInfo(){
   var sb=wSub(wSp()),xc=(spEd()==='2014'&&sb&&sb.cantrip)?1:0;
   return{cd:cd,plan:plan,cn:plan.cn+extra,xc:xc}}
 function wHasSpells(){var i=wSpellInfo();return!!i&&(i.cn>0||i.plan.known>0||i.plan.book>0||i.plan.prep>0||i.xc>0)}
-function wSkip(i){if(i===5)return wChoicesAll().length===0;if(i===7)return!wHasSpells();return false}
+function wSkip(i){if(i===6)return wChoicesAll().length===0;if(i===8)return!wHasSpells();return false}
 function wSpellPools(){
   var i=wSpellInfo();if(!i)return null;var cd=i.cd,ed=W.ed,spc=W.spc,r={};
   var lin=lineageSpells(spEd(),wTraits(),W.lvl).map(function(x){return x[0]}).concat(apForNew(ed,cd.id,W.lvl,W.sub));
@@ -161,18 +186,22 @@ function wizIssues(){
       if(W.bp.some(function(x){return !x.t||!String(x.v||'').trim()}))P(3,'Pick 2 background proficiencies.');
       var bps=bpSk(),dupS=W.sk.concat(W.spk,W.ksk?[W.ksk]:[]);
       if(uniq(bps).length!==bps.length||bps.some(function(x){return dupS.indexOf(x)>=0}))P(3,'A background skill duplicates one you already have. Pick a different one.')}
+    else if(bg.srd){var bo=bg.srd;if(bo.skc&&(W.bgsk||[]).filter(function(s){return bo.sk.indexOf(s)>=0}).length!==bo.skc)P(3,'Pick '+bo.skc+' background skills.');
+      var bb=(bo.skc?(W.bgsk||[]):bo.sk),tk3=bgTaken();if(bb.some(function(s){return tk3.indexOf(s)>=0&&!(W.bgrep||{})[s]}))P(3,'A background skill is one you already have: pick a replacement skill.');
+      if(bgToolSlots(bo).some(function(sl,i){return !sl.fixed&&!String((W.bgt||{})[i]||'').trim()}))P(3,'Pick your background tool proficiency.');
+      var bfc=bgFeatOf(bo,edSplit(W.bg)[0]||W.ed);if(bfc&&bfc.choose&&!bfc.id)P(3,'Pick the feat your background gives.')}
     if(asiFrom()==='bg'){var need=W.bgmode==='21'?2:3,got=W.bga.slice(0,need).filter(Boolean);if(got.length!==need||uniq(got).length!==need)P(3,'Assign the background ability increases to different scores.');if(bg.fpick&&!W.bgf)P(3,'Pick the origin feat from your background.')}}
-  (function(n){guildIssues(is);while(is.st.length<is.length)is.st.push(3)})();
-  var bs=wBase();if(!bs.ok)P(4,W.method==='pb'?'Point buy is over '+PBMAX+' points.':'Finish assigning ability scores.');
+  (function(n){guildIssues(is);while(is.st.length<is.length)is.st.push(4)})();
+  var bs=wBase();if(!bs.ok)P(5,W.method==='pb'?'Point buy is over '+PBMAX+' points.':'Finish assigning ability scores.');
   if(cd&&bg&&sp){var all=W.sk.concat(bg.sk||[],W.spk,W.ksk?[W.ksk]:[]);if(uniq(all).length!==all.length)P(3,'A skill is picked twice (class, background or species). Change one so you get all your proficiencies.');
-    choicesDone(W,wChoicesAll(),proficientMap('w'),wLangFixed(),W.ed).forEach(function(t){P(5,'Finish: '+t+'.')});
-    var g=wGear();if(g.missing)P(6,'Pick the item'+(g.missing>1?'s':'')+' in Gear ('+g.missing+' left).');
+    choicesDone(W,wChoicesAll(),proficientMap('w'),wLangFixed(),W.ed).forEach(function(t){P(6,'Finish: '+t+'.')});
+    var g=wGear();if(g.missing)P(7,'Pick the item'+(g.missing>1?'s':'')+' in Gear ('+g.missing+' left).');
     var si=wSpellInfo();
     if(si){var pl=wSpellPools(),p=si.plan,c=W.spc,bad=function(cur,need,pool){return cur.length!==Math.min(need,pool.length)};
-      if(bad(c.cn,si.cn,pl.cn))P(7,'Pick your cantrips ('+si.cn+').');
-      var big=p.known||p.book;if(big&&bad(c.sp,big,pl.sp))P(7,'Pick your '+(p.book?'spellbook':'known')+' spells ('+big+').');
-      if(p.prep&&bad(c.pr,p.prep,pl.pr))P(7,'Pick your prepared spells ('+p.prep+').');
-      if(si.xc&&bad(c.x,1,pl.x))P(7,'Pick the extra cantrip from your High Elf trait.')}}
+      if(bad(c.cn,si.cn,pl.cn))P(8,'Pick your cantrips ('+si.cn+').');
+      var big=p.known||p.book;if(big&&bad(c.sp,big,pl.sp))P(8,'Pick your '+(p.book?'spellbook':'known')+' spells ('+big+').');
+      if(p.prep&&bad(c.pr,p.prep,pl.pr))P(8,'Pick your prepared spells ('+p.prep+').');
+      if(si.xc&&bad(c.x,1,pl.x))P(8,'Pick the extra cantrip from your High Elf trait.')}}
   return is}
 
 function wStepBlocked(n){var is=wizIssues();for(var i=0;i<is.length;i++)if(is.st[i]===n)return true;return false}
@@ -228,28 +257,33 @@ function wS2(){
 function wS3(){
   var D=srd(bgEd()==='custom'?W.ed:bgEd()),bgs=[];['2014','2024'].forEach(function(y){srd(y).backgrounds.forEach(function(b){bgs.push([y+':'+b.id,b.name+' ('+y+')',[b.sk&&b.sk.length?'Skills: '+b.sk.join(', '):'',b.ab&&b.ab.length?'Abilities: '+b.ab.map(function(x){return x.toUpperCase()}).join(', '):'',b.feat?'Feat: '+b.feat.n+(b.feat.note?' ('+b.feat.note+')':''):'',b.ft?'Feature: '+b.ft[0]:''].filter(Boolean).join(' · '),y])})});bgs.sort(function(a,b){return a[1].localeCompare(b[1])});bgs=[['custom','Other (type your own)','Name your own 1 to 3 word history','']].concat(bgs);
   var h=wPick('bg','Background *',bgs,W.bg&&W.bg!=='custom'&&W.bg.indexOf(':')<0?W.ed+':'+W.bg:W.bg),bg=wBg();
-  h+='<p class="hint">House rules: your background is a 1 to 3 word history, and you pick 2 proficiencies below instead of the book ones. An SRD background also keeps its feature and starting equipment. To invoke your background, ask your DM; if they agree, add 1d4 to the roll.</p>';
-  if(!bg)return h+guildHTML();
+  var hr=bgRules()==='house';
+  h+='<div class="fld"><span>Background rules</span></div><div class="chips">'+[['book','D&D 5e rules'],['house','House rules']].map(function(m){var on=bgRules()===m[0];return '<button class="chip'+(on?' on':'')+'" data-act="wbgrules" data-v="'+m[0]+'" aria-pressed="'+on+'">'+m[1]+'</button>'}).join('')+'</div>';
+  h+=hr?'<p class="hint">House rules: your background is a 1 to 3 word history, and you pick 2 proficiencies below instead of the book ones. An SRD background also keeps its feature and starting equipment. To invoke your background, ask your DM; if they agree, add 1d4 to the roll.</p>'
+    :'<p class="hint">D&D 5e rules: you get the background\'s skills, tools, languages, starting equipment and its feature (2014) or ability scores and origin feat (2024).</p>';
+  if(!bg)return h;
   if(W.bg==='custom')h+=cinp('w','cbg','Background name * (1 to 3 words)',W.cbg,false,' maxlength="40" autocomplete="off"');
+  else if(bg.srd&&!hr){h+=bgBookHTML(bg.srd,D)}
   else if(bg.srd){var o=bg.srd,sug=[];if(o.sk&&o.sk.length)sug.push((o.skc?'choose '+o.skc+' skills from ':'skills ')+o.sk.join(', '));if(o.tools&&o.tools.length)sug.push('tools '+o.tools.join(', '));if(o.lang)sug.push(o.lang+' language(s)');
     h+='<div class="card"><b>'+esc(o.name)+'</b><p class="hint" style="margin:0">Book proficiencies (not applied, use them as ideas for your 2 picks): '+esc(sug.join(' · ')||'none')+'.</p></div>'
     +benList((function(){var it=[];if(o.ft)it.push([o.ft[0]+':',firstSent(o.ft[1],140)]);if(o.feat){var f0=D.FT[o.feat.id];it.push(['Origin feat:',o.feat.n+(f0?' - '+firstSent(f0.d,110):'')])}it.push(['Starting equipment','kept, picked on the Gear step']);return it})())
     +(o.ft?'<details><summary>Feature: '+esc(o.ft[0])+'</summary><p class="txt">'+esc(clean(o.ft[1]))+'</p></details>':'')+(o.feat?'<details><summary>Origin feat: '+esc(o.feat.n)+'</summary><p class="txt">'+esc(clean((D.FT[o.feat.id]||{}).d||''))+'</p></details>':'')+(o.feat?featSpellUI('w~bg',D.FT[o.feat.id],bgEd(),o.feat.note):'')}
-  h+='<h4>Background proficiencies: pick 2</h4><p class="hint">Each pick can be a skill, a tool, a vehicle, one simple weapon, one martial weapon, or a language. Example: a farmer takes Nature and Animal Handling; a sailor takes cartographer tools and water vehicles.</p>';
+  if(bg.srd&&!hr){}else{h+='<h4>Background proficiencies: pick 2</h4><p class="hint">Each pick can be a skill, a tool, a vehicle, one simple weapon, one martial weapon, or a language. Example: a farmer takes Nature and Animal Handling; a sailor takes cartographer tools and water vehicles.</p>';
   var taken=W.sk.concat(W.spk,W.ksk?[W.ksk]:[]);
   W.bp.forEach(function(x,i){
     h+='<div class="card">'+csel('w','bp.'+i+'.t','Pick '+(i+1)+' type',BPT,x.t);
     if(x.t==='skill'){var other=W.bp[1-i].t==='skill'?W.bp[1-i].v:'';h+=csel('w','bp.'+i+'.v','Skill',SKILLS.map(function(q){return q[0]}).filter(function(q){return(taken.indexOf(q)<0&&q!==other)||q===x.v}).map(function(q){return[q,q]}),x.v)}
     else if(x.t==='simple'||x.t==='martial')h+=csel('w','bp.'+i+'.v',x.t==='simple'?'Simple weapon':'Martial weapon',bpWeapons(x.t==='simple'?'Simple':'Martial').map(function(q){return[q,q]}),x.v);
     else if(x.t)h+=cinp('w','bp.'+i+'.v',x.t==='tool'?'Tool (for example Cartographer\'s tools)':x.t==='vehicle'?'Vehicle (for example Water vehicles)':'Language',x.v,false,' autocomplete="off"');
-    h+='</div>'});
+    h+='</div>'})}
   if(asiFrom()==='bg'){var pool=(bg.ab&&bg.ab.length?bg.ab:ABILS).map(function(a){return[a,AN[a]]});
     if(!(bg.srd&&bg.srd.ab))h+='<p class="hint">This background has no listed scores, so pick any.</p>';
     h+='<h4>Ability increases</h4><div class="chips">'+[['21','+2 and +1'],['111','+1, +1, +1']].map(function(m){return '<button class="chip'+(W.bgmode===m[0]?' on':'')+'" data-act="wbgm" data-a="'+m[0]+'" aria-pressed="'+(W.bgmode===m[0])+'">'+m[1]+'</button>'}).join('')+'</div>'
       +(W.bgmode==='21'?csel('w','bga.0','+2 to',pool,W.bga[0])+csel('w','bga.1','+1 to',pool,W.bga[1]):csel('w','bga.0','+1 to',pool,W.bga[0])+csel('w','bga.1','+1 to',pool,W.bga[1])+csel('w','bga.2','+1 to',pool,W.bga[2]))
     +(bg.fpick?csel('w','bgf','Origin feat ('+(bg.fpick==='dark-gift'?'a Dark Gift':bg.fpick)+')',Object.keys(D.FT).filter(function(k){return k.slice(-bg.fpick.length-1)==='-'+bg.fpick}).map(function(k){return[k,D.FT[k].n]}),W.bgf):'')+(bg.fpick&&W.bgf?featSpellUI('w~bgf',D.FT[W.bgf],bgEd(),''):'')}
-  return h+guildHTML()}
+  return h}
 
+function wSG(){return guildHTML().replace('<h4>Guild</h4>','')}
 function wS4(){
   var h='<div class="chips">'+[['std','Standard array'],['pb','Point buy'],['roll','Roll 4d6'],['man','Manual']].map(function(m){return '<button class="chip'+(W.method===m[0]?' on':'')+'" data-act="wmeth" data-a="'+m[0]+'" aria-pressed="'+(W.method===m[0])+'">'+m[1]+'</button>'}).join('')+'</div>';
   var bs=wBase(),bon=wBonus(),fin=wFinal();
@@ -332,7 +366,7 @@ function draftsHTML(){
   return '<h4>Drafts</h4><p class="hint" style="margin:0">Unfinished characters. The builder saves them automatically.</p><div class="list">'+ds.map(function(d){
     return '<div class="rw cr"><button class="who2" data-act="draftgo" data-id="'+d.did+'"><b>'+esc(d.name)+'</b><small>Step '+(d.step+1)+' of '+WSTEPS.length+' · tap to continue</small></button><button class="x" data-act="draftdel" data-id="'+d.did+'" data-confirm>Discard</button></div>'}).join('')+'</div>'}
 function wizHTML(){
-  var f=[wS0,wS1,wS2,wS3,wS4,wS5,wS6,wS7,wS8][W.step],last=W.step===WSTEPS.length-1;
+  var f=[wS0,wS1,wS2,wS3,wSG,wS4,wS5,wS6,wS7,wS8][W.step],last=W.step===WSTEPS.length-1;
   return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="Character builder"><div class="sh-h"><h3>'+WSTEPS[W.step]+'</h3><button class="btn" data-act="close">Save draft</button></div>'
     +'<div class="steps" style="grid-template-columns:repeat('+WSTEPS.length+',1fr)">'+WSTEPS.map(function(s,i){return '<i class="'+(i===W.step?'on':i<W.step?'done':'')+'"></i>'}).join('')+'</div>'
     +f()
@@ -345,7 +379,7 @@ function wChange(path){
   else if(path==='ssub'){W.spc={cn:[],sp:[],pr:[],x:[]}}
   else if(path==='cls'){var cp=edSplit(W.cls);if(cp[0]){W.ed=cp[0];W.cls=cp[1]}W.sk=[];W.sub='';W.asi={};W.ch={};W.eq={};W.eqp={};W.spc={cn:[],sp:[],pr:[],x:[]}}
   else if(path==='sub'){W.ch={}}
-  else if(path==='bg'){W.bga=[];W.bgf='';W.eq={};W.eqp={};if(W.bg!=='custom'){W.cbg=''}W.bp=[{t:'',v:''},{t:'',v:''}]}
+  else if(path==='bg'){W.bga=[];W.bgf='';W.bgsk=[];W.bgt={};W.bgrep={};W.bgfc='';W.bgfs=null;W.eq={};W.eqp={};if(W.bg!=='custom'){W.cbg=''}W.bp=[{t:'',v:''},{t:'',v:''}]}
   else if(path==='lvl'){W.lvl=Math.max(1,Math.min(20,Math.floor(N(W.lvl))||1));W.asi={};W.ch={};W.spc={cn:[],sp:[],pr:[],x:[]};if(W.cls){var cd=cdef(W.ed,W.cls);if(cd&&W.lvl<cd.sublvl)W.sub=''}}
   else if(path.indexOf('asg.')===0){var s=W.asg[path.slice(4)];W.asg[path.slice(4)]=s===''?undefined:s}
   else if(path.indexOf('bga.')===0){var i=+path.slice(4);for(var j=0;j<3;j++)if(j!==i&&W.bga[j]&&W.bga[j]===W.bga[i])W.bga[j]=''}
@@ -410,3 +444,22 @@ function makeChar(){
   DB.chars[c.id]=c;DB.active=c.id;DB.tip=1;if(DB.drafts)delete DB.drafts[W.did];S=c;HOME=false;TAB='combat';MOD=null;W=null;touch();paintModal();render(false);
   show(c.name,'Created','Level '+c.level+' '+c.cls+', '+c.hp.max+' HP, AC '+calcAC(),'')}
 
+
+/* official 5e background: book skills (with choices and replacements), tool choices, languages, feature or origin feat */
+function bgBookHTML(o,D){var tk=bgTaken(),h='<div class="card"><b>'+esc(o.name)+'</b>';
+  if(o.skc){W.bgsk=W.bgsk||[];h+='<p class="hint" style="margin:4px 0">Choose '+o.skc+' skills:</p><div class="chips">'+o.sk.map(function(s){var on=W.bgsk.indexOf(s)>=0;return '<button class="chip'+(on?' on':'')+'" data-act="wbgsk" data-v="'+esc(s)+'" aria-pressed="'+on+'">'+esc(s)+'</button>'}).join('')+'</div>'}
+  else h+='<p style="margin:4px 0">Skills: '+esc(o.sk.join(', ')||'none')+'</p>';
+  var bb=o.skc?(W.bgsk||[]):o.sk;W.bgrep=W.bgrep||{};
+  bb.forEach(function(s){if(tk.indexOf(s)<0)return;var used=bb.concat(tk,Object.keys(W.bgrep).filter(function(k){return k!==s}).map(function(k){return W.bgrep[k]}));
+    h+=csel('w','bgrep.'+s,'You already have '+s+': pick a replacement skill',SKILLS.map(function(q){return q[0]}).filter(function(q){return used.indexOf(q)<0||q===W.bgrep[s]}).map(function(q){return[q,q]}),W.bgrep[s])});
+  W.bgt=W.bgt||{};var sl=bgToolSlots(o);
+  if(sl.length){h+='<p style="margin:8px 0 4px">Tools: '+esc(sl.filter(function(x){return x.fixed}).map(function(x){return x.fixed}).join(', ')||(sl.length?'your choice below':'none'))+'</p>';
+    sl.forEach(function(x,i){if(x.fixed)return;if(x.free)h+=cinp('w','bgt.'+i,x.lbl,W.bgt[i]||'',false,' autocomplete="off"');else h+=csel('w','bgt.'+i,x.lbl,x.opts.map(function(q){return[q,q]}),W.bgt[i])})}
+  if(N(o.lang))h+='<p style="margin:8px 0 4px">Languages: '+N(o.lang)+' of your choice, picked on the Choices step.</p>';
+  h+='<p class="hint" style="margin:6px 0 0">Starting equipment: picked on the Gear step.</p></div>';
+  if(o.ft)h+='<details><summary>Feature: '+esc(o.ft[0])+'</summary><p class="txt">'+esc(clean(o.ft[1]))+'</p></details>';
+  var fy=edSplit(W.bg)[0]||W.ed,bf=bgFeatOf(o,fy);
+  if(bf&&!o.feat){var Fy=srd(fy).FT;if(bf.choose)h+=csel('w','bgfc','Feat from this background',bf.choose.map(function(k){return[k,Fy[k].n]}),W.bgfc);
+    if(bf.id){var f1=Fy[bf.id];h+='<details><summary>Feat: '+esc(f1.n)+(bf.note?' ('+esc(bf.note)+')':'')+'</summary><p class="txt">'+esc(clean(f1.d||''))+'</p></details>'+featSpellUI('w~bg',f1,fy,bf.note)}}
+  if(o.feat){var f0=D.FT[o.feat.id];h+='<details><summary>Origin feat: '+esc(o.feat.n)+(o.feat.note?' ('+esc(o.feat.note)+')':'')+'</summary><p class="txt">'+esc(clean((f0||{}).d||''))+'</p></details>'+featSpellUI('w~bg',f0,bgEd(),o.feat.note)}
+  return h}
