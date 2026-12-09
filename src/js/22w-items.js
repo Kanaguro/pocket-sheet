@@ -233,7 +233,6 @@ document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;
   if(LPK&&e.target.closest('[data-lp]'))return;
   if(a==='add'&&b.dataset.k==='items'){e.stopPropagation();e.preventDefault();ieOpen(-1);return}
-  if(a==='ginfo'){var gi=b.dataset.i!=null?+b.dataset.i:-1,gt=S.items[gi];if(gt&&!itemRefOf(gt)){e.stopPropagation();e.preventDefault();ieOpen(gi)}return}
   if(a==='ieopen'){e.stopPropagation();ieOpen(+b.dataset.i);return}
   if(a==='iuse'){e.stopPropagation();itUse(+b.dataset.i);return}
   if(!IE||a.indexOf('ie')!==0)return;e.stopPropagation();var t=IE.it,p=b.dataset.p;

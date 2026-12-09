@@ -368,4 +368,4 @@ var BKX=0;function backBtn(A){if(MOD==='wiz'&&W&&W.step>0){var ns=W.step-1;while
     if(MOD){if(MOD==='note'&&NT&&NT.ret){var rt=NT.ret;NT=null;touch();MOD=rt;paintModal();render();return}MOD=null;paintModal();render();return}
     HOME=true;render(false);return}
   var now=Date.now();if(now-BKX<2200){try{A.exitApp()}catch(x){}return}BKX=now;show('Back','press again to exit')}
-(function(){try{var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;if(!A||!A.addListener)return;A.addListener('backButton',function(){backBtn(A)})}catch(x){}})();
+(function(){try{var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;if(!A||!A.addListener)return;A.addListener('backButton',function(){if(document.getElementById('doomov'))return;backBtn(A)})}catch(x){}})();

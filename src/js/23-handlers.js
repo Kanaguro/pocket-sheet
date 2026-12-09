@@ -71,7 +71,8 @@ function act(b){
     case 'close':closeModal();break;
     case 'tog':setp(S,b.dataset.p,N(getp(S,b.dataset.p))?0:1);touch();render();if(MOD)paintModal();break;
     case 'ifil':IF.f=b.dataset.v;render();break;
-    case 'gdscedit':{var dit2=S.items[GD.i],de=eGet(S,GD.id);if(dit2&&dit2.dsc==null)dit2.dsc=de&&de.t?clean(de.t):'';GD.ed=1;touch();paintModal();var dta=$('#modal textarea[data-p$=".dsc"]');if(dta)dta.focus();break}
+    case 'gdscedit':{var dit2=S.items[GD.i],de=eGet(S,GD.id);if(dit2&&!String(dit2.dsc||'').trim())dit2.dsc=de&&de.t?clean(de.t):'';GD.ed=1;touch();paintModal();var dta=$('#modal textarea[data-p$=".dsc"]');if(dta)dta.focus();break}
+    case 'gdscdone':GD.ed=0;touch();paintModal();break;
     case 'gdscreset':{var rit=S.items[GD.i];if(rit){delete rit.dsc;delete rit.ed}GD.ed=0;touch();paintModal();break}
     case 'sfil':SF.f=b.dataset.v;render();break;
     case 'defunhide':S.def.hide=[];touch();render();break;
@@ -111,7 +112,7 @@ function act(b){
     case 'ttstyle':DB.plain=DB.plain?0:1;applyTheme();touch();paintModal();break;
     case 'spcopen':MOD='spc';paintModal();break;
     case 'spnc':{var ncs=S.sp.list[+b.dataset.i];if(ncs){ncs.nc=N(ncs.nc)?0:1;touch();render();paintModal()}break}
-    case 'doomup':var dov=document.getElementById('doomov');if(dov)dov.parentNode.removeChild(dov);break;
+    case 'doomup':doomRoll();break;
     case 'rtheme':var was=RTHEME;for(var ri=0;ri<5&&RTHEME===was;ri++){RTHEME=null;themeNow()}applyTheme();paintModal();break;
     case 'animset':DB.anim=b.dataset.v;touch();animStart();paintModal();break;
     case 'wbgrules':DB.bgrules=b.dataset.v;touch();saveDraft();paintModal();break;

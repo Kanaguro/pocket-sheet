@@ -125,11 +125,27 @@ function doomDie(c,x,y,R,rot,col,num){c.save();c.translate(x,y);c.rotate(rot);c.
   for(var k=0;k<6;k++){var a=-Math.PI/2+k*Math.PI/3;c[k?'lineTo':'moveTo'](R*Math.cos(a),R*Math.sin(a))}c.closePath();c.fill();c.stroke();
   c.lineWidth=1.6;c.beginPath();c.moveTo(0,-R*0.5);c.lineTo(R*0.55,R*0.42);c.lineTo(-R*0.55,R*0.42);c.closePath();c.stroke();c.rotate(-rot);
   c.font='700 '+Math.round(R*0.5)+'px Georgia, serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(String(num),0,R*0.08);c.restore()}
-function doomBusy(){var e=document.activeElement;return !!MOD||!!(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))}
-function doomDie2(){try{flush()}catch(x){}
-  var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;if(A&&A.exitApp){try{A.exitApp();return}catch(x){}}
-  if(document.getElementById('doomov'))return;var d=document.createElement('div');d.id='doomov';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','Nat 1');
-  d.innerHTML='<div><h2>NAT 1</h2><p>The app has fallen unconscious. Your stuff is saved.</p><button class="btn pri" data-act="doomup">Make a death save</button></div>';document.body.appendChild(d)}
+function doomBusy(){var e=document.activeElement;return !!MOD||!!document.getElementById('doomov')||!!(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))}
+var DS=null;
+function doomDie2(){try{flush()}catch(x){}if(document.getElementById('doomov'))return;DS={s:0,f:0,last:null,busy:0,done:''};
+  var d=document.createElement('div');d.id='doomov';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','Nat 1, make death saves');document.body.appendChild(d);doomPaint()}
+function doomPips(n,k){var o='';for(var i=0;i<3;i++)o+='<i class="dsp '+k+(i<n?' on':'')+'"></i>';return o}
+function doomPaint(){var d=document.getElementById('doomov');if(!d||!DS)return;var L=DS.last;
+  var msg=DS.done==='dead'?'Three failures. The app has died. Your stuff is saved.':DS.done==='up'?'Stable! Back to the adventure.':L==null?'The app has fallen unconscious. Your stuff is saved. Roll 15 or higher to succeed.':
+    L===20?'NAT 20! You spring back up.':L===1?'NAT 1. That counts as two failures.':L>=15?'Success.':'Failure.';
+  d.innerHTML='<div class="dsbox"><h2>NAT 1</h2><p>'+msg+'</p><div class="dsdie'+(DS.busy?' roll':'')+(L===20?' crit':L===1||L!=null&&L<15?' bad':'')+'" aria-live="polite">'+(L==null?'d20':L)+'</div>'
+    +'<div class="dsrow"><span>Successes</span><span class="dspips">'+doomPips(DS.s,'ok')+'</span></div><div class="dsrow"><span>Failures</span><span class="dspips">'+doomPips(DS.f,'no')+'</span></div>'
+    +(DS.done?'':'<button class="btn pri" data-act="doomup"'+(DS.busy?' disabled':'')+'>Make a death save</button>')+'</div>'}
+function doomRoll(){if(!DS||DS.busy||DS.done)return;DS.busy=1;var t=0,d=document.getElementById('doomov');
+  var tick=setInterval(function(){t++;var el=d&&d.querySelector('.dsdie');if(el)el.textContent=1+Math.floor(Math.random()*20);
+    if(t>=12){clearInterval(tick);var v=1+Math.floor(Math.random()*20);DS.last=v;DS.busy=0;
+      if(v===20)DS.s=3;else if(v===1)DS.f=Math.min(3,DS.f+2);else if(v>=15)DS.s++;else DS.f++;
+      if(DS.f>=3)DS.done='dead';else if(DS.s>=3)DS.done='up';doomPaint();
+      if(DS.done==='up')setTimeout(function(){var o=document.getElementById('doomov');if(o)o.parentNode.removeChild(o);DS=null},1600);
+      if(DS.done==='dead')setTimeout(function(){try{flush()}catch(x){}var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;
+        if(A&&A.exitApp){try{A.exitApp()}catch(x){}}var o=document.getElementById('doomov');if(o)o.parentNode.removeChild(o);DS=null},1800)}},70);doomPaint()}
+function doomFlash(){if(document.getElementById('doomfl'))return;var f=document.createElement('div');f.id='doomfl';f.setAttribute('aria-hidden','true');document.body.appendChild(f);
+  setTimeout(function(){f.className='out'},180);setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f)},2200)}
 ANIMS['a-doom']={n:0,top:1,always:1,
   bg:function(A,c){var s=ANIM.S,R=40;if(s.nx==null)s.nx=A.t+rnd(12,25);
     if(!s.r&&A.t>=s.nx){if(doomBusy())s.nx=A.t+8;else{var fromL=Math.random()<0.5;s.r={t:0,x0:fromL?-R:A.w+R,y0:rnd(A.h*0.2,A.h*0.6),x1:rnd(A.w*0.3,A.w*0.7),y1:rnd(A.h*0.35,A.h*0.65),v:1+Math.floor(Math.random()*20),n:1,nt:0,b:[]}}}
@@ -138,7 +154,7 @@ ANIMS['a-doom']={n:0,top:1,always:1,
       if(r.t-r.nt>0.08){r.nt=r.t;r.n=1+Math.floor(Math.random()*20)}
       doomDie(c,r.x0+(r.x1-r.x0)*e,r.y0+(r.y1-r.y0)*e-hop,R,(1-e)*14,'#F3EBD3',r.n);return}
     var col=r.v===1?'#FF5A4A':r.v===20?'#FFD45C':'#F3EBD3';
-    if(r.v===20&&!r.bz){r.bz=1;for(var i=0;i<40;i++)r.b.push({x:r.x1,y:r.y1,vx:rnd(-220,220),vy:rnd(-260,120),l:1,h:rnd(30,60)})}
+    if(r.v===20&&!r.bz){r.bz=1;doomFlash();for(var i=0;i<40;i++)r.b.push({x:r.x1,y:r.y1,vx:rnd(-220,220),vy:rnd(-260,120),l:1,h:rnd(30,60)})}
     r.b=r.b.filter(function(q){q.x+=q.vx*0.033;q.y+=q.vy*0.033;q.vy+=8;q.l-=0.025;c.globalAlpha=Math.max(0,q.l);c.fillStyle='hsl('+q.h+',95%,62%)';c.fillRect(q.x,q.y,4,4);return q.l>0});
     var sh=r.v===1?Math.sin(r.t*60)*Math.max(0,1.2-(r.t-T))*6:0;doomDie(c,r.x1+sh,r.y1,R,0,col,r.v);
     if(r.v===1||r.v===20){c.globalAlpha=Math.min(1,(r.t-T)*3);c.font='700 30px Georgia, serif';c.textAlign='center';c.fillStyle=col;c.fillText(r.v===1?'NAT 1':'NAT 20!',r.x1,r.y1-R-18)}

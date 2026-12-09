@@ -716,3 +716,16 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
 :root[data-theme="comic"] .otile,:root[data-theme="comic"] .card,:root[data-theme="comic"] .item.hc{border:2px solid #F3C6E8;border-radius:18px;box-shadow:4px 4px 0 #38BDF8}
 :root[data-theme="temple"] body{background-image:radial-gradient(ellipse 80% 40% at 50% -5%,rgba(232,196,100,.28),transparent 70%)}
 :root[data-theme="thieves"] body{background-image:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(234,106,110,.07),transparent 70%)}
+
+/* v1.73 Goodluck: death saves and the nat 20 flashbang */
+#doomov .dsbox{max-width:340px;width:100%}
+#doomov .dsdie{width:96px;height:96px;margin:6px auto 16px;display:grid;place-items:center;font:700 40px Georgia,serif;color:#F3EBD3;border:3px solid #F3EBD3;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(255,255,255,.06)}
+#doomov .dsdie.roll{animation:dsshake .14s linear infinite}#doomov .dsdie.crit{color:#FFD45C;border-color:#FFD45C}#doomov .dsdie.bad{color:#FF8A7A;border-color:#FF8A7A}
+@keyframes dsshake{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}100%{transform:rotate(-8deg)}}
+#doomov .dsrow{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:16px}
+#doomov .dspips{display:flex;gap:8px}#doomov .dsp{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:block}
+#doomov .dsp.ok{color:#8CC27A}#doomov .dsp.no{color:#FF8A7A}#doomov .dsp.on{background:currentColor}
+#doomov .btn{margin-top:14px;width:100%}
+#doomfl{position:fixed;inset:0;z-index:10001;background:#fff;pointer-events:none;opacity:1}
+#doomfl.out{opacity:0;transition:opacity 1.9s ease-out}
+@media (prefers-reduced-motion:reduce){#doomov .dsdie.roll{animation:none}}
