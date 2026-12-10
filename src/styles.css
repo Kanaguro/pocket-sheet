@@ -729,3 +729,11 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
 #doomfl{position:fixed;inset:0;z-index:10001;background:#fff;pointer-events:none;opacity:1}
 #doomfl.out{opacity:0;transition:opacity 1.9s ease-out}
 @media (prefers-reduced-motion:reduce){#doomov .dsdie.roll{animation:none}}
+/* v1.73 collapsible quest log */
+.advlog{border:1px solid var(--rule);border-radius:12px;padding:0 12px;margin:12px 0 0;background:var(--plate)}
+.advlog>summary{display:flex;align-items:baseline;gap:8px;padding:12px 0;cursor:pointer;list-style:none}
+.advlog>summary::-webkit-details-marker{display:none}
+.advlog>summary small{color:var(--ink2)}
+.advlog>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg);align-self:center}
+.advlog[open]>summary::after{transform:rotate(-135deg)}
+.advlog>.list,.advlog>p{margin-bottom:12px}

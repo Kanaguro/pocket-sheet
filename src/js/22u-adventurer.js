@@ -22,4 +22,7 @@ function advSec(){var a=advData(),m=advMarks(),R=advRank(m),r=R.r,nx=R.nx,pct=nx
     +'<div class="btns" style="margin-top:8px"><button class="btn pri" data-act="advadd">Add quest</button><button class="btn" data-act="advform">Cancel</button></div></div>'
     :'<div class="btns"><button class="btn" data-act="advform">+ Log a finished quest</button><button class="btn" data-act="advguild">Change guild</button></div>';
   var gsel=QF.gopen?'<div class="card"><label class="fld"><span>Guild</span><select id="advgsel"><option value="">None</option>'+GUILDS.map(function(x){return '<option'+(x.name===g?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label></div>':'';
-  return sec('Adventurer','',card+gsel+form+'<h4>Quest log</h4>'+list)}
+  var qn=a.q.length,ql='<details class="advlog" data-advlog="1"'+(QF.log?' open':'')+'><summary><b>Quest log</b><small>'+qn+' quest'+(qn===1?'':'s')+(qn?', '+m+' marks':'')+'</small></summary>'+list+'</details>';
+  return sec('Adventurer','',card+gsel+form+ql)}
+
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.advlog)QF.log=d.open?1:0},true);

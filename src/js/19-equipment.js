@@ -58,21 +58,22 @@ function itemMeta(e){var a=[];if(e.k==='m'){if(e.mt)a.push(e.mt);if(e.r)a.push(e
 
 /* gear browser */
 function gearMatch(e,cat){
+  if(cat==='shop')return !!e.shop&&(!GB.shop||GB.shop===e.shop);
   if(cat==='m')return e.k==='m'||!!e.r;if(cat==='w')return e.k==='w';if(cat==='a')return e.k==='a';if(cat==='p')return!!e.ct;
   var tool=(e.g||[]).some(function(x){return/tool|instrument|gaming/.test(x)});
   if(cat==='t')return tool;if(cat==='g')return e.k==='g'&&!e.ct&&!tool&&!e.r;return true}
 function gearRows(){
   var q=(GB.q||'').trim().toLowerCase(),E={},ids=[];
-  ['2014','2024'].forEach(function(y){var EY=srd(y).E;Object.keys(EY).forEach(function(id){var e=EY[id];if(/^\d+ Gp -$/.test(e.n)||(GB.yr&&GB.yr!==y)||!gearMatch(e,GB.cat)||(q&&e.n.toLowerCase().indexOf(q)<0))return;var k=y===S.ed?id:y+':'+id;E[k]={e:e,y:y};ids.push(k)})});
+  ['2014','2024'].forEach(function(y){var EY=srd(y).E;Object.keys(EY).forEach(function(id){var e=EY[id];if(/^\d+ Gp -$/.test(e.n)||(GB.yr&&GB.yr!==y&&!e.shop)||!gearMatch(e,GB.cat)||(q&&e.n.toLowerCase().indexOf(q)<0))return;var k=y===S.ed?id:y+':'+id;E[k]={e:e,y:y};ids.push(k)})});
   ids.sort(function(a,b){return E[a].e.n.localeCompare(E[b].e.n)||E[a].y.localeCompare(E[b].y)});
   return '<div class="note">'+ids.length+' items. Coins: '+N(S.coins.gp)+' gp, '+N(S.coins.sp)+' sp, '+N(S.coins.cp)+' cp'+(N(S.coins.pp)||N(S.coins.ep)?' (+ pp/ep)':'')+'</div>'
     +ids.slice(0,GB.n).map(function(id){var e=E[id].e,y=E[id].y;
-      return '<div class="srow"><button class="who2" data-act="gdet" data-id="'+id+'"><b>'+esc(e.n)+' <span class="hint">('+y+')</span></b><small>'+esc(itemMeta(e))+'</small></button><div class="btns"><button class="btn pri" data-act="gadd" data-id="'+id+'">Add</button></div></div>'}).join('')
+      return '<div class="srow"><button class="who2" data-act="gdet" data-id="'+id+'"><b>'+esc(e.n)+' <span class="hint">('+esc(e.shop||y)+')</span></b><small>'+esc(itemMeta(e))+'</small></button><div class="btns"><button class="btn pri" data-act="gadd" data-id="'+id+'">Add</button></div></div>'}).join('')
     +(ids.length>GB.n?'<div class="btns" style="margin-top:10px"><button class="btn" data-act="gmore">Show more</button></div>':'')}
 function gearHTML(){
-  var cats=[['all','All'],['w','Weapons'],['a','Armor'],['m','Magic items'],['p','Packs'],['g','Gear'],['t','Tools']];
+  var cats=[['all','All'],['shop','Shops'],['w','Weapons'],['a','Armor'],['m','Magic items'],['p','Packs'],['g','Gear'],['t','Tools']];
   return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="Browse gear"><div class="sh-h"><h3>Gear</h3><button class="btn" data-act="close">Done</button></div>'
-    +'<div class="chips">'+cats.map(function(c){return '<button class="chip'+(GB.cat===c[0]?' on':'')+'" data-act="gcat" data-v="'+c[0]+'" aria-pressed="'+(GB.cat===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'+yrChips('gyr',GB.yr)
+    +'<div class="chips">'+cats.map(function(c){return '<button class="chip'+(GB.cat===c[0]?' on':'')+'" data-act="gcat" data-v="'+c[0]+'" aria-pressed="'+(GB.cat===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'+(GB.cat==='shop'?'<label class="fld"><span>Shop</span><select id="gshopsel"><option value="">All shops</option>'+shopList().map(function(x){return '<option'+(GB.shop===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label>':yrChips('gyr',GB.yr))
     +'<label class="fld"><span>Search</span><input data-g="q" type="text" value="'+esc(GB.q)+'" placeholder="Name" autocomplete="off"></label>'
     +'<p class="hint">Add puts the item on your sheet. Take the gold out of your coins yourself on the Gear tab. Weapons also create an attack. Tap the circle on armor to equip it and update AC. Items from both 2014 and 2024 are listed, tagged by year.</p><div id="gres">'+gearRows()+'</div></div>'}
 function paintGres(){var n=$('#gres');if(n)n.innerHTML=gearRows()}
@@ -100,7 +101,7 @@ function gdetHTML(){
   if(it&&GD.ed){h+='<label class="fld wide"><span>Info (your version)</span><textarea data-p="items.'+GD.i+'.dsc" data-t="text" rows="10">'+esc(String(it.dsc||'').trim()?it.dsc:clean(e.t||''))+'</textarea></label><div class="btns"><button class="btn pri" data-act="gdscdone">Done</button><button class="btn" data-act="gdscreset" data-confirm="1">Reset to book text</button></div>'}
   else if(it){var ytx=String(it.dsc||'').trim();h+=(ytx?mdTxt(it.dsc):e.t?mdTxt(e.t):'')+(ytx?'<p class="hint">Your edited version. Reset it from Edit info.</p>':'')+'<div class="btns"><button class="btn" data-act="gdscedit">Edit info</button></div>'}
   else if(e.t)h+=mdTxt(e.t);else if(e.k==='g')h+='<p class="hint">The rules give no extra details for this item.</p>';
-  h+='<p class="hint">Source: '+esc(e.src||'SRD')+' ('+(edSplit(GD.id)[0]||S.ed)+').</p>';
+  h+='<p class="hint">Source: '+esc(e.src||'SRD')+(e.shop?'':' ('+(edSplit(GD.id)[0]||S.ed)+')')+'.</p>';
   if(it){if(it.n&&it.n!==e.n)h=h.replace('<h3>'+esc(e.n)+'</h3>','<h3>'+esc(it.n)+'</h3>').replace('<div class="note">','<div class="note">Book entry: '+esc(e.n)+' · ');return h.replace('data-act="gback">Back<','data-act="gback">Close<')+mine+'</div>'}
   return h+'<div class="sh-f"><button class="btn pri" data-act="gadd" data-id="'+GD.id+'" data-from="gd">Add to sheet</button></div></div>'}
 

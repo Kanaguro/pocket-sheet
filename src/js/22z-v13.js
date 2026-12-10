@@ -277,7 +277,7 @@ function provOf(k,o){if(!o)return '';if(o.by==='user')return 'custom';if(o.ed)re
   if(k==='sp'&&o.n&&!findSpell(o.n,S.ed))return 'custom';if(k==='it'&&o.n&&!itemRefOf(o)&&!itemByName(o.n))return 'custom';
   return o.by==='book'?'picked':o.by==='auto'?'auto':'old'}
 var INAME=null;function inorm(n){return String(n||'').toLowerCase().replace(/\bfeet\b/g,'ft').replace(/[^a-z0-9]+/g,'')}
-function itemByName(n){if(!INAME){INAME={};['2014','2024'].forEach(function(y){var E=srd(y).E;Object.keys(E).forEach(function(id){INAME[inorm(E[id].n)]=y+':'+id})})}return INAME[inorm(n)]||''}
+function itemByName(n){if(!INAME){INAME={};['2014','2024'].forEach(function(y){var E=srd(y).E;Object.keys(E).forEach(function(id){if(!E[id].shop)INAME[inorm(E[id].n)]=y+':'+id})})}return INAME[inorm(n)]||''}
 function provBadge(k,o){var p=provOf(k,o);return p==='custom'?'<span class="tag cust">Custom</span>':p==='edited'?'<span class="tag cust">Edited</span>':p==='picked'?'<span class="tag pick">Picked</span>':''}
 /* ---------- DM check: what the player typed or picked, and counts against the rules ---------- */
 function spCounts(s){return !(s.ap||s.from||N(s.nc)||spTagsOf(s).some(function(t){return /^(Granted|Racial|Innate|Item)$/.test(t)}))}

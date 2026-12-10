@@ -258,7 +258,7 @@ document.addEventListener('input',function(e){
   if(el.dataset&&el.dataset.cc){var cp=el.dataset.cc;if(cp.slice(-4)==='.clt'){setp(DB,cp.slice(0,-4)+'.cl',String(el.value).split(',').map(function(x){return x.trim().toLowerCase()}).filter(Boolean))}else setp(DB,cp,/\.(lv|w)$/.test(cp)?N(el.value):el.value);touch();return}
   var p=el.dataset&&el.dataset.p;if(!p)return;
   var v=el.value;if(el.dataset.t==='num')v=N(v);setp(S,p,v);var pm=p.match(/^(feats|sp\.list|items)\.(\d+)\.(n|d|dsc)$/);if(pm){var po=getp(S,pm[1])[+pm[2]];if(po&&po.by!=='user')po.ed=1}touch();calc()});
-document.addEventListener('change',function(e){
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='gshopsel'){GB.shop=e.target.value;GB.n=60;paintGres();return}
   var el=e.target;
   if(el.id==='themesel'){DB.theme=el.value;RTHEME=null;applyTheme();touch();paintModal();return}
   if(el.id==='srcyrsel'){SRCI.yr=el.value;return}
