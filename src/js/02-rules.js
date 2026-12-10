@@ -1,6 +1,6 @@
 /* ---------- rules ---------- */
 function saveB(a){return mod(abv(a))+(N(S.saves[a])?pb():0)+itemB('sv')}
-function skillB(i){var s=SKILLS[i],p=N(S.skills[s[0]]),b=mod(abv(s[1]))+itemB('ck');
+function skillB(i){var s=SKILLS[i],p=N(S.skills[s[0]]),b=mod(abv(s[1]))+itemB('ck')+itemSkB(s[0]);
   if(p===2)b+=2*pb();else if(p===1)b+=pb();else if(N(S.jack))b+=Math.floor(pb()/2);return b}
 function modHit(){return(S.mods||[]).reduce(function(a,m){return a+(N(m.on)?N(m.hit):0)},0)+itemB('atk')}
 function modDmg(){return(S.mods||[]).filter(function(m){return N(m.on)&&m.dmg}).map(function(m){return '+'+m.dmg}).join('')+itemDmgStr()}

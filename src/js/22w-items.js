@@ -25,6 +25,7 @@ function itOwnDmg(a){var t=atkItem(a);if(!t||!itIsWeapon(t))return '';var o='';i
 function abv(a){var b=N(S.ab[a]),add=0,set=0;(S.items||[]).forEach(function(t){if(!itActive(t))return;(t.asi||[]).forEach(function(x){if(!x||x.a!==a)return;
     if(x.m==='set')set=Math.max(set,N(x.v));else{var v=N(x.v);if(x.cap)v=Math.max(0,Math.min(v,N(x.cap)-b-add));add+=v}})});
   var v=b+add;return set>v?set:v}
+function itemSkB(n){var s=0;(S.items||[]).forEach(function(t){if(!itActive(t))return;(t.skb||[]).forEach(function(x){if(x&&x.s===n)s+=N(x.v)})});return s}
 function hpMax(){return N(S.hp.max)+itemB('hp')}
 function atkAb(t){if(N(t.fin))return mod(abv('dex'))>mod(abv('str'))?'dex':'str';return t.ab||'str'}
 function dmgAb(t){return N(t.fin)?atkAb(t):(t.dab||atkAb(t))}
@@ -95,6 +96,7 @@ function itCleanup(){if(!S||!S.items)return;var ids={};S.items.forEach(function(
 var itemNeedsAtt0=itemNeedsAtt;itemNeedsAtt=function(t){return itNeedsAtt(t)};
 function itFxText(t){var o=[];if(t.mb){if(N(t.mb.ac))o.push(fmt(N(t.mb.ac))+' AC');if(N(t.mb.sv))o.push(fmt(N(t.mb.sv))+' saves');if(N(t.mb.ck))o.push(fmt(N(t.mb.ck))+' checks')}
   ICB.forEach(function(k){if(t.cb&&N(t.cb[k[0]]))o.push(fmt(N(t.cb[k[0]]))+' '+k[1].replace(/ \(.*\)$/,'').replace(/^[A-Z][a-z]/,function(c){return c.toLowerCase()}))});
+  (t.skb||[]).forEach(function(x){if(x&&x.s&&N(x.v))o.push(fmt(N(x.v))+' '+x.s)});
   (t.asi||[]).forEach(function(x){if(x&&x.a&&N(x.v))o.push(x.m==='set'?x.a.toUpperCase()+' '+N(x.v):x.a.toUpperCase()+' '+fmt(N(x.v)))});
   return o.join(', ')}
 function itPriceCp(t){var p=t.pr||{};return N(p.cp)+N(p.sp)*10+N(p.ep)*50+N(p.gp)*100+N(p.pp)*1000}
@@ -118,7 +120,7 @@ function itUse(i){var a=S.attacks[i],t=atkItem(a);if(!t)return;var msg=[];
 /* ---------- the detailed item editor (Add item, Edit details) ---------- */
 function ieBlank(){return{n:'',q:1,w:0,eq:0,cx:1,ty:'Others',dsc:'',prp:'',wp:[],rng:'',rch:'',cqa:0,slots:[],iac:'',iacb:0,acab:['dex'],acmx:'',sd:0,
   dab:'str',hab:'str',fin:0,hitb:0,vd:'',dm:[],mar:0,req:[],pr:{pp:0,gp:0,ep:0,sp:0,cp:0},act:'none',actc:'',mb:{w:0,ac:0,sv:0,ck:0},cb:{},tg:[],asi:[],
-  rvi:{res:[],vul:[],imm:[],cim:[]},ra:0,att:0,cur:0,uq:0,ctn:0,ch:{mx:0,rc:'none',rct:'',rca:'',cca:0},lres:'',spl:[],inn:[],crs:[],by:'user'}}
+  skb:[],rvi:{res:[],vul:[],imm:[],cim:[]},ra:0,att:0,cur:0,uq:0,ctn:0,ch:{mx:0,rc:'none',rct:'',rca:'',cca:0},lres:'',spl:[],inn:[],crs:[],by:'user'}}
 function ieFill(t){var b=ieBlank();Object.keys(b).forEach(function(k){if(t[k]==null)t[k]=b[k]});['mb','pr','rvi','ch'].forEach(function(k){Object.keys(b[k]).forEach(function(q){if(t[k][q]==null)t[k][q]=b[k][q]})});return t}
 function iePrice(c){var m=String(c||'').replace(/,/g,'').match(/([\d.]+)\s*(cp|sp|ep|gp|pp)/i),p={pp:0,gp:0,ep:0,sp:0,cp:0};if(m)p[m[2].toLowerCase()]=+m[1];return p}
 /* first time a book item is opened in the editor: copy its book stats in so the editor shows them */
@@ -130,7 +132,7 @@ function ieFromBook(t){var e=eGet(S,itemRefOf(t));if(!e)return t;
     t.dm=[{f:e.d,m:1,t:e.dt}];t.vd=e.th||'';t.mar=e.wc==='Martial'?1:0;t.fin=e.rg==='Ranged'||(e.p||[]).indexOf('Finesse')>=0?1:0;t.hab=t.dab=e.rg==='Ranged'?'dex':'str';t.slots=['Weapon']}
   if(e.k==='a'){if(e.ar==='Shield'){t.iac=e.ac;t.iacb=1;t.acab=[]}else{t.iac=e.ac;t.acab=e.dx?['dex']:[];t.acmx=e.dx?(e.mx!=null?e.mx:(e.ar==='Medium'?2:'')):''}t.sd=e.sd?1:0;if(N(e.st))t.req=[{a:'str',v:N(e.st)}];if(e.ar!=='Shield')t.slots=['Chest']}
   if(e.at)t.ra=1;if(e.c)t.pr=iePrice(e.c);if(N(e.w)&&!N(t.w))t.w=e.w;
-  itPreset(t,e.n);return t}
+  itPreset(t,e.n,e.fx);return t}
 function ieOpen(i){var t;if(i==null||i<0){t=ieBlank();IE={i:-1,it:t}}
   else{var src=S.items[i];if(!src)return;t=JSON.parse(JSON.stringify(src));if(!N(t.cx)){ieFill(t);ieFromBook(t);t.cx=1}else ieFill(t);IE={i:i,it:t}}
   IEOPEN={basic:1,adv:i==null||i<0?0:1};MOD='ie';paintModal()}
@@ -182,6 +184,9 @@ function ieHTML(){var t=IE.it,isNew=IE.i<0,h='';
   /* magic bonuses */
   var mb='<div class="grid2">'+xin('mb.w','Weapon magic bonus (+1, +2...)',{num:1})+xin('mb.ac','Armor class bonus',{num:1})+xin('mb.sv','Saving throw bonus',{num:1})+xin('mb.ck','Ability check bonus',{num:1})+'</div><p class="hint">The weapon bonus adds to this item\'s attack and damage. The rest apply to your whole sheet while the item is active. If you typed your AC by hand (Auto AC off), the AC bonus isn\'t added for you.</p>';
   h+=xgrp('mb','Magic bonuses',itFxText({mb:t.mb})||'none',mb);
+  /* skill bonuses */
+  var skb=(t.skb||[]).map(function(x,j){return '<div class="line" style="align-items:flex-end">'+xsel('skb.'+j+'.s','Skill',SKILLS.map(function(k){return[k[0],k[0]+' ('+k[1].toUpperCase()+')']}),{c:'grow'})+xin('skb.'+j+'.v','Bonus',{num:1,c:'s'})+'<button class="btn dng sm" data-act="iedel" data-l="skb" data-j="'+j+'" aria-label="Remove skill bonus">−</button></div>'}).join('')||'<p class="hint">A bonus to one skill, like +1 Performance from a costume or +5 Sleight of Hand from Gloves of Thievery. It also counts toward Passive Perception.</p>';
+  h+=xgrp('skb','Skill bonuses',(t.skb||[]).length?(t.skb.filter(function(x){return x&&x.s}).map(function(x){return fmt(N(x.v))+' '+x.s}).join(', ')):'none',skb+'<button class="btn" data-act="ierow" data-l="skb">+ Add skill bonus</button>');
   /* character bonuses */
   var cbk=Object.keys(t.cb||{}).filter(function(k){return t.cb[k]!=null});
   var cbb=xchips('_cbsel',ICB.map(function(k){return[k[0],k[1]]}))+cbk.map(function(k){var lb=(ICB.filter(function(x){return x[0]===k})[0]||[k,k])[1];return '<div class="line" style="align-items:flex-end">'+xin('cb.'+k,lb,{num:1,c:'grow'})+'</div>'}).join('');
@@ -219,10 +224,10 @@ function ieHTML(){var t=IE.it,isNew=IE.i<0,h='';
   h+=xgrp('crs','Custom resources',(t.crs||[]).length?t.crs.map(function(x){return x.n}).filter(Boolean).join(', '):'',cr+'<p class="hint">Uses that get spent and recovered, like Bardic Inspiration or a free Channel Divinity. They show under Resources.</p><button class="btn" data-act="ierow" data-l="crs">+ New resource</button>');
   h+='<div class="sh-f">'+(isNew?'':'<button class="btn dng" data-act="iedelit" data-confirm="1">Delete item</button>')+'<button class="btn pri" data-act="iesave">'+(isNew?'Add item':'Save')+'</button></div></div>';
   return h}
-function ieRowNew(l){return l==='dm'?{f:'',m:IE.it.dm.length?0:1,t:'Bludgeoning'}:l==='req'?{a:'str',v:13}:l==='tg'?{n:'',on:0}:l==='asi'?{a:'str',m:'add',v:2}:l==='spl'?{n:'',c:''}:l==='inn'?{n:'',q:1,w:0}:l==='crs'?{n:'',mx:1,rc:'long'}:{}}
+function ieRowNew(l){return l==='dm'?{f:'',m:IE.it.dm.length?0:1,t:'Bludgeoning'}:l==='req'?{a:'str',v:13}:l==='tg'?{n:'',on:0}:l==='asi'?{a:'str',m:'add',v:2}:l==='spl'?{n:'',c:''}:l==='inn'?{n:'',q:1,w:0}:l==='crs'?{n:'',mx:1,rc:'long'}:l==='skb'?{s:'Perception',v:1}:{}}
 function ieSave(){var t=IE.it;t.n=String(t.n||'').trim();if(!t.n){toastErr('Give the item a name first');return}
   t.cx=1;itId(t);
-  ['dm','req','tg','asi','spl','inn','crs'].forEach(function(l){t[l]=(t[l]||[]).filter(function(x){return x&&(l==='dm'?String(x.f||'').trim():l==='req'||l==='asi'?1:String(x.n||'').trim())})});
+  ['dm','req','tg','asi','spl','inn','crs','skb'].forEach(function(l){t[l]=(t[l]||[]).filter(function(x){return x&&(l==='dm'?String(x.f||'').trim():l==='req'||l==='asi'?1:l==='skb'?x.s&&N(x.v):String(x.n||'').trim())})});
   (t.dm||[]).forEach(function(d){if(d.m!==0&&d.m!=='0'&&d.m!==1)d.m=N(d.m)?1:0});
   if(N(t.uq)&&N(t.q)>1)t.q=1;
   if(IE.i<0){S.items.push(t);IE.i=S.items.length-1}else S.items[IE.i]=t;
@@ -326,7 +331,7 @@ xi('Ruby of the War Mage','Common','Wondrous item','Requires attunement by a spe
 xi('Moon-Touched Sword','Common','Weapon (any sword)','','In darkness, the unsheathed blade sheds moonlight: bright light in a 15-foot radius and dim light for another 15 feet.',{ty:'Weapon',slots:['Weapon']});
 xi('Dark Shard Amulet','Common','Wondrous item','Requires attunement by a warlock','A spellcasting focus for your warlock spells. Once per long rest, you can try to cast a warlock cantrip you don\'t know (DC 10 Intelligence (Arcana) check; on a fail the action is wasted).',{ty:'Wondrous item',slots:['Neck'],crs:[{n:'Dark Shard: try an unknown cantrip',mx:1,rc:'long'}]});
 xi('Weapon of Warning','Uncommon','Weapon (any)','Requires attunement','While it\'s on your person, you have advantage on initiative rolls, and you and nearby allies can\'t be surprised (unless incapacitated). It wakes you and your companions if danger is near.',{ty:'Weapon',slots:['Weapon']});
-xi('Gloves of Thievery','Uncommon','Wondrous item','','These gloves are invisible while worn. You get a +5 bonus to Dexterity (Sleight of Hand) checks and to Dexterity checks to pick locks.',{ty:'Wondrous item',slots:['Gloves']});
+xi('Gloves of Thievery','Uncommon','Wondrous item','','These gloves are invisible while worn. You get a +5 bonus to Dexterity (Sleight of Hand) checks and to Dexterity checks to pick locks.',{ty:'Wondrous item',slots:['Gloves'],skb:[{s:'Sleight of Hand',v:5}]});
 xi('Lifewell Tattoo','Uncommon','Wondrous item (tattoo)','Requires attunement','You have resistance to necrotic damage. Once per dawn, when you would drop to 0 hit points, you drop to 1 instead.',{ty:'Wondrous item',ra:1,rvi:{res:['Necrotic']},crs:[{n:'Lifewell: drop to 1 instead of 0',mx:1,rc:'dawn'}]});
 xi('Absorbing Tattoo','Very rare','Wondrous item (tattoo)','Requires attunement','Pick a damage type when the tattoo is made: you have resistance to it. Once per dawn, when you take that damage, you can use your reaction to gain immunity to it and regain hit points equal to half the damage. Open Edit details and pick the type under Resistances.',{ty:'Wondrous item',ra:1,act:'reaction',crs:[{n:'Absorbing Tattoo: absorb damage',mx:1,rc:'dawn'}]});
 xi('Eldritch Claw Tattoo','Uncommon','Wondrous item (tattoo)','Requires attunement','Your unarmed strikes count as magical and get a +1 bonus to attack and damage. Once per dawn, as a bonus action, for 1 minute your unarmed and weapon attacks reach 15 feet and deal an extra 1d6 force damage on a hit.',{ty:'Wondrous item',ra:1,act:'bonus',tg:[{n:'Eldritch Maul (1 minute)',on:0,dmg:'1d6 force'}],crs:[{n:'Eldritch Maul',mx:1,rc:'dawn'}]});
@@ -336,11 +341,11 @@ xi('Wand of Pyrotechnics','Common','Wand','','It has 7 charges and regains 1d6+1
 xi('Hat of Wizardry','Common','Wondrous item','Requires attunement by a wizard','A spellcasting focus for your wizard spells. Once per long rest, as an action, you can try to cast a wizard cantrip you don\'t know (DC 10 Intelligence (Arcana) check).',{ty:'Wondrous item',slots:['Head'],crs:[{n:'Hat of Wizardry: try a cantrip',mx:1,rc:'long'}]});
 function applyXItems(ed,D){if(ed!=='2014'||!D||!D.E)return;XITEMS.forEach(function(x){var id='x-'+x.n.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');if(D.E[id])return;
   D.E[id]={n:x.n,w:0,c:'',k:'m',r:x.r,mt:x.mt,at:x.at||'',t:x.t,g:['magic-item'],src:'Extra (not in the free SRD)'}})}
-function itPreset(t,name){var P=IPRE[String(name||'').replace(/\s*\((2014|2024)\)$/,'')];if(!P)return false;
+function itPreset(t,name,P0){var P=P0||IPRE[String(name||'').replace(/\s*\((2014|2024)\)$/,'')];if(!P)return false;
   Object.keys(P).forEach(function(k){var v=P[k];
     if(Array.isArray(v)){if(!(t[k]&&t[k].length))t[k]=JSON.parse(JSON.stringify(v))}
     else if(v&&typeof v==='object'){t[k]=t[k]||{};Object.keys(v).forEach(function(q){var cur=t[k][q];if(cur==null||cur===''||cur===0||(Array.isArray(cur)&&!cur.length))t[k][q]=JSON.parse(JSON.stringify(v[q]))})}
     else if(t[k]==null||t[k]===''||t[k]===0||(k==='ty'&&(t.ty==='Others'||t.ty==='Adventuring gear')))t[k]=v});return true}
 (function(){var _a=addItem;addItem=function(c,id,q){_a(c,id,q);var e=eGet(c,id);if(!e)return;var t=c.items.filter(function(x){return x.ref===id})[0];if(!t||t.pfx)return;
-  if(itPreset(t,e.n)){t.pfx=1;if(c===S){if(N(t.cx))itSyncAtk(t);if((t.spl||[]).length)itSpells(t)}}}})();
+  if(itPreset(t,e.n,e.fx)){t.pfx=1;if(c===S){if(N(t.cx))itSyncAtk(t);if((t.spl||[]).length)itSpells(t)}}}})();
 (function(){var _c=closeModal;closeModal=function(){IE=null;return _c.apply(this,arguments)}})();
