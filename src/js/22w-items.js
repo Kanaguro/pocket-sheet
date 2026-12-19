@@ -6,7 +6,7 @@ var ISLOTS=['Head','Neck','Chest','Back','Bracers','Gloves','Belt','Feet','Weapo
 var IDMG=['Acid','Bludgeoning','Cold','Fire','Force','Lightning','Necrotic','Piercing','Poison','Psychic','Radiant','Slashing','Thunder'];
 var IACT=[['action','Action'],['bonus','Bonus Action'],['reaction','Reaction'],['none','None'],['custom','Custom']];
 var ICB=[['init','Initiative'],['speed','Speed (ft)'],['hp','Max HP'],['spa','Spell attack'],['spd','Spell save DC'],['pp','Passive Perception'],['atk','Attack rolls (all attacks)'],['dmg','Damage (all attacks)']];
-var ITGK=[['ac','AC'],['atk','To hit'],['dmg','Damage (e.g. 2 or 1d6 fire)'],['sv','Saves'],['ck','Checks'],['speed','Speed']];
+var ITGK=[['ac','AC'],['atk','To hit'],['dmg','Damage (e.g. 2 or 1d6 fire)'],['sv','Saves'],['ck','Checks'],['speed','Speed'],['init','Initiative']];
 var IRC=[['none','No automatic recharge'],['dawn','At dawn'],['long','Long rest'],['short','Short rest'],['sl','Short or long rest']];
 
 function itId(t){if(t&&!t.id)t.id='i'+uid();return t?t.id:''}
@@ -14,18 +14,28 @@ function itNeedsAtt(t){return t.ra!=null&&t.ra!==''?!!N(t.ra):itemNeedsAtt0(t)}
 function itActive(t){if(!t)return false;return itNeedsAtt(t)?!!N(t.att):!!N(t.eq)}
 function itTogs(t){return(t.tg||[]).filter(function(x){return x&&N(x.on)})}
 /* numeric bonus from every active item: k = ac, sv, ck (magic bonuses), init, speed, hp, spa, spd, pp, atk, dmg (character bonuses), toggles */
-function itemB(k){var s=0;(S.items||[]).forEach(function(t){if(!itActive(t))return;
+function ftActive(f){if(!f)return false;if(f.needres){var r=(S.res||[]).filter(function(x){return x.n===f.needres&&(x.t||'counter')==='counter'})[0];if(r&&N(r.max)&&N(r.used)>=N(r.max))return false}return true}
+/* everything that adds effects right now: active items plus features made or edited in the feature editor */
+function fxSrc(){var o=[];(S.items||[]).forEach(function(t){if(itActive(t))o.push(t)});(S.feats||[]).forEach(function(f){if(f&&N(f.cx)&&ftActive(f))o.push(f)});return o}
+function itemB(k){var s=0;fxSrc().forEach(function(t){
   if(t.mb&&(k==='ac'||k==='sv'||k==='ck'))s+=N(t.mb[k]);
   if(t.cb&&t.cb[k]!=null)s+=N(t.cb[k]);
   var wpn=itIsWeapon(t);itTogs(t).forEach(function(x){if(k==='dmg'||(k==='atk'&&wpn))return;if(x[k]!=null)s+=N(x[k])})});return s}
-function itemDmgStr(){var o='';(S.items||[]).forEach(function(t){if(!itActive(t))return;if(t.cb&&N(t.cb.dmg))o+='+'+N(t.cb.dmg);
+function itemDmgStr(){var o='';fxSrc().forEach(function(t){if(t.cb&&N(t.cb.dmg))o+='+'+N(t.cb.dmg);if(t.dmgm){var dv=t.dmgm==='pb'?pb():mod(abv(t.dmgm));if(dv)o+=(dv<0?'':'+')+dv}
   if(itIsWeapon(t))return;itTogs(t).forEach(function(x){var v=String(x.dmg||'').trim();if(v&&v!=='0')o+='+'+v.replace(/^\+/,'')})});return o}
 function itOwnDmg(a){var t=atkItem(a);if(!t||!itIsWeapon(t))return '';var o='';itTogs(t).forEach(function(x){var v=String(x.dmg||'').trim();if(v&&v!=='0')o+='+'+v.replace(/^\+/,'')});return o}
 /* effective ability score after items (Add N, or Set to N like Gauntlets of Ogre Power) */
-function abv(a){var b=N(S.ab[a]),add=0,set=0;(S.items||[]).forEach(function(t){if(!itActive(t))return;(t.asi||[]).forEach(function(x){if(!x||x.a!==a)return;
+function abv(a){var b=N(S.ab[a]),add=0,set=0,allb=0;fxSrc().forEach(function(t){itTogs(t).forEach(function(x){if(N(x.abl))allb=Math.max(allb,N(x.abl))});(t.asi||[]).forEach(function(x){if(!x||x.a!==a)return;
     if(x.m==='set')set=Math.max(set,N(x.v));else{var v=N(x.v);if(x.cap)v=Math.max(0,Math.min(v,N(x.cap)-b-add));add+=v}})});
-  var v=b+add;return set>v?set:v}
-function itemSkB(n){var s=0;(S.items||[]).forEach(function(t){if(!itActive(t))return;(t.skb||[]).forEach(function(x){if(x&&x.s===n)s+=N(x.v)})});return s}
+  var v=b+add;if(allb&&v<20)v=Math.min(20,v+allb);return set>v?set:v}
+function itemSkB(n){var s=0;fxSrc().forEach(function(t){(t.skb||[]).forEach(function(x){if(x&&x.s===n)s+=N(x.v)});itTogs(t).forEach(function(x){if((x.sks||[]).indexOf(n)>=0)s+=N(x.skv)})});return s}
+function itemAbCk(a){return itemSkB(a)}
+function ftSkP(n){var p=0;fxSrc().forEach(function(t){if((t.ske||[]).indexOf(n)>=0)p=2;else if(p<1&&(t.skp||[]).indexOf(n)>=0)p=1});return p}
+function ftSkH(n){return fxSrc().some(function(t){return(t.skh||[]).indexOf(n)>=0})}
+function ftSvB(a){var s=0;fxSrc().forEach(function(t){if(t.svb)s+=N(t.svb[a])});return s}
+function ftAdv(n){var ab=(SKILLS.filter(function(k){return k[0]===n})[0]||[])[1];return fxSrc().some(function(t){return(t.skadv||[]).indexOf(n)>=0||(ab&&(t.skadv||[]).indexOf(ab)>=0)||itTogs(t).some(function(x){return N(x.adv)&&(x.sks||[]).indexOf(n)>=0})})}
+function ftInitAdv(){var a=0,d=0;fxSrc().forEach(function(t){if(t.inadv==='adv')a=1;if(t.inadv==='dis')d=1});return a&&!d?' adv':d&&!a?' dis':''}
+function ftAcx(){var s=0;fxSrc().forEach(function(t){(t.acx||[]).forEach(function(a){s+=mod(abv(a))})});return s}
 function hpMax(){return N(S.hp.max)+itemB('hp')}
 function atkAb(t){if(N(t.fin))return mod(abv('dex'))>mod(abv('str'))?'dex':'str';return t.ab||'str'}
 function dmgAb(t){return N(t.fin)?atkAb(t):(t.dab||atkAb(t))}
@@ -39,8 +49,9 @@ function itPartial(ch){var a=String(ch&&ch.rca||'').trim();return !!a&&!/^all$/i
 (function(){
   var _rd=resDefs;resDefs=function(c){var d=_rd(c);(c.items||[]).forEach(function(t){itId(t);
       if(t.ch&&N(t.ch.mx)>0)d.push({k:'it:'+t.id+':ch',n:(t.n||'Item')+' charges',max:N(t.ch.mx),rest:'long'});
-      (t.crs||[]).forEach(function(r,j){if(r&&String(r.n||'').trim()&&N(r.mx)>0)d.push({k:'it:'+t.id+':r'+j,n:r.n,max:N(r.mx),rest:'long'})})});return d};
-  var _sr=syncRes;syncRes=function(c){_sr(c);(c.res||[]).forEach(function(r){var m=/^it:([^:]+):(ch|r(\d+))$/.exec(r.k||'');if(!m)return;
+      (t.crs||[]).forEach(function(r,j){if(r&&String(r.n||'').trim()&&N(r.mx)>0)d.push({k:'it:'+t.id+':r'+j,n:r.n,max:N(r.mx),rest:'long'})})});
+    (c.feats||[]).forEach(function(f){if(!N(f.cx))return;itId(f);(f.crs||[]).forEach(function(r,j){if(r&&String(r.n||'').trim()&&N(r.mx)>0)d.push({k:'ft:'+f.id+':r'+j,n:r.n,max:N(r.mx),rest:'long'})})});return d};
+  var _sr=syncRes;syncRes=function(c){_sr(c);(c.res||[]).forEach(function(r){var fm=/^ft:([^:]+):r(\d+)$/.exec(r.k||'');if(fm){var ff=(c.feats||[]).filter(function(x){return x.id===fm[1]})[0],fr=ff&&ff.crs&&ff.crs[+fm[2]];if(fr){r.rec=itRec(fr.rc||'long');r.rl='';r.item=ff.n}return}var m=/^it:([^:]+):(ch|r(\d+))$/.exec(r.k||'');if(!m)return;
       var t=(c.items||[]).filter(function(x){return x.id===m[1]})[0];if(!t)return;
       if(m[2]==='ch'){var rc=(t.ch&&t.ch.rc)||'none';r.rec=itPartial(t.ch)?{s:0,l:0}:itRec(rc);r.rl=(IRC.filter(function(x){return x[0]===rc})[0]||['',''])[1]+(itPartial(t.ch)?' (regain '+t.ch.rca+')':'');r.item=t.n}
       else{var cr=t.crs[+m[3]]||{};r.rec=itRec(cr.rc||'long');r.rl='';r.item=t.n}})};
@@ -69,7 +80,7 @@ function itSpells(t){itId(t);var want=(t.spl||[]).map(function(x){return itSpell
   S.sp.list=S.sp.list.filter(function(s){return !(s.iid===t.id&&want.indexOf(s.n)<0)});
   want.forEach(function(n,j){addSpellTo(S,n,1);S.sp.list.forEach(function(x){if(x.n===n){x.tags=uniq((x.tags||[]).concat(['Item']));x.from=t.n||'Item';x.iid=t.id;x.by=x.by||'auto';
     var c=(t.spl[j]||{}).c;if(c!=null&&c!=='')x.inote=N(c)+' charge'+(N(c)===1?'':'s')}})})}
-function itCleanup(){if(!S||!S.items)return;var ids={};S.items.forEach(function(t){if(t.id)ids[t.id]=1});
+function itCleanup(){if(!S||!S.items)return;var ids={};S.items.forEach(function(t){if(t.id)ids[t.id]=1});(S.feats||[]).forEach(function(f){if(f&&f.id)ids[f.id]=1});
   var a0=S.attacks.length;S.attacks=S.attacks.filter(function(a){return !a.iid||ids[a.iid]});
   if(S.sp&&S.sp.list)S.sp.list=S.sp.list.filter(function(s){return !s.iid||ids[s.iid]});return a0!==S.attacks.length}
 (function(){var _r=render;render=function(){try{itCleanup()}catch(x){}return _r.apply(this,arguments)}})();
@@ -94,6 +105,8 @@ function itCleanup(){if(!S||!S.items)return;var ids={};S.items.forEach(function(
     if(N(t.ctn))r.push('Container');if(N(t.uq))r.push('Unique');return uniq(r)};
 })();
 var itemNeedsAtt0=itemNeedsAtt;itemNeedsAtt=function(t){return itNeedsAtt(t)};
+function itTgText(x){var o=ITGK.filter(function(k){return k[0]==='dmg'?String(x.dmg||'').trim():N(x[k[0]])}).map(function(k){return k[0]==='dmg'?'+'+String(x.dmg).replace(/^\+/,'')+' damage':fmt(N(x[k[0]]))+' '+k[1].toLowerCase()});
+  if((x.sks||[]).length)o.push((N(x.skv)?fmt(N(x.skv))+' ':'')+(N(x.adv)?'advantage on ':'')+x.sks.join(', '));if(N(x.abl))o.push(fmt(N(x.abl))+' to all ability scores (max 20)');return o.join(' · ')}
 function itFxText(t){var o=[];if(t.mb){if(N(t.mb.ac))o.push(fmt(N(t.mb.ac))+' AC');if(N(t.mb.sv))o.push(fmt(N(t.mb.sv))+' saves');if(N(t.mb.ck))o.push(fmt(N(t.mb.ck))+' checks')}
   ICB.forEach(function(k){if(t.cb&&N(t.cb[k[0]]))o.push(fmt(N(t.cb[k[0]]))+' '+k[1].replace(/ \(.*\)$/,'').replace(/^[A-Z][a-z]/,function(c){return c.toLowerCase()}))});
   (t.skb||[]).forEach(function(x){if(x&&x.s&&N(x.v))o.push(fmt(N(x.v))+' '+x.s)});
@@ -106,7 +119,8 @@ function itInnerW(t){return(t.inn||[]).reduce(function(a,x){return a+N(x&&x.q)*N
 
 /* items that take an action show up in Actions, Bonus actions and Reactions */
 (function(){var _al=actList;actList=function(kind){var out=_al(kind),H=S.hid||{};(S.items||[]).forEach(function(t,i){if(t.act!==kind||!t.n)return;var key='i:'+itId(t);if(H[key])return;
-  out.push({key:key,n:t.n,tag:'Item',text:clean(t.dsc||itFxText(t)||'').replace(/\s+/g,' ').slice(0,400),linked:1})});return out}})();
+  out.push({key:key,n:t.n,tag:'Item',text:clean(t.dsc||itFxText(t)||'').replace(/\s+/g,' ').slice(0,400),linked:1})});
+  (S.feats||[]).forEach(function(f){if(!N(f.cx)||f.act!==kind||!f.n||f.hid)return;var key='fa:'+itId(f);if(H[key]||out.some(function(o){return o.n===f.n}))return;out.push({key:key,n:f.n,tag:'Feature',text:clean(f.d||'').replace(/\s+/g,' ').slice(0,400),linked:1})});return out}})();
 
 /* attack rows for items that use ammo, charges or a resource get a Use button */
 function itUseBtn(a,i){var t=atkItem(a);if(!t)return '';if(!(N(t.cqa)||(t.ch&&N(t.ch.cca)&&N(t.ch.mx))||t.lres))return '';
@@ -242,8 +256,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(a==='iuse'){e.stopPropagation();itUse(+b.dataset.i);return}
   if(!IE||a.indexOf('ie')!==0)return;e.stopPropagation();var t=IE.it,p=b.dataset.p;
   if(a==='iecancel'){IE=null;MOD=null;paintModal();render();return}
-  if(a==='iesave'){ieSave();return}
-  if(a==='iedelit'){if(b.hasAttribute('data-confirm')&&!armed(b))return;ieDelete();return}
+  if(a==='iesave'){if(IE.kind!=='feat')ieSave();return}
+  if(a==='iedelit'){if(IE.kind==='feat')return;if(b.hasAttribute('data-confirm')&&!armed(b))return;ieDelete();return}
   if(a==='iet'){setp(t,p,N(getp(t,p))?0:1);if(p==='ctn'&&N(t.ctn))IEOPEN.inn=1}
   else if(a==='ie1'){setp(t,p,b.dataset.v)}
   else if(a==='iea'){if(p==='_cbsel'){var k=b.dataset.v;t.cb=t.cb||{};if(t.cb[k]!=null)delete t.cb[k];else t.cb[k]=k==='spd'||k==='spa'?1:k==='speed'?10:1}
@@ -255,12 +269,12 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   var btn='<div class="btns" style="margin-top:10px"><button class="btn pri" data-act="ieopen" data-i="'+GD.i+'">'+(N(t.cx)?'Edit details':'Edit details (damage, AC, bonuses, charges)')+'</button></div>'+(fx?'<p class="hint">Item bonuses: '+esc(fx)+(itActive(t)?'':' (not active: '+(itNeedsAtt(t)?'attune':'equip')+' it to use them)')+'</p>':'');
   var k=h.indexOf('<h4>On your sheet</h4>');h=k>=0?h.slice(0,k)+btn+h.slice(k):h.replace(/<\/div>$/,btn+'</div>')}return h}})();
 /* item toggle effects also live in Attack modifiers on the Basic tab */
-(function(){var _m=modSec;modSec=function(){var h=_m(),rows='';(S.items||[]).forEach(function(t){(t.tg||[]).forEach(function(x,j){if(!x||!x.n)return;var on=!!N(x.on);
-    var fx=ITGK.filter(function(k){return k[0]==='dmg'?String(x.dmg||'').trim():N(x[k[0]])}).map(function(k){return k[0]==='dmg'?'+'+String(x.dmg).replace(/^\+/,'')+' damage':fmt(N(x[k[0]]))+' '+k[1].toLowerCase()}).join(' · ')||'No numeric effect';
-    rows+='<div class="acd"><button class="acm" data-act="ieopen" data-i="'+S.items.indexOf(t)+'"><b>'+esc(x.n)+'</b><span class="tgs"><i class="tg lk">'+esc(t.n||'Item')+'</i><i class="tg'+(on?' lk':'')+'">'+(on?'Active':'Off')+'</i></span><span class="atx">'+esc(fx+(itActive(t)?'':' (item not active)'))+'</span></button><button class="rsw'+(on?' on':'')+'" data-act="itgtog" data-id="'+itId(t)+'" data-j="'+j+'" aria-pressed="'+on+'">'+(on?'On':'Off')+'</button></div>'})});
+(function(){var _m=modSec;modSec=function(){var h=_m(),rows='';(S.items||[]).concat((S.feats||[]).filter(function(f){return N(f.cx)})).forEach(function(t){var isF=S.items.indexOf(t)<0;(t.tg||[]).forEach(function(x,j){if(!x||!x.n)return;var on=!!N(x.on);
+    var fx=itTgText(x)||'No numeric effect',act=isF?ftActive(t):itActive(t);
+    rows+='<div class="acd"><button class="acm" data-act="'+(isF?'feopen':'ieopen')+'" data-i="'+(isF?S.feats.indexOf(t):S.items.indexOf(t))+'"><b>'+esc(x.n)+'</b><span class="tgs"><i class="tg lk">'+esc(t.n||(isF?'Feature':'Item'))+'</i><i class="tg'+(on?' lk':'')+'">'+(on?'Active':'Off')+'</i></span><span class="atx">'+esc(fx+(act?'':isF?' (needs '+(t.needres||'its resource')+' left)':' (item not active)'))+'</span></button><button class="rsw'+(on?' on':'')+'" data-act="itgtog" data-id="'+itId(t)+'" data-j="'+j+'" aria-pressed="'+on+'">'+(on?'On':'Off')+'</button></div>'})});
   if(!rows)return h;var k=h.indexOf('<div class="acl">');if(k>=0)return h.slice(0,k+17)+rows+h.slice(k+17);return h.replace('<p class="empty">No active combat modifiers yet.</p>','<div class="acl">'+rows+'</div>')}})();
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="itgtog"]');if(!b)return;e.stopPropagation();
-  var t=S.items.filter(function(x){return x.id===b.dataset.id})[0],x=t&&t.tg&&t.tg[+b.dataset.j];if(!x)return;x.on=N(x.on)?0:1;touch();render()},true);
+  var t=S.items.concat(S.feats||[]).filter(function(x){return x.id===b.dataset.id})[0],x=t&&t.tg&&t.tg[+b.dataset.j];if(!x)return;x.on=N(x.on)?0:1;touch();render()},true);
 
 /* ---------- presets: magic items fill in their own bonuses when added ---------- */
 var IPRE={};

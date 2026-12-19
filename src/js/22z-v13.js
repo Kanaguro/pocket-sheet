@@ -96,7 +96,7 @@ var FSH=0;
 var FP={q:'',sel:'',ab:'',fs:null};
 function fpList(){var q=FP.q.trim().toLowerCase(),r=[];
   ['2014','2024'].forEach(function(y){var FT=srd(y).FT;Object.keys(FT).forEach(function(id){var f=FT[id];if(q&&f.n.toLowerCase().indexOf(q)<0)return;r.push([y+':'+id,f,y])})});
-  r.sort(function(a,b){return a[1].n.localeCompare(b[1].n)||a[2].localeCompare(b[2])});return r}
+  r.sort(function(a,b){return(b[1].boon?1:0)-(a[1].boon?1:0)||a[1].n.localeCompare(b[1].n)||a[2].localeCompare(b[2])});return r}
 function featAbOpts(f){if(Array.isArray(f.ab)&&f.ab.length)return f.ab.slice();var d=String(f.d||''),m=d.match(/Increase (?:your |one )?(?:ability score of your choice|([A-Z][a-z]+(?:,? (?:or )?[A-Z][a-z]+)*)) (?:score )?by 1/),o=[];
   if(/Choose one ability score|one ability (?:score )?of your choice|Choose one ability in which/i.test(d))o=ABILS.slice();
   else if(m&&m[1])m[1].split(/,\s*|\s+or\s+/).forEach(function(w){var k=w.slice(0,3).toLowerCase();if(ABILS.indexOf(k)>=0)o.push(k)});
@@ -113,7 +113,7 @@ function fpHTML(){var L=fpList(),sel=FP.sel?featById(S.ed,FP.sel):null;
   return '<div class="sheet tall" role="dialog" aria-modal="true" aria-label="Pick a feat"><div class="sh-h"><h3>Pick a feat</h3><button class="btn" data-act="close">Done</button></div>'
     +'<label class="fld"><span>Search</span><input data-fp="q" type="text" value="'+esc(FP.q)+'" placeholder="Feat name" autocomplete="off"></label>'
     +'<div id="fpres">'+fpRows(L)+'</div></div>'}
-function fpRows(L){L=L||fpList();return L.length?'<div class="list">'+L.slice(0,200).map(function(x){return '<div class="srow"><button class="who2" data-act="fpsel" data-id="'+x[0]+'"><b>'+esc(x[1].n)+' <span class="hint">('+x[2]+')</span></b><small>'+esc((x[1].t?x[1].t+' · ':'')+clean(x[1].d).replace(/\s+/g,' ').slice(0,80))+'…</small></button></div>'}).join('')+'</div>'+(L.length>200?'<p class="hint">Showing 200 of '+L.length+'. Search to narrow it down.</p>':''):'<p class="empty">No feats match.</p>'}
+function fpRows(L){L=L||fpList();return L.length?'<div class="list">'+L.slice(0,200).map(function(x){return '<div class="srow"><button class="who2" data-act="fpsel" data-id="'+x[0]+'"><b>'+esc(x[1].n)+' <span class="hint">('+(x[1].boon?'homebrew':x[2])+')</span></b><small>'+esc((x[1].t?x[1].t+' · ':'')+clean(x[1].d).replace(/\s+/g,' ').slice(0,80))+'…</small></button></div>'}).join('')+'</div>'+(L.length>200?'<p class="hint">Showing 200 of '+L.length+'. Search to narrow it down.</p>':''):'<p class="empty">No feats match.</p>'}
 
 /* ---------- spell tags ---------- */
 var SP_TAGS=['Innate','Granted','Racial','Item','Ritual','Always prepared'];
@@ -204,7 +204,7 @@ function defAuto(){var R={sen:{},res:{},imm:{},vul:{},cim:{}},SB={};
     var re4=new RegExp('(?:immune to|immunity to) (?:the )?((?:(?:'+DCONDS+')(?:,\\s*|\\s+and\\s+|\\s+or\\s+)?)+)(?: condition)?','ig');while((m=re4.exec(d)))add('cim',m[1]);
     var re5=new RegExp('vulnerab(?:le|ility) to ((?:(?:'+DMG+')(?:,\\s*|\\s+and\\s+)?)+) damage','ig');while((m=re5.exec(d)))add('vul',m[1]);
     var re6=new RegExp('immun[a-z]* to [^.]*?\\bthe ((?:(?:'+DCONDS+')(?:,\\s*|\\s+and\\s+|\\s+or\\s+)?)+) condition','ig');while((m=re6.exec(d)))add('cim',m[1])});
-  (S.items||[]).forEach(function(t){if(!itActive(t)||!t.rvi)return;['res','vul','imm','cim'].forEach(function(k){(t.rvi[k]||[]).forEach(function(w){w=String(w).toLowerCase();if(w)R[k][w]=R[k][w]||(t.n||'Item')})})});
+  fxSrc().forEach(function(t){if(!t.rvi)return;['res','vul','imm','cim'].forEach(function(k){(t.rvi[k]||[]).forEach(function(w){w=String(w).toLowerCase();if(w)R[k][w]=R[k][w]||(t.n||'Item')})})});
   Object.keys(SB).forEach(function(k){R.sen[k+' '+SB[k][0]+' ft']=SB[k][1]});
   return R}
 function defSec(){S.def=S.def||{};var A=defAuto(),any=false;

@@ -45,7 +45,7 @@ function calcAC(){
   else{base=10+dm;var cl=S.classes.map(function(k){return k.id});
     if(cl.indexOf('barbarian')>=0)base=Math.max(base,10+dm+mod(abv('con')));
     if(cl.indexOf('monk')>=0&&!sh)base=Math.max(base,10+dm+mod(abv('wis')))}
-  return base+sh+bon+N(S.acb)+itemB('ac')}
+  return base+sh+bon+N(S.acb)+itemB('ac')+ftAcx()}
 function dmgText(i){var t=S.attacks[i];if(!t)return'';if(!t.auto)return t.dmg+modDmg();var m=(N(t.nomod)?0:mod(abv(dmgAb(t))))+N(t.dmgb)+itemDmgB(t);return t.dice+(m?(m<0?'−':'+')+Math.abs(m):'')+(t.xd||'')+itOwnDmg(t)+modDmg()}
 function dmgExpr(i){var t=S.attacks[i];if(!t.auto)return t.dmg+modDmg();var m=(N(t.nomod)?0:mod(abv(dmgAb(t))))+N(t.dmgb)+itemDmgB(t);return t.dice+(m>=0?'+':'-')+Math.abs(m)+String((t.xd||'')+itOwnDmg(t)).replace(/ [a-z]+/g,'')+modDmg()}
 function costCp(s){var m=String(s||'').match(/^([\d.]+) (\w+)$/);return m?Math.round(+m[1]*CPV[m[2]]):0}
