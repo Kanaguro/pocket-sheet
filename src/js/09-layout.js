@@ -1,10 +1,10 @@
 /* ---------- layout customization (Basic tab) ---------- */
-var BASIC_DEF=['Overview','Adventurer','Defenses','Resources','Experience and rest','Attack modifiers','Actions','Bonus actions','Reactions','Attacks','Status'];
+var BASIC_DEF=['Overview','Adventurer','Boon','Defenses','Resources','Experience and rest','Attack modifiers','Actions','Bonus actions','Reactions','Attacks','Status'];
 var INFO_DEF=['Identity','Features','Proficiencies and languages','Personality','Notes'];
 var GEAR_DEF=['Equipment','Attunement','Coins'];
 var LAYT='basic';
 function layDef(t){return t==='info'?INFO_DEF:BASIC_DEF}
-function layoutOrder(t){t=t||LAYT;var DEFS=layDef(t),l=(DB.layout&&DB.layout[t])||{},o=(l.order||[]).filter(function(n){return DEFS.indexOf(n)>=0});DEFS.forEach(function(n){if(o.indexOf(n)<0)o.splice(Math.min(DEFS.indexOf(n),o.length),0,n)});if(t==='basic'){o=o.filter(function(n){return n!=='Overview'});o.unshift('Overview')}return o}
+function layoutOrder(t){t=t||LAYT;var DEFS=layDef(t),l=(DB.layout&&DB.layout[t])||{},o=(l.order||[]).filter(function(n){return DEFS.indexOf(n)>=0});DEFS.forEach(function(n,di){if(o.indexOf(n)>=0)return;var at=Math.min(di,o.length);for(var q=di-1;q>=0;q--){var pq=o.indexOf(DEFS[q]);if(pq>=0){at=pq+1;break}}o.splice(at,0,n)});if(t==='basic'){o=o.filter(function(n){return n!=='Overview'});o.unshift('Overview')}return o}
 function layoutHidden(n,t){t=t||LAYT;var l=(DB.layout&&DB.layout[t])||{};return !!(l.hide&&l.hide[n])}
 function layoutSave(o,h,t){t=t||LAYT;DB.layout=DB.layout||{};DB.layout[t]={order:o,hide:h||((DB.layout[t]||{}).hide)||{}};touch()}
 function layHTML(){

@@ -776,3 +776,13 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
 .ftprog{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--plate)}
 .ftprog .advbar{height:8px;border-radius:6px;background:var(--rule);overflow:hidden;margin:8px 0}.ftprog .advbar i{display:block;height:100%;background:var(--accent)}
 .ftrem{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px}.ftrem .note{margin-right:4px}
+/* v1.81 boon card */
+.bncard{border:1px solid var(--rule);border-radius:12px;padding:12px;background:var(--plate)}
+.bntop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.bnname{display:flex;flex-direction:column}.bnname small{font-size:12px;opacity:.8}.bnname b{font-size:20px;line-height:1.2}.bnname span{font-size:13px;opacity:.85}
+.bnsp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px}.bnsp>span{display:flex;flex-direction:column}.bnsp small{font-size:12px;opacity:.8}
+.bncard .ftprog{background:transparent}
+.bnlist{margin:6px 0 8px}
+.bnab{border-top:1px solid var(--rule);padding:8px 0}
+.bnh{display:flex;align-items:center;gap:8px}.bnh .who2{flex:1;min-width:0}.bnh .btns{flex:none;margin:0}
+.bnst{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}

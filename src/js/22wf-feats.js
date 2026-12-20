@@ -156,7 +156,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(a==='feroll'){e.stopPropagation();feRoll(+b.dataset.i);return}
   if(a==='feremind'){e.stopPropagation();var fi=+b.dataset.i;OPEN[S.id+'f'+fi]=1;OPEN[S.id+'fg'+featCat(S.feats[fi])]=1;TAB='info';render();var el=document.querySelector('[data-id="f'+fi+'"]');if(el)el.scrollIntoView({block:'center'});return}
   if(a==='feprog'){e.stopPropagation();var pf=S.feats[+b.dataset.i];if(pf){pf.prog=Math.max(0,Math.min(100,N(pf.prog)+N(b.dataset.v)));touch();render()}return}
-  if(a==='fpadd'&&FP.sel){var bf=featById(S.ed,FP.sel);if(bf&&bf.boon){e.stopPropagation();if(boonAdd(bf.boon)){FP.sel='';MOD=null;touch();paintModal();render();show('Boon: '+BOONS[bf.boon].n,'Added','Spirituality is under Resources')}return}}
+  if(a==='fpadd'&&FP.sel){var bf=featById(S.ed,FP.sel);if(bf&&bf.boon){e.stopPropagation();if(boonAdd(bf.boon)){FP.sel='';MOD=null;touch();paintModal();render();show('Boon: '+(boonTpl(bf.boon)||{n:''}).n,'Added','Your boon card is on the Basic tab')}return}}
   if(IE&&IE.kind==='feat'){if(a==='iesave'){e.stopPropagation();feSave();return}if(a==='iedelit'){e.stopPropagation();if(b.hasAttribute('data-confirm')&&!armed(b))return;feDelete();return}}
 },true);
 (function(){var _ie=ieHTML;ieHTML=function(){return IE&&IE.kind==='feat'?feHTML():_ie()}})();
