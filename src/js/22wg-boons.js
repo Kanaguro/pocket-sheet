@@ -29,13 +29,13 @@ applyBoons=function(ed,D){if(ed!=='2024'||!D||!D.FT)return;bnKeys().forEach(func
       +(b.built?'\n\n'+BOON_NOTE:'\n\nOne boon per character. Spirituality refills on a long rest.')}})};
 boonAdd=function(k){var b=boonTpl(k);if(!b)return false;var have=ftBoonOf();if(have){toastErr('One boon per character. Remove '+have.n+' first.');return false}
   var L1=b.lv[1]||{sp:0,parts:[]};
-  var main=ftFill({n:'Boon: '+b.n,cat:'feat',ty:'Boon',src:bnSrc(b),boon:k,boonMain:1,prog:0,blv:1,d:'Level 1 '+b.n+' boon.'+(b.d?'\n\n'+b.d:'')+'\n\n'+(b.built?BOON_NOTE:'One boon per character. Spirituality refills on a long rest.'),crs:[{n:'Spirituality',mx:Math.max(1,N(L1.sp)),rc:'long'}],by:b.built?'book':'user'});
+  var main=ftFill({n:'Boon: '+b.n,cat:'feat',ty:'Boon',src:bnSrc(b),boon:k,boonMain:1,prog:0,blv:1,d:'Level 1 '+b.n+' boon.'+(b.d?'\n\n'+b.d:'')+'\n\n'+(b.built?BOON_NOTE:'One boon per character. Spirituality refills on a long rest.'),crs:N(L1.sp)>0?[{n:'Spirituality',mx:N(L1.sp),rc:'long'}]:[],by:b.built?'book':'user'});
   itId(main);S.feats.push(main);bnAddParts(b,1);OPEN[S.id+'fgfeat']=1;syncRes(S);return true};
-ftProgHTML=function(t,i){if(!t.boonMain)return '';var p=Math.max(0,Math.min(100,N(t.prog))),lv=Math.max(1,N(t.blv)||1);
+ftProgHTML=function(t,i){if(!t.boonMain)return '';var p=Math.round(Math.max(0,Math.min(100,N(t.prog)))*10)/10,lv=Math.max(1,N(t.blv)||1);
   return '<div class="ftprog"><b>Level '+lv+' · '+p+'% to level '+(lv+1)+'</b><div class="advbar" role="progressbar" aria-label="Progress to the next boon level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><i style="width:'+p+'%"></i></div>'
-    +'<div class="btns"><button class="btn sm" data-act="feprog" data-i="'+i+'" data-v="1">+1%</button><button class="btn sm" data-act="feprog" data-i="'+i+'" data-v="2">+2%</button><button class="btn sm" data-act="feprog" data-i="'+i+'" data-v="-1">−1%</button>'
+    +'<div class="btns"><button class="btn sm" data-act="feprog" data-i="'+i+'" data-v="1">+1%</button><button class="btn sm" data-act="feprog" data-i="'+i+'" data-v="2">+2%</button><button class="btn sm" data-act="feprog" data-i="'+i+'" data-v="-1">−1%</button>'+'<span class="bnpc"><input type="number" inputmode="decimal" step="any" id="bnpc'+i+'" placeholder="%" aria-label="Custom percent"><button class="btn sm" data-act="bnpct" data-i="'+i+'">Add</button></span>'
     +(p>=100?'<button class="btn pri sm" data-act="bnlvl">Level up</button>':'')+'</div>'
-    +(p>=100?'<p class="hint">100%! Tap Level up once your DM says you can advance.</p>':'<p class="hint">Each act that fits the boon\'s nature can give 1 to 2%.</p>')+'</div>'};
+    +(p>=100?'<p class="hint">100%! Tap Level up once your DM says you can advance.</p>':'<p class="hint">Each act that fits the boon\'s nature can give 1 to 2%. Type any amount and tap Add (use a minus to take some off).</p>')+'</div>'};
 
 /* the Boon card on the Basic tab */
 function bnPips(r,ri){var av=Math.max(0,N(r.max)-N(r.used));
@@ -46,7 +46,7 @@ function bnSec(){var m=ftBoonOf();if(!m)return '';syncRes(S);var i=S.feats.index
   (S.res||[]).forEach(function(r,j){if(r.k==='ft:'+m.id+':r0')ri=j});var r=S.res[ri],av=r?Math.max(0,N(r.max)-N(r.used)):0;
   var nm=String(m.n||'').replace(/^Boon:\s*/,'');
   var rows=bnAbils(k).filter(function(x){return !x[0].hid}).map(function(x){var f=x[0],j=x[1],c=bnCost(f),st=[];
-    var meta=[c?c+' Spirituality':(f.needres?'While you have '+f.needres:'Passive'),f.act&&f.act!=='none'?(f.act==='custom'?(f.actc||'Custom'):(IACT.filter(function(q){return q[0]===f.act})[0]||['',''])[1]):'',(N(f.blvl)||1)>1?'Level '+N(f.blvl):''].filter(Boolean).join(' · ');
+    var meta=[c?c+' Spirituality':(f.needres?'While you have '+f.needres:((f.onuse||[]).length||f.dice?'No cost':'Passive')),f.act&&f.act!=='none'?(f.act==='custom'?(f.actc||'Custom'):(IACT.filter(function(q){return q[0]===f.act})[0]||['',''])[1]):'',(N(f.blvl)||1)>1?'Level '+N(f.blvl):''].filter(Boolean).join(' · ');
     (f.tg||[]).forEach(function(g,gi){if(g&&N(g.on))st.push('<button class="chip on" data-act="bntg" data-i="'+j+'" data-g="'+gi+'" aria-label="End '+esc(g.n||'effect')+'">'+esc(g.n||'Effect')+' is on · End</button>')});
     if(f.needres)st.push('<i class="tg'+(ftActive(f)?' lk':'')+'">'+(ftActive(f)?'Active':'Off: no '+esc(f.needres)+' left')+'</i>');
     return '<div class="bnab"><div class="bnh"><button class="who2" data-act="feremind" data-i="'+j+'"><b>'+esc(f.n||'Ability')+'</b><small>'+esc(meta)+'</small></button><span class="btns">'
@@ -101,21 +101,21 @@ function bnImport(){var o=bnDecode(IE.it.code);if(!o){toastErr('That code doesn\
   if(o.k&&BOONS[o.k]){k=o.k;var s=st[k]||{lv:{}};s.lv=s.lv||{};Object.keys(o.lv).forEach(function(L){if(+L>=2)s.lv[L]=o.lv[L]});st[k]=s}
   else{k=o.k&&!BOONS[o.k]?o.k:'c'+uid();st[k]={n:o.n,d:o.d,lv:o.lv}}
   bnStoreSave();var nm=BOONS[k]?BOONS[k].n:o.n;FP={q:nm,sel:'',ab:''};IE=null;MOD='fp';paintModal();show('Boon: '+nm,'Saved','Pick it from the list to add it')}
-function bnCreate(){var t=IE.it,n=String(t.n||'').trim(),sp=N(t.sp);if(!n){toastErr('Give the boon a name first');return}if(sp<1){toastErr('Spirituality needs to be at least 1');return}
+function bnCreate(){var t=IE.it,n=String(t.n||'').trim(),sp=N(t.sp);if(!n){toastErr('Give the boon a name first');return}if(sp<0){toastErr('Spirituality can\'t be below 0');return}
   var k='c'+uid(),st=bnStore();st[k]={n:n.slice(0,60),d:String(t.d||'').trim(),lv:{1:{sp:sp,parts:[]}}};bnStoreSave();
   var have=ftBoonOf();if(have){IE=null;MOD=null;paintModal();render();show('Boon: '+n,'Saved on this phone','One boon per character, so it wasn\'t added. Remove '+have.n+' first.');return}
   boonAdd(k);IE=null;MOD=null;FP.sel='';TAB='combat';DB.ui=DB.ui||{};DB.ui['Boon']=1;touch();paintModal();render();
   var el=document.querySelector('[data-act="bnab"]');if(el)el.scrollIntoView({block:'center'});show('Boon: '+n,'Added','Now tap + Add ability for each of its abilities')}
 function bnEditOpen(){var m=ftBoonOf();if(!m)return;bnOpen('edit',{n:String(m.n||'').replace(/^Boon:\s*/,''),blv:Math.max(1,N(m.blv)||1),sp:N(((m.crs||[])[0]||{}).mx)})}
 function bnEditSave(){var m=ftBoonOf();if(!m)return;var t=IE.it,n=String(t.n||'').trim(),sp=N(t.sp),lv=Math.max(1,Math.min(10,Math.round(N(t.blv))||1)),old=Math.max(1,N(m.blv)||1);
-  if(!n){toastErr('Give the boon a name first');return}if(sp<1){toastErr('Spirituality needs to be at least 1');return}
-  var b=boonTpl(m.boon),added=0;m.n='Boon: '+n;m.blv=lv;if(!m.crs||!m.crs.length)m.crs=[{n:'Spirituality',mx:sp,rc:'long'}];m.crs[0].mx=sp;
+  if(!n){toastErr('Give the boon a name first');return}if(sp<0){toastErr('Spirituality can\'t be below 0');return}
+  var b=boonTpl(m.boon),added=0;m.n='Boon: '+n;m.blv=lv;if(sp<1)m.crs=[];else{if(!m.crs||!m.crs.length)m.crs=[{n:'Spirituality',mx:sp,rc:'long'}];m.crs[0].mx=sp}
   if(lv>old&&b)for(var L=old+1;L<=lv;L++)added+=bnAddParts(b,L);if(lv!==old)m.prog=0;
   syncRes(S);bnSync();IE=null;MOD=null;touch();paintModal();render();show('Boon: '+n,'Saved',added?added+' saved abilit'+(added===1?'y':'ies')+' added':'')}
 function bnRemove(){var m=ftBoonOf();if(!m)return;var k=m.boon,ids=[];S.feats=S.feats.filter(function(f){if(f.boon===k){if(f.id)ids.push(f.id);return false}return true});
   S.sp.list=S.sp.list.filter(function(s){return ids.indexOf(s.iid)<0});syncRes(S);IE=null;MOD=null;touch();paintModal();render();show(m.n,'Removed','You can pick a new boon in Pick a feat')}
 function bnLevelUp(){var m=ftBoonOf();if(!m)return;var b=boonTpl(m.boon),lv=Math.max(1,N(m.blv)||1)+1,nx=b&&b.lv[lv];m.blv=lv;m.prog=0;var added=0;
-  if(nx){if(N(nx.sp)>0&&m.crs&&m.crs[0])m.crs[0].mx=N(nx.sp);added=bnAddParts(b,lv)}
+  if(nx){if(N(nx.sp)>0){if(!m.crs||!m.crs.length)m.crs=[{n:'Spirituality',mx:0,rc:'long'}];m.crs[0].mx=N(nx.sp)}added=bnAddParts(b,lv)}
   syncRes(S);touch();render();
   if(added||nx)show(m.n,'Level '+lv,added+' new abilit'+(added===1?'y':'ies')+' added');
   else{bnEditOpen();show(m.n,'Level '+lv,'Set the new Spirituality, then add the new abilities with + Add ability')}}
@@ -138,7 +138,12 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(a==='bnedit'){bnEditOpen();return}
   if(a==='bndel'){if(b.hasAttribute('data-confirm')&&!armed(b))return;bnRemove();return}
   if(a==='bnlvl'){bnLevelUp();return}
+  if(a==='bnpct'){var pi=+b.dataset.i,pf=S.feats[pi],pin=$('#bnpc'+pi),pv=pin?parseFloat(String(pin.value).replace(',','.')):NaN;if(!pf)return;if(!isFinite(pv)||!pv){toastErr('Type a percent first, like 5 or -3');return}
+    pf.prog=Math.round(Math.max(0,Math.min(100,N(pf.prog)+pv))*10)/10;touch();render();show(pf.n,(pv>0?'+':'')+pv+'%','Now at '+pf.prog+'%');return}
   if(a==='bnab'){bnAbilNew();return}
   if(a==='bnshare'){bnShare();return}
   if(a==='bntg'){var f=S.feats[+b.dataset.i],g=f&&(f.tg||[])[+b.dataset.g];if(g){g.on=0;touch();render();show(g.n||'Effect','Ended','')}return}
 },true);
+
+/* toggles that set AC (Sailor's Phantom Scales): AC is at least that number while on */
+(function(){var _c=calcAC;calcAC=function(){var v=_c(),st=0;fxSrc().forEach(function(t){itTogs(t).forEach(function(x){if(N(x.acset))st=Math.max(st,N(x.acset))})});return Math.max(v,st)}})();

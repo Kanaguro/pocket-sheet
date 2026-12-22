@@ -134,7 +134,51 @@ var BOONS={
   {n:'Bardic Inspiration (Boon)',d:'you are also able to use [Bardic inspiration] that cost 1 spirituality to use, and the spells die stays at d6.',act:'bonus',dice:'1d6',onuse:[{k:'spend',r:'Spirituality',v:1}]}]},
  reader:{n:'Reader',sp:10,parts:[
   {n:'Divination Arts (Reader)',d:'you can use this unique type of magic. Uses 1 spirituality.\n\nFavored: Your divination arts has an additional +2 on their rolls.',dice:'1d20+2',onuse:[{k:'spend',r:'Spirituality',v:1}]},
-  {n:'Photographic Memory',d:'You have advantage on your Nature, Religion, and History as long as you have Spirituality left.',skadv:['Nature','Religion','History'],needres:'Spirituality'}]}};
+  {n:'Photographic Memory',d:'You have advantage on your Nature, Religion, and History as long as you have Spirituality left.',skadv:['Nature','Religion','History'],needres:'Spirituality'}]},
+ assassin:{n:'Assassin',sp:3,parts:[
+  {n:'Cunning Action',d:'You can use vanilla dungeons and dragons\' cunning actions as long as you have spirituality.\n\nCunning Action: on your turn, take the Dash, Disengage or Hide action as a bonus action.',act:'bonus',needres:'Spirituality'},
+  {n:'Feather Fall',d:'You do not receive fall damage, unless it exceeds 100 feet.'},
+  {n:'Strike',d:'For 3 spirituality, you can charge any of your attack, hitting this attack will double its damage. Must activate before rolling to hit. Uses free action.',act:'custom',actc:'Free action',tg:[{n:'Strike charged (next hit: double damage)',on:0}],onuse:[{k:'spend',r:'Spirituality',v:3},{k:'tog',v:'0'}]},
+  {n:'Predator Eye',d:'for 1 spirituality, you can enhance their vision with the [Darkvision] spell, for only 10 minutes. This does not use an action.',spl:[{n:'Darkvision'}],tg:[{n:'Predator Eye: Darkvision (10 minutes)',on:0}],onuse:[{k:'spend',r:'Spirituality',v:1},{k:'tog',v:'0'}]}]},
+ hunter:{n:'Hunter',sp:3,parts:[
+  {n:'Trap Knowledge',d:'When doing checks that involves traps or survival, you can have additional +2 for those rolls for 1 spirituality.',tg:[{n:'Trap Knowledge: +2 Survival (this roll)',on:0,sks:['Survival'],skv:2}],onuse:[{k:'spend',r:'Spirituality',v:1},{k:'tog',v:'0'}]},
+  {n:'Hunter\'s Otherworldly Body',d:'Your melee attacks deal an additional 1d4, their speed has an additional +15 feet, and after their turn Hunters heal according to their proficiency bonus, as long as you have spirituality left.\n\nIn the app: the +15 ft speed is added for you. Add the 1d4 to melee damage and heal your proficiency bonus after your turn yourself.',needres:'Spirituality',cb:{speed:15}}]},
+ corpse:{n:'Corpse Collector',sp:5,parts:[
+  {n:'Corpse Characteristics',d:'Your body has low body temperature and develops a gloomy presence. Undead and spirits will not attack you unless the undead is being controlled, you have resistance to acid, poison, necrotic damage.',rvi:{res:['Acid','Poison','Necrotic'],vul:[],imm:[],cim:[]}},
+  {n:'Legacy Knowledge',d:'granted knowledge by death himself. for 1 spirituality, you can ask a corpse one question, and the corpse will answer truthfully.',onuse:[{k:'spend',r:'Spirituality',v:1}]},
+  {n:'Corpse Collector\'s Spirit Vision',d:'you can use spirit vision to see through the Spirit realm, Etherial Plane, and Shadowfell. This cost 1 spirituality to activate for 10 minutes and an action.',act:'action',tg:[{n:'Spirit Vision (10 minutes)',on:0}],onuse:[{k:'spend',r:'Spirituality',v:1},{k:'tog',v:'0'}]}]},
+ sailor:{n:'Sailor',sp:3,parts:[
+  {n:'Phantom Scales',d:'You can grow scales in your skin, your Armor class is set to 18 and lasting for 1 minute. This cost 1 spirituality and a bonus action in battle.\n\nIn the app: while it\'s on, your AC shows 18 (or your normal AC if that\'s higher).',act:'bonus',tg:[{n:'Phantom Scales: AC 18 (1 minute)',on:0,acset:18}],onuse:[{k:'spend',r:'Spirituality',v:1},{k:'tog',v:'0'}]},
+  {n:'Aquatic Attributes',d:'your swimming speed is double their walking speed and can breathe in water as long as you have spirituality.',needres:'Spirituality'},
+  {n:'Sailor\'s Night Vision',d:'you have the ability to see 60 ft. in the dark, and this can increase to 120ft if the sailor is underwater.\n\nIn the app: counts as Darkvision 60 ft. (120 ft. underwater).'}]},
+ supplicant:{n:'Secret Supplicant',sp:1,parts:[
+  {n:'Inferior Divination Arts',d:'you can use this unique type of magic, but it has -5 whenever you roll for this. Uses 1 spirituality.',dice:'1d20-5',onuse:[{k:'spend',r:'Spirituality',v:1}]},
+  {n:'Mystical Knowledge',d:'You are bestowed an amount of knowledge beyond the universe. For 1 spirituality you can ask the DM directly for 1 question, and the Dm must answer.',onuse:[{k:'spend',r:'Spirituality',v:1}]},
+  {n:'High Spirituality',d:'You can detect mysterious and horrible existences in a 300 ft radius, providing you some safety. you are also able to detect if someone is a higher level than you (if that someone doesn\'t have the means conceal their level).'},
+  {n:'Danger Intuition',d:'if there is a higher level than you in a battle then you gain +2 on initiative.\n\nIn the app: tap Use when a higher level is in the battle, then end it after.',tg:[{n:'Danger Intuition: +2 initiative',on:0,init:2}],onuse:[{k:'tog',v:'0'}]}]},
+ sleepless:{n:'Sleepless',sp:2,parts:[
+  {n:'Nocturnality',d:'You can see normally in darkness, and additionally you only need to rest for 2 hours for long rest. So, a short rest will fully recover you.'},
+  {n:'Inferior Spirit Vision',d:'You can use spirit vision to see through the spirit realm. This cost 1 spirituality to activate for 6 seconds and an action during battle.',act:'action',tg:[{n:'Spirit Vision (6 seconds)',on:0}],onuse:[{k:'spend',r:'Spirituality',v:1},{k:'tog',v:'0'}]},
+  {n:'Inferior Divination Arts',d:'You can use this unique type of magic, but it has -5 whenever you roll for this. Uses 1 spirituality.',dice:'1d20-5',onuse:[{k:'spend',r:'Spirituality',v:1}]}]},
+ marauder:{n:'Marauder',sp:2,parts:[
+  {n:'Night Vision',d:'ability to see 60 ft. in the dark\n\nIn the app: counts as Darkvision 60 ft.'},
+  {n:'Greed',d:'You can Percieve valuable things within 300 ft radius of you, and can you estimate how valuable it is.'},
+  {n:'Steal',d:'For 1 spirituality and an action, you can steal an Item by looking at it, and grabbing it in the air, unless that item is being held magically or has other means to prevent being stolen.',act:'action',onuse:[{k:'spend',r:'Spirituality',v:1}]}]},
+ warrior:{n:'Warrior',sp:3,parts:[
+  {n:'Strength Transcendency',d:'As a reaction whenever you roll to hit with a weapon or unarmed strike, you gain +2 if you have spirituality left.\n\nIn the app: +2 is added to your attack rolls while you have Spirituality.',act:'reaction',needres:'Spirituality',cb:{atk:2}},
+  {n:'Combat Mastery',d:'For 1 spirituality, whenever you attacked with your weapon and you have already used your weapon mastery, you can use it again.',onuse:[{k:'spend',r:'Spirituality',v:1}]},
+  {n:'Combat Versatility',d:'you gain proficiency to any weapon you use if you have spirituality left.\n\nIn the app: ignore the Not proficient warning on weapons while you have Spirituality.',needres:'Spirituality'}]},
+ monster:{n:'Monster',sp:3,parts:[
+  {n:'Divine Spirit Vision',d:'You can use spirit vision to see through the Spirit Realm. Does not cost spirituality and is always active.'},
+  {n:'High Spirituality',d:'You can detect mysterious and horrible existences in a 300 ft radius, providing you some safety. you are also able to detect if someone is a higher level than them (if that someone doesn\'t have the means conceal their level).'},
+  {n:'Uncontrollable Mutter',d:'You can hear above the table breaking the 4th wall, For 1 spirituality and an action you can ask a person above the table including the DM, and they must answer truthfully.',act:'action',onuse:[{k:'spend',r:'Spirituality',v:1}]}]},
+ pryer:{n:'Mystery Pryer',sp:0,parts:[
+  {n:'Mystery Pryer\'s Divination Arts',d:'You can use this unique type of magic. Uses no spirituality and does not use an action.',dice:'1d20'},
+  {n:'Mystery Pryer\'s Spirit Vision',d:'You can use spirit vision to see through the spirit real, etherial plane, Shadowfell, and feywild. This cost no spirituality and no action to activate and deactivates until you do so.',tg:[{n:'Spirit Vision',on:0}],onuse:[{k:'tog',v:'0'}]},
+  {n:'Eyes of Mystery Prying',d:'Burdened by knowledge, you see thing too much for a beyonder to bear. Every Dawn, Zenith, Dusk, and Nadir, you roll a d4, the results are the following:\n\n1 – You get true sight until the next time you roll.\n2 – You are only able to see through the feywild and whenever you start a round you need to roll a saving throw (DC 10) or you skip your turn, this lasts until the next time you roll.\n3 – You are only able to see in the dark, as the light and dark reverses in your vision, light condition reverses for you. This lasts until the next time you roll.\n4 – You are forced to see forbidden knowledge, you take 2d8 damage and be blind until the next time you roll.',act:'custom',actc:'Dawn, Zenith, Dusk and Nadir',dice:'1d4'}]},
+ savant:{n:'Savant',sp:3,parts:[
+  {n:'Recall',d:'For 1 spirituality and a reaction, you can enhance your magic and study actions has an additional +3.',act:'reaction',onuse:[{k:'spend',r:'Spirituality',v:1}]},
+  {n:'Knowledge',d:'You gain an additional +2 whenever you craft and enchant and item, as long as you have spirituality left.',needres:'Spirituality'}]}};
 var BOON_NOTE='These boons originate from a world beyond our own, promising unimaginable power to those who dare to walk this path. Yet power comes at a terrible price, for madness awaits alongside every step toward ascension.\n\nDivination Arts: a form of ritual magic that allows its practitioners to prepare rituals using offerings and prayers to a god. The practitioner must make an appropriate offering and perform the ritual before rolling against a DC determined by the nature and difficulty of their request. The outcome of the roll determines the severity of the price they must pay for the divine intervention.\n\nLeveling: to level up a boon, its user must act in accordance with the very nature of the boon. Progression is measured in percentages. Each qualifying act may grant 1 to 2% progress toward the next level. Once progress reaches 100%, the user may advance their boon to the next level.\n\nOne boon per character. Spirituality refills on a long rest.';
 function applyBoons(ed,D){if(ed!=='2024'||!D||!D.FT)return;Object.keys(BOONS).forEach(function(k){var b=BOONS[k];D.FT['boon-'+k]={n:'Boon: '+b.n+' (Level 1)',t:'Boon from another world',boon:k,
   d:'Spirituality: +'+b.sp+'\n\n'+b.parts.map(function(p){return p.n.replace(/ \((Seer|Apprentice|Reader|Boon)\)$/,'')+': '+p.d}).join('\n\n')+'\n\n'+BOON_NOTE}})}
@@ -155,7 +199,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(a==='feuse'){e.stopPropagation();feUse(+b.dataset.i);return}
   if(a==='feroll'){e.stopPropagation();feRoll(+b.dataset.i);return}
   if(a==='feremind'){e.stopPropagation();var fi=+b.dataset.i;OPEN[S.id+'f'+fi]=1;OPEN[S.id+'fg'+featCat(S.feats[fi])]=1;TAB='info';render();var el=document.querySelector('[data-id="f'+fi+'"]');if(el)el.scrollIntoView({block:'center'});return}
-  if(a==='feprog'){e.stopPropagation();var pf=S.feats[+b.dataset.i];if(pf){pf.prog=Math.max(0,Math.min(100,N(pf.prog)+N(b.dataset.v)));touch();render()}return}
+  if(a==='feprog'){e.stopPropagation();var pf=S.feats[+b.dataset.i];if(pf){pf.prog=Math.round(Math.max(0,Math.min(100,N(pf.prog)+N(b.dataset.v)))*10)/10;touch();render()}return}
   if(a==='fpadd'&&FP.sel){var bf=featById(S.ed,FP.sel);if(bf&&bf.boon){e.stopPropagation();if(boonAdd(bf.boon)){FP.sel='';MOD=null;touch();paintModal();render();show('Boon: '+(boonTpl(bf.boon)||{n:''}).n,'Added','Your boon card is on the Basic tab')}return}}
   if(IE&&IE.kind==='feat'){if(a==='iesave'){e.stopPropagation();feSave();return}if(a==='iedelit'){e.stopPropagation();if(b.hasAttribute('data-confirm')&&!armed(b))return;feDelete();return}}
 },true);

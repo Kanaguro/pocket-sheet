@@ -786,3 +786,4 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
 .bnab{border-top:1px solid var(--rule);padding:8px 0}
 .bnh{display:flex;align-items:center;gap:8px}.bnh .who2{flex:1;min-width:0}.bnh .btns{flex:none;margin:0}
 .bnst{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bnpc{display:inline-flex;gap:6px;align-items:center}.bnpc input{width:64px;padding:6px 8px;font:inherit;background:transparent;color:inherit;border:1px solid var(--rule);border-radius:8px}
