@@ -146,9 +146,26 @@ function doomRoll(){if(!DS||DS.busy||DS.done)return;DS.busy=1;var t=0,d=document
         if(A&&A.exitApp){try{A.exitApp()}catch(x){}}var o=document.getElementById('doomov');if(o)o.parentNode.removeChild(o);DS=null},1800)}},70);doomPaint()}
 function doomFlash(){if(document.getElementById('doomfl'))return;var f=document.createElement('div');f.id='doomfl';f.setAttribute('aria-hidden','true');document.body.appendChild(f);
   setTimeout(function(){f.className='out'},180);setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f)},2200)}
-ANIMS['a-doom']={n:0,top:1,always:1,
-  bg:function(A,c){var s=ANIM.S,R=40;if(s.nx==null)s.nx=A.t+rnd(12,25);
-    if(!s.r&&A.t>=s.nx){if(doomBusy())s.nx=A.t+8;else{var fromL=Math.random()<0.5;s.r={t:0,x0:fromL?-R:A.w+R,y0:rnd(A.h*0.2,A.h*0.6),x1:rnd(A.w*0.3,A.w*0.7),y1:rnd(A.h*0.35,A.h*0.65),v:1+Math.floor(Math.random()*20),n:1,nt:0,b:[]}}}
+/* v1.9 animated themes */
+ANIMS['a-koi']={n:6,make:function(A){var a=rnd(0,6.283);return{x:rnd(0,A.w),y:rnd(A.h*0.15,A.h*0.95),a:a,v:rnd(14,26),turn:rnd(-0.25,0.25),ph:rnd(0,6.28),s:rnd(0.8,1.3),col:['#FF8A3D','#FFFFFF','#FF5A36','#F4C542'][Math.floor(rnd(0,4))],fix:1}},
+  step:function(A,p,dt){p.turn+=rnd(-0.3,0.3)*dt;p.turn=Math.max(-0.4,Math.min(0.4,p.turn));p.a+=p.turn*dt;p.x+=Math.cos(p.a)*p.v*dt;p.y+=Math.sin(p.a)*p.v*dt;
+    if(p.x<-40)p.x=A.w+40;if(p.x>A.w+40)p.x=-40;if(p.y<-40)p.y=A.h+40;if(p.y>A.h+40)p.y=-40;return true},
+  bg:function(A,c){for(var i=0;i<3;i++){var k=(A.t*0.25+i/3)%1,x=A.w*(0.2+0.3*i),y=A.h*(0.3+0.2*((i*7)%3));c.globalAlpha=0.12*(1-k);c.strokeStyle='#9CE2E8';c.lineWidth=1.2;c.beginPath();c.arc(x,y,10+k*70,0,6.283);c.stroke()}},
+  draw:function(A,c,p){var L=22*p.s,W=7*p.s,w=Math.sin(A.t*6+p.ph)*0.35;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.globalAlpha=0.55;
+    c.fillStyle=p.col;c.beginPath();c.ellipse(0,0,L*0.5,W*0.5,0,0,6.283);c.fill();
+    c.save();c.translate(-L*0.45,0);c.rotate(w);c.beginPath();c.moveTo(0,0);c.lineTo(-L*0.35,-W*0.6);c.lineTo(-L*0.28,0);c.lineTo(-L*0.35,W*0.6);c.closePath();c.fill();c.restore();
+    if(p.col==='#FFFFFF'){c.fillStyle='#FF5A36';c.beginPath();c.arc(L*0.12,0,W*0.28,0,6.283);c.fill()}c.restore()}};
+ANIMS['a-lantern']={n:9,make:function(A){return{x:rnd(A.w*0.05,A.w*0.95),y:A.h+rnd(20,A.h*0.6),vy:-rnd(9,17),ph:rnd(0,6.28),s:rnd(0.7,1.25)}},
+  step:function(A,p,dt){p.y+=p.vy*dt;p.x+=Math.sin(A.t*0.5+p.ph)*6*dt;return p.y>-60},
+  bg:function(A,c){softBlob(c,A.w*0.5,A.h*1.05,A.w*0.8,'#FF9A3C',0.08)},
+  draw:function(A,c,p){var w=14*p.s,h=19*p.s,f=0.8+0.2*Math.sin(A.t*7+p.ph);softBlob(c,p.x,p.y,w*2.6,'#FFB547',0.22*f);c.globalAlpha=0.85;c.fillStyle='#E8632B';c.beginPath();c.moveTo(p.x-w*0.5,p.y-h*0.5);c.lineTo(p.x+w*0.5,p.y-h*0.5);c.lineTo(p.x+w*0.62,p.y+h*0.5);c.lineTo(p.x-w*0.62,p.y+h*0.5);c.closePath();c.fill();
+    c.globalAlpha=0.9*f;c.fillStyle='#FFD27A';c.fillRect(p.x-w*0.22,p.y-h*0.1,w*0.44,h*0.5)}};
+ANIMS['a-snow']={n:46,make:function(A){return fall(A,['#FFFFFF','#E4F0FF','#CFE3FF'],12,36,1,3.2)},step:function(A,p,dt){return fallStep(A,p,dt,14)},
+  bg:function(A,c){var cols=['#FF6B6B','#8FD694','#FFD27A'];for(var i=0;i<6;i++){var k=0.5+0.5*Math.sin(A.t*(0.6+i*0.13)+i*2);softBlob(c,A.w*(0.08+i*0.17),A.h*0.05,22,cols[i%3],0.18*k)}},
+  draw:function(A,c,p){c.globalAlpha=0.85;c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fill()}};
+/* the Goodluck die (v1.83): the Goodluck theme is gone, its die now rolls on every theme, animations on or off */
+function doomTick(A,c,s){var R=40;
+    if(!s.r&&!s.end){{var fromL=Math.random()<0.5;s.r={t:0,x0:fromL?-R:A.w+R,y0:rnd(A.h*0.2,A.h*0.6),x1:rnd(A.w*0.3,A.w*0.7),y1:rnd(A.h*0.35,A.h*0.65),v:1+Math.floor(Math.random()*20),n:1,nt:0,b:[]}}}
     var r=s.r;if(!r)return;r.t+=0.033;var T=1.6;
     if(r.t<T){var k=r.t/T,e=1-Math.pow(1-k,3),hop=Math.abs(Math.sin(k*Math.PI*3))*(1-k)*60;
       if(r.t-r.nt>0.08){r.nt=r.t;r.n=1+Math.floor(Math.random()*20)}
@@ -159,7 +176,21 @@ ANIMS['a-doom']={n:0,top:1,always:1,
     var sh=r.v===1?Math.sin(r.t*60)*Math.max(0,1.2-(r.t-T))*6:0;doomDie(c,r.x1+sh,r.y1,R,0,col,r.v);
     if(r.v===1||r.v===20){c.globalAlpha=Math.min(1,(r.t-T)*3);c.font='700 30px Georgia, serif';c.textAlign='center';c.fillStyle=col;c.fillText(r.v===1?'NAT 1':'NAT 20!',r.x1,r.y1-R-18)}
     if(r.v===1&&r.t>T+1.4&&!r.dead){r.dead=1;doomDie2()}
-    var fade=2.4;if(r.t>T+fade){s.r=null;s.nx=A.t+rnd(30,75)*(ANIM.calm?2:1)}}};
+    var fade=2.4;if(r.t>T+fade){s.r=null;s.end=1}}
+
+var DOOMR={cv:null,c:null,raf:0,tm:0,s:{},t:0,last:0,w:0,h:0};
+function doomSched(sec){clearTimeout(DOOMR.tm);DOOMR.tm=setTimeout(doomGo,sec*1000)}
+function doomHide(){var D=DOOMR;if(D.raf)cancelAnimationFrame(D.raf);D.raf=0;if(D.cv){D.c.clearRect(0,0,D.w,D.h);D.cv.style.display='none'}}
+function doomGo(){var D=DOOMR;if(document.hidden||doomBusy()){doomSched(8);return}
+  if(!D.cv){D.cv=document.createElement('canvas');D.cv.id='doomcv';D.cv.setAttribute('aria-hidden','true');D.c=D.cv.getContext('2d')}
+  if(D.cv.parentNode!==document.body||D.cv!==document.body.lastElementChild)document.body.appendChild(D.cv);
+  var dpr=Math.min(1.5,window.devicePixelRatio||1);D.w=window.innerWidth;D.h=window.innerHeight;D.cv.width=Math.round(D.w*dpr);D.cv.height=Math.round(D.h*dpr);D.c.setTransform(dpr,0,0,dpr,0,0);
+  D.cv.style.display='block';D.s={};D.t=0;D.last=0;if(D.raf)cancelAnimationFrame(D.raf);D.raf=requestAnimationFrame(doomLoop)}
+function doomLoop(ts){var D=DOOMR;D.raf=requestAnimationFrame(doomLoop);if(ts-D.last<32)return;var dt=D.last?Math.min(0.05,(ts-D.last)/1000):0.033;D.last=ts;D.t+=dt;
+  D.c.clearRect(0,0,D.w,D.h);D.c.globalAlpha=1;doomTick({t:D.t,w:D.w,h:D.h},D.c,D.s);D.c.globalAlpha=1;
+  if(D.s.end){doomHide();doomSched(rnd(30,75))}}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&DOOMR.raf){doomHide();doomSched(rnd(12,25))}});
+doomSched(rnd(12,25));
 /* v1.7 animated themes */
 ANIMS['a-alch']={n:22,make:function(A){var p=riser(A,['#7FE3C8','#E879C6','#F5C26B','#9C8CFF'],16,44,3,8);p.wob=rnd(8,22);return p},
   step:function(A,p,dt){p.y+=p.vy*dt;p.x+=Math.sin(A.t*1.6+p.ph)*p.wob*dt;if(p.y<A.h*0.15&&Math.random()<0.02)p.pop=1;return p.y>-12&&!p.pop},

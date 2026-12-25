@@ -41,9 +41,11 @@ function chNeed(ch,known,taken,langs,ed){
   return Math.min(ch.n,availOpts(ch,taken,[]).length)}
 function availOpts(ch,taken,cur){return(ch.opts||[]).filter(function(op){return taken.indexOf(op.id)<0||cur.indexOf(op.id)>=0})}
 function langPool(ed,have,kind){var L=srd(ed).LG,all=L.std.concat(kind==='all'&&L.rare?L.rare:[]);return all.filter(function(x){return have.indexOf(x)<0})}
+var UNLK={};
 function optRows(o,path,opts,n,cur){
-  return opts.map(function(op){var on=cur.indexOf(op.id)>=0;
-    return '<div class="srow"><details><summary>'+esc(op.n)+(op.pre?' <small>'+esc(op.pre)+'</small>':'')+'</summary><p class="txt">'+esc(clean(op.d))+'</p></details><button class="btn'+(on?' pri':'')+'" data-act="mpick" data-o="'+o+'" data-p="'+path+'" data-v="'+esc(op.id)+'" data-max="'+n+'" aria-pressed="'+on+'">'+(on?'Picked':'Pick')+'</button></div>'}).join('')}
+  return opts.map(function(op){var on=cur.indexOf(op.id)>=0,lk=op.lock&&!on&&!UNLK[op.id];
+    if(lk)return '<div class="srow lockd"><details><summary>'+esc(op.n)+' <small>Locked · '+esc(op.lock)+'</small></summary><p class="txt">'+esc(clean(op.d))+'</p></details><button class="btn" data-act="cultunl" data-v="'+esc(op.id)+'">My DM unlocked this</button></div>';
+    return '<div class="srow"><details><summary>'+esc(op.n)+(op.pre?' <small>'+esc(op.pre)+'</small>':'')+(op.lock?' <small>Unlocked by your DM</small>':'')+'</summary><p class="txt">'+esc(clean(op.d))+'</p></details><button class="btn'+(on?' pri':'')+'" data-act="mpick" data-o="'+o+'" data-p="'+path+'" data-v="'+esc(op.id)+'" data-max="'+n+'" aria-pressed="'+on+'">'+(on?'Picked':'Pick')+'</button></div>'}).join('')}
 function choiceCards(o,obj,list,known,langHave){
   var taken=[],h='',lh=langHave.slice(),ed=srdEd(o);
   list.forEach(function(ch){

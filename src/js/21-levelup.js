@@ -10,13 +10,14 @@ function luInfo(){
   var isNew=!ent,nl=(ent?ent.lvl:0)+1,tot=S.level+1;
   var ab=clone(S.ab),oldCon=mod(S.ab.con);
   r.cd=cd;r.isNew=isNew;r.nl=nl;r.tot=tot;
-  if(isNew&&!U.allow){var miss=prereqMiss(cd,S.ab);S.classes.forEach(function(k){var o=kDef(S,k);if(o)prereqMiss(o,S.ab).forEach(function(m){miss.push(o.name+' needs '+m)})});if(miss.length)r.is.push('Multiclass requirement not met: '+miss.join('; ')+'.')}
+  if(isNew&&!U.allow&&!(U.qi&&cd.id==='monk')){var miss=prereqMiss(cd,S.ab);S.classes.forEach(function(k){var o=kDef(S,k);if(o)prereqMiss(o,S.ab).forEach(function(m){miss.push(o.name+' needs '+m)})});if(miss.length)r.is.push('Multiclass requirement not met: '+miss.join('; ')+'.')}
   var kind=slotKind(ed,cd,nl);r.kind=kind;
   if(kind){var key=cd.id+':'+nl,a=U.asi[key]||(U.asi[key]=newAsi(kind));r.key=key;
     if(!asiValid(a))r.is.push('Finish the '+(kind==='epic'?'Epic Boon':'ability score improvement')+' choice.');
     else{var af=asiApply(ab,a,ed,tot);if(af)r.feats.push(af)}}
   r.needSub=(!ent||!ent.sub)&&nl>=cd.sublvl;
   if(r.needSub&&!U.sub)r.is.push('Pick a subclass.');
+  if(r.needSub&&U.sub&&subLocked(U.sub))r.is.push('This subclass is locked: tap My DM unlocked this if your DM said you can take it.');
   if(isNew&&cd.mskills&&U.mk.length!==cd.mskills.n)r.is.push('Pick '+cd.mskills.n+' skill'+(cd.mskills.n>1?'s':'')+' gained by multiclassing.');
   var cm=mod(ab.con),die=0;
   if(U.hpm==='avg')die=hpAvg(cd.hd);
@@ -56,13 +57,14 @@ function luApply(){
   var ed=S.ed,cd=r.cd,ent=S.classes.filter(function(k){return k.id===U.cls})[0];
   if(!ent){ent={id:cd.id,lvl:0,sub:'',ed:r.ed||S.ed};S.classes.push(ent);
     var add=['Gained from multiclassing into '+cd.name+': '+(cd.mpro.length?cd.mpro.join(', '):'no new proficiencies')+'.'];
+    if(U.qi&&cd.id==='monk'){S.qipill=1;add.push('Took a qi pill, so the Monk multiclass requirements were skipped.')}
     S.prof=(S.prof?S.prof+'\n':'')+add.join(' ');
     U.mk.forEach(function(s){S.skills[s]=Math.max(1,N(S.skills[s]))})}
   var nF0=S.feats.length,nS0=S.sp.list.length,nI0=S.items.length;
   var ab0={};ABILS.forEach(function(x){ab0[x]=N(S.ab[x])});var hp0=N(S.hp.max);
   var sRows=[];
   var slotOld=null;try{slotOld=autoSlotsFor(S.classes.filter(function(k){return k.lvl>0}),ed).slots}catch(x){}
-  ent.lvl=r.nl;if(r.needSub&&U.sub)ent.sub=U.sub;
+  ent.lvl=r.nl;if(r.needSub&&U.sub){ent.sub=U.sub;if(SUBLOCK[U.sub])ent.unl=1}
   S.ab=r.ab;S.hp.max=N(S.hp.max)+r.hp;S.hp.cur=N(S.hp.cur)+r.hp;
   r.feats.forEach(function(f){S.feats.push(f)});
   if(r.key)asiFeatSpells(S,U.asi[r.key],srdEd('u'));
@@ -106,10 +108,10 @@ function lvlHTML(){
   var others=[];['2014','2024'].forEach(function(y){srd(y).classes.forEach(function(c){if(have.indexOf(c.id)<0)others.push([y,c])})});
   others.sort(function(a,b){return a[1].name.localeCompare(b[1].name)||a[0].localeCompare(b[0])});order=order.concat(others);
   order.forEach(function(pr){var y=pr[0],c=pr[1];if(!c)return;var ent=S.classes.filter(function(k){return k.id===c.id})[0];
-    var lock=!ent&&!U.allow&&(prereqMiss(c,S.ab).length||S.classes.some(function(k){var o=kDef(S,k);return o&&prereqMiss(o,S.ab).length}));
+    var lock=!ent&&!U.allow&&!(U.qi&&c.id==='monk')&&(prereqMiss(c,S.ab).length||S.classes.some(function(k){var o=kDef(S,k);return o&&prereqMiss(o,S.ab).length}));
     var on=U.cls===c.id&&(ent||(U.ced||S.ed)===y);
     h+='<button class="chip'+(on?' on':'')+'" data-act="lucls" data-v="'+y+':'+c.id+'"'+(lock?' disabled':'')+' aria-pressed="'+on+'">'+esc(c.name+' ('+y+')')+(ent?' '+ent.lvl+' → '+(ent.lvl+1):' (new)')+'</button>'});
-  h+='</div><div class="chips"><button class="chip'+(U.allow?' on':'')+'" data-act="luallow" aria-pressed="'+(!!U.allow)+'">Ignore multiclass requirements</button></div>';
+  h+='</div><div class="chips"><button class="chip'+(U.allow?' on':'')+'" data-act="luallow" aria-pressed="'+(!!U.allow)+'">Ignore multiclass requirements</button><button class="chip'+(U.qi?' on':'')+'" data-act="luqi" aria-pressed="'+(!!U.qi)+'">Took a qi pill (Monk)</button></div>'+(U.qi?'<p class="hint">A qi pill lets any class take a Monk level without Dex 13 / Wis 13. It shows in the DM check.</p>':'');
   h+='<p class="hint">Greyed classes need an ability score you do not have yet (13 in the listed score). Turn on the switch above only if your DM allows it. Each class follows the rules of its year.</p>';
   var r=luInfo();
   if(!U.cls)return h+'<div class="sh-f"></div></div>';
@@ -117,7 +119,7 @@ function lvlHTML(){
   h+='<h4>Hit points</h4><div class="chips">'+[['avg','Average ('+hpAvg(cd.hd)+')'],['roll','Roll d'+cd.hd],['man','Enter roll']].map(function(m){return '<button class="chip'+(U.hpm===m[0]?' on':'')+'" data-act="luhp" data-v="'+m[0]+'" aria-pressed="'+(U.hpm===m[0])+'">'+m[1]+'</button>'}).join('')+'</div>';
   if(U.hpm==='roll')h+='<div class="line" style="margin-top:8px"><button class="btn" data-act="luroll">'+(U.roll?'Reroll':'Roll d'+cd.hd)+'</button><b class="cnt">'+(U.roll||'—')+'</b></div>';
   if(U.hpm==='man')h+=cinp('u','man','Your rolled die',U.man,true);
-  if(r.needSub){var sbs=cd.subs;h+=csel('u','sub','Subclass',sbs.map(function(s){return[s.id,s.name]}),U.sub)+(U.sub?'<details><summary>About this subclass</summary><p class="txt">'+esc(clean((sbs.filter(function(s){return s.id===U.sub})[0]||{}).d))+'</p></details>':'')}
+  if(r.needSub){var sbs=cd.subs;h+=csel('u','sub','Subclass',sbs.map(function(s){return[s.id,s.name+(SUBLOCK[s.id]?' (locked)':'')]}),U.sub)+(U.sub&&SUBLOCK[U.sub]?(subLocked(U.sub)?'<div class="card lockd"><p class="hint" style="margin:0 0 8px">Locked · '+esc(SUBLOCK[U.sub])+'</p><button class="btn" data-act="cultunl" data-v="sub:'+esc(U.sub)+'">My DM unlocked this</button></div>':'<p class="hint">Unlocked by your DM. It shows in the DM check.</p>'):'')+(U.sub?'<details><summary>About this subclass</summary><p class="txt">'+esc(clean((sbs.filter(function(s){return s.id===U.sub})[0]||{}).d))+'</p></details>':'')}
   if(r.isNew&&cd.mskills)h+='<h4>Skill gained by multiclassing: pick '+cd.mskills.n+'</h4>'+chipsPick('u','mk',cd.mskills.from.map(function(s){return[s,s]}),cd.mskills.n);
   if(r.isNew&&cd.mother&&cd.mother.length)h+='<p class="hint">Multiclassing also gives: '+esc(cd.mother.join(' / '))+' (note it on the Story tab).</p>';
   if(r.kind)h+=asiCard('u',U,r.key,r.kind,r.nl,cd,S.ab,r.tot,S.classes.map(function(k){return k.id===cd.id?{id:k.id,lvl:r.nl}:k}).concat(r.isNew?[{id:cd.id,lvl:1}]:[]));

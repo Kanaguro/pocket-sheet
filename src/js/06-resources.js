@@ -15,7 +15,7 @@ var RPOOL=[
 function resCalc(spec,c,L,tot){
   if(spec==='L')return L;if(spec==='L1')return L+1;
   if(spec==='pb')return Math.ceil(tot/4)+1;if(spec==='pb2')return 2*(Math.ceil(tot/4)+1);
-  if(spec.indexOf('mod:')===0)return Math.max(1,mod(c.ab[spec.slice(4)]));
+  if(spec.indexOf('mod:')===0)return Math.max(1,mod(resAb(c,spec.slice(4))));
   if(spec.indexOf('t:')===0){var v=0;spec.slice(2).split(',').forEach(function(p){var q=p.split('=');if(L>=+q[0])v=+q[1]});return v}
   return +spec||1}
 var RMAN=[
@@ -63,8 +63,10 @@ function resFromFeat(f,ed){
   if(cons&&!/^(Bardic Inspiration|Channel Divinity)/i.test(name))return{ref:/Point$/i.test(cons[1])?'Spends '+cons[1].toLowerCase()+'s':'Spends one '+cons[1].replace(/ Di$/,' Die')+(/Die$|Di$/i.test(cons[1])?'':' use'),n:base};
   if(/Bardic Inspiration die/i.test(t)&&!/^Bardic Inspiration/i.test(name))return{ref:'Uses your Bardic Inspiration die',n:base};
   return null}
+/* ability score with item and feature increases (Headband of Intellect, +2 CHA items...) for the open character */
+function resAb(c,a){return c===S?abv(a):N(c.ab[a])}
 function resDefs(c){
-  var d=[],e=c.ed==='2024',M=function(a){return mod(c.ab[a])};
+  var d=[],e=c.ed==='2024',M=function(a){return mod(resAb(c,a))};
   resClasses(c).forEach(function(k){var id=k[0],L=k[1],e=(k[2]||c.ed)==='2024';
     if(id==='barbarian'){if(!e&&L>=20)d.push({k:'rage',n:'Rage',v:'Unlimited'});else d.push({k:'rage',n:'Rage',max:L>=20?6:[2,2,3,3,3,4,4,4,4,4,4,5,5,5,5,5,6,6,6][L-1],rest:'long',sr:e?1:0});d.push({k:'ragedmg',n:'Rage damage',v:'+'+(L<9?2:L<16?3:4)})}
     if(id==='bard'){d.push({k:'bi',n:'Bardic Inspiration',max:Math.max(1,M('cha')),rest:L>=5?'short':'long'});d.push({k:'bidie',n:'Inspiration Dice',v:'d'+(L<5?6:L<10?8:L<15?10:12)})}

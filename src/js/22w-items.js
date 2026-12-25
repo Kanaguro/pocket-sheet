@@ -5,7 +5,7 @@ var IWP=['Ammunition','Finesse','Heavy','Light','Loading','Thrown','Two-Handed',
 var ISLOTS=['Head','Neck','Chest','Back','Bracers','Gloves','Belt','Feet','Weapon','Ring'];
 var IDMG=['Acid','Bludgeoning','Cold','Fire','Force','Lightning','Necrotic','Piercing','Poison','Psychic','Radiant','Slashing','Thunder'];
 var IACT=[['action','Action'],['bonus','Bonus Action'],['reaction','Reaction'],['none','None'],['custom','Custom']];
-var ICB=[['init','Initiative'],['speed','Speed (ft)'],['hp','Max HP'],['spa','Spell attack'],['spd','Spell save DC'],['pp','Passive Perception'],['atk','Attack rolls (all attacks)'],['dmg','Damage (all attacks)']];
+var ICB=[['init','Initiative'],['speed','Speed (ft)'],['fly','Fly speed (ft)'],['swim','Swim speed (ft)'],['climb','Climb speed (ft)'],['hp','Max HP'],['spa','Spell attack'],['spd','Spell save DC'],['pp','Passive Perception'],['atk','Attack rolls (all attacks)'],['dmg','Damage (all attacks)']];
 var ITGK=[['ac','AC'],['atk','To hit'],['dmg','Damage (e.g. 2 or 1d6 fire)'],['sv','Saves'],['ck','Checks'],['speed','Speed'],['init','Initiative']];
 var IRC=[['none','No automatic recharge'],['dawn','At dawn'],['long','Long rest'],['short','Short rest'],['sl','Short or long rest']];
 
@@ -17,6 +17,8 @@ function itTogs(t){return(t.tg||[]).filter(function(x){return x&&N(x.on)})}
 function ftActive(f){if(!f)return false;if(f.needres){var r=(S.res||[]).filter(function(x){return x.n===f.needres&&(x.t||'counter')==='counter'})[0];if(r&&N(r.max)&&N(r.used)>=N(r.max))return false}return true}
 /* everything that adds effects right now: active items plus features made or edited in the feature editor */
 function fxSrc(){var o=[];(S.items||[]).forEach(function(t){if(itActive(t))o.push(t)});(S.feats||[]).forEach(function(f){if(f&&N(f.cx)&&ftActive(f))o.push(f)});return o}
+/* fly / swim / climb speed: the highest one from active items and features (they set the speed, they don't stack) */
+function itemSpd(k){var m=0;fxSrc().forEach(function(t){if(t.cb&&t.cb[k]!=null)m=Math.max(m,N(t.cb[k]))});return m}
 function itemB(k){var s=0;fxSrc().forEach(function(t){
   if(t.mb&&(k==='ac'||k==='sv'||k==='ck'))s+=N(t.mb[k]);
   if(t.cb&&t.cb[k]!=null)s+=N(t.cb[k]);
@@ -260,7 +262,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(a==='iedelit'){if(IE.kind==='feat')return;if(b.hasAttribute('data-confirm')&&!armed(b))return;ieDelete();return}
   if(a==='iet'){setp(t,p,N(getp(t,p))?0:1);if(p==='ctn'&&N(t.ctn))IEOPEN.inn=1}
   else if(a==='ie1'){setp(t,p,b.dataset.v)}
-  else if(a==='iea'){if(p==='_cbsel'){var k=b.dataset.v;t.cb=t.cb||{};if(t.cb[k]!=null)delete t.cb[k];else t.cb[k]=k==='spd'||k==='spa'?1:k==='speed'?10:1}
+  else if(a==='iea'){if(p==='_cbsel'){var k=b.dataset.v;t.cb=t.cb||{};if(t.cb[k]!=null)delete t.cb[k];else t.cb[k]=k==='spd'||k==='spa'?1:k==='speed'?10:k==='fly'?50:k==='swim'||k==='climb'?30:1}
     else{var arr=getp(t,p);if(!Array.isArray(arr)){setp(t,p,[]);arr=getp(t,p)}var v=b.dataset.v,ix=arr.indexOf(v);if(ix>=0)arr.splice(ix,1);else arr.push(v)}}
   else if(a==='ierow'){var l=b.dataset.l;t[l]=t[l]||[];t[l].push(ieRowNew(l));IEOPEN[l==='dm'?'wpn':l]=1}
   else if(a==='iedel'){t[b.dataset.l].splice(+b.dataset.j,1)}
@@ -282,6 +284,9 @@ function ipre(n,o){IPRE[n]=o}
 function iSp(list){return list.map(function(x){return{n:x[0],c:x[1]}})}
 var QSTAFF={cx:1,ty:'Staff',dm:[{f:'1d6',m:1,t:'Bludgeoning'}],vd:'1d8',slots:['Weapon'],hab:'str',dab:'str'};
 function iMerge(a,b){var o=JSON.parse(JSON.stringify(a));Object.keys(b).forEach(function(k){o[k]=JSON.parse(JSON.stringify(b[k]))});return o}
+ipre('Broom of Flying',{ty:'Wondrous item',cb:{fly:50}});
+ipre('Winged Boots',{ty:'Wondrous item',slots:['Feet'],cb:{fly:30}});
+ipre('Ring of Swimming',{ty:'Ring',slots:['Ring'],cb:{swim:40}});
 ipre('Ring of Protection',{ty:'Ring',slots:['Ring'],mb:{ac:1,sv:1}});
 ipre('Cloak of Protection',{ty:'Wondrous item',slots:['Back'],mb:{ac:1,sv:1}});
 ipre('Bracers of Defense',{ty:'Wondrous item',slots:['Bracers'],tg:[{n:'Wearing no armor and no shield',on:1,ac:2}]});

@@ -53,6 +53,7 @@ function act(b){
     case 'lvlup':U=newU();MOD='lvl';paintModal();break;
     case 'lucls':luReset(b.dataset.v);paintModal();break;
     case 'luallow':U.allow=U.allow?0:1;paintModal();break;
+    case 'luqi':U.qi=U.qi?0:1;paintModal();break;
     case 'luhp':U.hpm=b.dataset.v;paintModal();break;
     case 'luroll':{var ucd=luInfo().cd;U.roll=d(ucd.hd);paintModal();break}
     case 'luapply':luApply();break;

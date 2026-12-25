@@ -15,7 +15,7 @@ function weaponProf(c,e){var L=(c.wpro||[]).map(norm);
   if(e.wc==='Martial'&&L.indexOf('martial weapon')>=0)return 1;
   return L.indexOf(norm(e.n))>=0?1:0}
 function weaponAb(c,e){if(e.rg==='Ranged')return'dex';
-  if((e.p||[]).indexOf('Finesse')>=0)return mod(c.ab.dex)>mod(c.ab.str)?'dex':'str';return'str'}
+  if((e.p||[]).indexOf('Finesse')>=0)return mod(resAb(c,'dex'))>mod(resAb(c,'str'))?'dex':'str';return'str'}
 function eGet(c,id){var p=edSplit(id);return srd(p[0]||(c&&c.ed)||S.ed).E[p[1]]||null}
 function weaponAttack(c,id){var e=eGet(c,id);
   return{n:e.n,ab:weaponAb(c,e),pro:weaponProf(c,e),misc:0,dmgb:0,dmg:'',type:String(e.dt||'').toLowerCase(),dice:e.d,auto:1,ref:id}}
