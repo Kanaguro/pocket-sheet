@@ -18,7 +18,16 @@ function ftActive(f){if(!f)return false;if(f.needres){var r=(S.res||[]).filter(f
 /* everything that adds effects right now: active items plus features made or edited in the feature editor */
 function fxSrc(){var o=[];(S.items||[]).forEach(function(t){if(itActive(t))o.push(t)});(S.feats||[]).forEach(function(f){if(f&&N(f.cx)&&ftActive(f))o.push(f)});return o}
 /* fly / swim / climb speed: the highest one from active items and features (they set the speed, they don't stack) */
-function itemSpd(k){var m=0;fxSrc().forEach(function(t){if(t.cb&&t.cb[k]!=null)m=Math.max(m,N(t.cb[k]))});return m}
+/* items read their own text too ("flying speed of 50 feet", "flying speed equal to your walking speed", "properties of a broom of flying");
+   features only count when they say "you have a flying speed" (species like Aarakocra). A number typed in Character bonuses always wins. */
+var SPDW={fly:'fly(?:ing)?',swim:'swim(?:ming)?',climb:'climb(?:ing)?'},SPDC={};
+function spdTxtOf(t,isItem){var x=String(t.dsc||t.d||'');if(isItem&&!x.trim()){var r=itemRefOf(t),e=r&&eGet(S,r);x=e&&e.t||''}return x}
+function spdTxt(t,k,isItem){var x=spdTxtOf(t,isItem),key=k+'|'+(isItem?1:0)+'|'+x;if(SPDC[key]!=null)return SPDC[key]==='walk'?N(S.speed)+itemB('speed'):SPDC[key];var w=SPDW[k],v=0;
+  if(x&&(isItem||new RegExp('you have an? '+w+' speed','i').test(x))){var m=x.match(new RegExp(w+' speed(?:\\s*(?:of|:|is|=))?\\s*(\\d+)\\s*(?:ft|feet|foot)','i'));
+    if(m)v=N(m[1]);else if(new RegExp(w+' speed equal to (?:your|its|the wearer.s|their)?\\s*(?:walking\\s*)?speed','i').test(x))v='walk';else if(k==='fly'&&isItem&&/broom of flying/i.test(x))v=50}
+  SPDC[key]=v;return v==='walk'?N(S.speed)+itemB('speed'):v}
+function itemSpd(k){var m=0;fxSrc().forEach(function(t){if(t.cb&&t.cb[k]!=null)m=Math.max(m,N(t.cb[k]));else if((S.items||[]).indexOf(t)>=0)m=Math.max(m,spdTxt(t,k,1))});
+  (S.feats||[]).forEach(function(f){if(!f.hid&&!(f.cb&&f.cb[k]!=null))m=Math.max(m,spdTxt(f,k,0))});return m}
 function itemB(k){var s=0;fxSrc().forEach(function(t){
   if(t.mb&&(k==='ac'||k==='sv'||k==='ck'))s+=N(t.mb[k]);
   if(t.cb&&t.cb[k]!=null)s+=N(t.cb[k]);
