@@ -356,7 +356,7 @@ function wPick(path,label,opts,cur){WPL.o[path]=opts;var sel=opts.filter(functio
   var yr=WPL.yr[path]||'';
   return '<div class="fld"><span>'+esc(label)+'</span></div><label class="fld isearch"><span>Search</span><input type="search" data-wq="'+path+'" value="'+esc(WPL.q[path]||'')+'" placeholder="Search options" autocomplete="off"></label>'
     +'<div class="chips" style="margin:6px 0">'+[['','All'],['2024','2024'],['2014','2014']].map(function(c){return '<button class="chip'+(yr===c[0]?' on':'')+'" data-act="wplyr" data-p="'+path+'" data-v="'+c[0]+'" aria-pressed="'+(yr===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'
-    +'<div class="wpl" id="wpl-'+path+'">'+wPickRows(path,cur)+'</div>'}
+    +'<div class="wplw"><div class="wpl" id="wpl-'+path+'">'+wPickRows(path,cur)+'</div></div>'}
 function wPickRows(path,cur){var q=String(WPL.q[path]||'').trim().toLowerCase(),yr=WPL.yr[path]||'',n=WPL.n[path]||40;
   var L=(WPL.o[path]||[]).filter(function(o){return(!yr||!o[3]||o[3]===yr)&&(!q||(o[1]+' '+(o[2]||'')).toLowerCase().indexOf(q)>=0)});
   return (L.length?L.slice(0,n).map(function(o){return '<button class="wpc'+(o[0]===cur?' on':'')+'" data-act="wpick" data-p="'+path+'" data-v="'+esc(o[0])+'"><b>'+esc(o[1])+'</b>'+(o[2]?'<small>'+esc(o[2])+'</small>':'')+'</button>'}).join(''):'<p class="empty">Nothing matches.</p>')
