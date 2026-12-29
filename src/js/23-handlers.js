@@ -115,6 +115,7 @@ function act(b){
     case 'spnc':{var ncs=S.sp.list[+b.dataset.i];if(ncs){ncs.nc=N(ncs.nc)?0:1;touch();render();paintModal()}break}
     case 'doomup':doomRoll();break;
     case 'rtheme':var was=RTHEME;for(var ri=0;ri<5&&RTHEME===was;ri++){RTHEME=null;themeNow()}applyTheme();paintModal();break;
+    case 'doomset':DB.doom=b.dataset.v==='off'?'off':'';touch();if(DB.doom==='off'){clearTimeout(DOOMR.tm);doomHide()}else doomSched(rnd(12,25));paintModal();break;
     case 'animset':DB.anim=b.dataset.v;touch();animStart();paintModal();break;
     case 'wbgrules':DB.bgrules=b.dataset.v;touch();saveDraft();paintModal();break;
     case 'wbgsk':{W.bgsk=W.bgsk||[];var bsv=b.dataset.v,bsi=W.bgsk.indexOf(bsv),bso=wSrdBg();if(bsi>=0)W.bgsk.splice(bsi,1);else if(bso&&W.bgsk.length<(bso.skc||2))W.bgsk.push(bsv);saveDraft();paintModal();break}

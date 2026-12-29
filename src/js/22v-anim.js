@@ -181,7 +181,7 @@ function doomTick(A,c,s){var R=40;
 var DOOMR={cv:null,c:null,raf:0,tm:0,s:{},t:0,last:0,w:0,h:0};
 function doomSched(sec){clearTimeout(DOOMR.tm);DOOMR.tm=setTimeout(doomGo,sec*1000)}
 function doomHide(){var D=DOOMR;if(D.raf)cancelAnimationFrame(D.raf);D.raf=0;if(D.cv){D.c.clearRect(0,0,D.w,D.h);D.cv.style.display='none'}}
-function doomGo(){var D=DOOMR;if(document.hidden||doomBusy()){doomSched(8);return}
+function doomGo(){var D=DOOMR;if(DB.doom==='off')return;if(document.hidden||doomBusy()){doomSched(8);return}
   if(!D.cv){D.cv=document.createElement('canvas');D.cv.id='doomcv';D.cv.setAttribute('aria-hidden','true');D.c=D.cv.getContext('2d')}
   if(D.cv.parentNode!==document.body||D.cv!==document.body.lastElementChild)document.body.appendChild(D.cv);
   var dpr=Math.min(1.5,window.devicePixelRatio||1);D.w=window.innerWidth;D.h=window.innerHeight;D.cv.width=Math.round(D.w*dpr);D.cv.height=Math.round(D.h*dpr);D.c.setTransform(dpr,0,0,dpr,0,0);
