@@ -22,7 +22,7 @@ function classChoices(ed,cd,L,subId,o){
       var n=(D.IK[L]||0)-(D.IK[L-1]||0);if(n<=0)return;c.n=n;
       c.opts=ch.o.filter(function(id){var x=D.F[id];return!x||!(x[3]>L)}).map(function(id){var x=D.F[id]||[id,''];return{id:id,n:x[0].replace(/^Eldritch Invocation: /,''),d:x[1],pre:x[2]||''}}).filter(fresh)}
     else if(ch.k==='fs'){c.k='opt';c.opts=Object.keys(D.FT).filter(function(id){return D.FT[id].t==='fighting-style'}).map(function(id){return{id:'ft:'+id,n:'Fighting Style: '+D.FT[id].n,d:D.FT[id].d}})}
-    else if(ch.k==='wm'){c.k='opt';c.opts=Object.keys(D.E).filter(function(id){var e=D.E[id];return e.k==='w'&&e.ms&&(cd.id!=='barbarian'||e.rg==='Melee')}).map(function(id){var e=D.E[id];return{id:id,n:e.n+' ('+e.ms+')',d:e.wc+' '+e.rg.toLowerCase()+', '+e.d+' '+String(e.dt).toLowerCase()}}).sort(function(a,b){return a.n.localeCompare(b.n)})}
+    else if(ch.k==='wm'){c.k='opt';c.opts=Object.keys(D.E).filter(function(id){var e=D.E[id];return e.k==='w'&&e.ms&&!/^shop-/.test(id)&&!e.shop&&(cd.id!=='barbarian'||e.rg==='Melee')}).map(function(id){var e=D.E[id];return{id:id,n:e.n+' ('+e.ms+')',d:e.wc+' '+e.rg.toLowerCase()+', '+e.d+' '+String(e.dt).toLowerCase()}}).sort(function(a,b){return a.n.localeCompare(b.n)})}
     else if(ch.k==='skl'||ch.k==='skx'){c.from=ch.from||(cd.skills?cd.skills.from:null)}
     else if(ch.k==='lang'){c.pool=ch.pool||'std'}
     out.push(c);

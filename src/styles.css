@@ -876,3 +876,4 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
 :root[data-theme="pirate"] .sec>h2,:root[data-theme="pirate"]  .sech,:root[data-theme="pirate"]  .hsech,:root[data-theme="pirate"]  .plate .nm,:root[data-theme="pirate"]  .homeh h1,:root[data-theme="pirate"]  .sh-h h3,:root[data-theme="pirate"]  .group>h3{font-family:'Pirata One',Georgia,serif}
 :root[data-theme="a-vhs"] .sec>h2,:root[data-theme="a-vhs"] .sech,:root[data-theme="a-vhs"] .hsech,:root[data-theme="a-vhs"] .plate .nm{font-size:1.3em;letter-spacing:.04em}
 :root[data-theme="a-holo"] .sec>h2{border-image:linear-gradient(90deg,#FF8FD8,#FFE48F,#8FFFC4,#8FD8FF,#C9B6FF) 1}
+.skjack{display:block;font-style:normal;font-size:11px;line-height:1.2;color:var(--ink2);font-weight:400;letter-spacing:0;text-transform:none}.skjack:empty{display:none}

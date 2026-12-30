@@ -7,10 +7,11 @@ function luInfo(){
   if(!U.cls)return r;
   var ent=S.classes.filter(function(k){return k.id===U.cls})[0];ed=ent?kEd(S,ent):(U.ced||S.ed);r.ed=ed;U.fed=ed;
   var cd=cdef(ed,U.cls);if(!cd)return r;
-  var isNew=!ent,nl=(ent?ent.lvl:0)+1,tot=S.level+1;
+  var first=!S.classes.some(function(k){return N(k.lvl)>0});
+  var isNew=!ent,nl=(ent?ent.lvl:0)+1,tot=first?1:S.level+1;r.first=first;
   var ab=clone(S.ab),oldCon=mod(S.ab.con);
   r.cd=cd;r.isNew=isNew;r.nl=nl;r.tot=tot;
-  if(isNew&&!U.allow&&!(U.qi&&cd.id==='monk')){var miss=prereqMiss(cd,S.ab);S.classes.forEach(function(k){var o=kDef(S,k);if(o)prereqMiss(o,S.ab).forEach(function(m){miss.push(o.name+' needs '+m)})});if(miss.length)r.is.push('Multiclass requirement not met: '+miss.join('; ')+'.')}
+  if(isNew&&!first&&!U.allow&&!(U.qi&&cd.id==='monk')){var miss=prereqMiss(cd,S.ab);S.classes.forEach(function(k){var o=kDef(S,k);if(o)prereqMiss(o,S.ab).forEach(function(m){miss.push(o.name+' needs '+m)})});if(miss.length)r.is.push('Multiclass requirement not met: '+miss.join('; ')+'.')}
   var kind=slotKind(ed,cd,nl);r.kind=kind;
   if(kind){var key=cd.id+':'+nl,a=U.asi[key]||(U.asi[key]=newAsi(kind));r.key=key;
     if(!asiValid(a))r.is.push('Finish the '+(kind==='epic'?'Epic Boon':'ability score improvement')+' choice.');
@@ -18,12 +19,13 @@ function luInfo(){
   r.needSub=(!ent||!ent.sub)&&nl>=cd.sublvl;
   if(r.needSub&&!U.sub)r.is.push('Pick a subclass.');
   if(r.needSub&&U.sub&&subLocked(U.sub))r.is.push('This subclass is locked: tap My DM unlocked this if your DM said you can take it.');
-  if(isNew&&cd.mskills&&U.mk.length!==cd.mskills.n)r.is.push('Pick '+cd.mskills.n+' skill'+(cd.mskills.n>1?'s':'')+' gained by multiclassing.');
+  if(first&&cd.skills&&cd.skills.n&&U.mk.length!==cd.skills.n)r.is.push('Pick '+cd.skills.n+' class skill'+(cd.skills.n>1?'s':'')+'.');
+  if(isNew&&!first&&cd.mskills&&U.mk.length!==cd.mskills.n)r.is.push('Pick '+cd.mskills.n+' skill'+(cd.mskills.n>1?'s':'')+' gained by multiclassing.');
   var cm=mod(ab.con),die=0;
-  if(U.hpm==='avg')die=hpAvg(cd.hd);
+  if(first)die=cd.hd;else if(U.hpm==='avg')die=hpAvg(cd.hd);
   else if(U.hpm==='roll'){die=N(U.roll);if(!die)r.is.push('Roll your hit die, or use the average.')}
   else{die=Math.max(0,Math.min(cd.hd,Math.floor(N(U.man))));if(!die)r.is.push('Enter your rolled hit die (1 to '+cd.hd+').')}
-  r.die=die;r.cm=cm;r.retro=(cm-oldCon)*S.level;
+  r.die=die;r.cm=cm;r.retro=first?0:(cm-oldCon)*S.level;
   r.hp=Math.max(1,die+cm+N(S.hpb))+r.retro;
   var tmp={id:cd.id,lvl:nl,sub:(ent&&ent.sub)||U.sub||'',ed:ed};
   r.feats=levelFeats(ed,cd,tmp,nl).concat(r.feats);
@@ -55,7 +57,11 @@ function luInfo(){
 function luApply(){
   var r=luInfo();if(!r.ready)return;
   var ed=S.ed,cd=r.cd,ent=S.classes.filter(function(k){return k.id===U.cls})[0];
-  if(!ent){ent={id:cd.id,lvl:0,sub:'',ed:r.ed||S.ed};S.classes.push(ent);
+  if(!ent&&r.first){ent={id:cd.id,lvl:0,sub:'',ed:r.ed||S.ed};S.classes.push(ent);
+    (cd.saves||[]).forEach(function(x){S.saves[x]=1});S.wpro=uniq((S.wpro||[]).concat(cd.pro||[]));
+    S.prof=(S.prof?S.prof+'\n':'')+'Starting proficiencies from '+cd.name+': '+((cd.pro||[]).join(', ')||'none')+'. Saving throws: '+(cd.saves||[]).map(function(x){return x.toUpperCase()}).join(', ')+'.';
+    U.mk.forEach(function(x){S.skills[x]=Math.max(1,N(S.skills[x]))})}
+  else if(!ent){ent={id:cd.id,lvl:0,sub:'',ed:r.ed||S.ed};S.classes.push(ent);
     var add=['Gained from multiclassing into '+cd.name+': '+(cd.mpro.length?cd.mpro.join(', '):'no new proficiencies')+'.'];
     if(U.qi&&cd.id==='monk'){S.qipill=1;add.push('Took a qi pill, so the Monk multiclass requirements were skipped.')}
     S.prof=(S.prof?S.prof+'\n':'')+add.join(' ');
@@ -65,7 +71,7 @@ function luApply(){
   var sRows=[];
   var slotOld=null;try{slotOld=autoSlotsFor(S.classes.filter(function(k){return k.lvl>0}),ed).slots}catch(x){}
   ent.lvl=r.nl;if(r.needSub&&U.sub){ent.sub=U.sub;if(SUBLOCK[U.sub])ent.unl=1}
-  S.ab=r.ab;S.hp.max=N(S.hp.max)+r.hp;S.hp.cur=N(S.hp.cur)+r.hp;
+  S.ab=r.ab;if(r.first){S.hp.max=r.hp;S.hp.cur=r.hp}else{S.hp.max=N(S.hp.max)+r.hp;S.hp.cur=N(S.hp.cur)+r.hp}
   r.feats.forEach(function(f){S.feats.push(f)});
   if(r.key)asiFeatSpells(S,U.asi[r.key],srdEd('u'));
   S.xp=Math.max(N(S.xp),XPT[r.tot-1]);
@@ -80,8 +86,8 @@ function luApply(){
   if(r.sp){var sc=U.spc;sc.cn.forEach(function(n){addSpellTo(S,n,0)});
     sc.sp.forEach(function(n){addSpellTo(S,n,r.sp.isW?0:1)});sc.pr.forEach(function(n){addSpellTo(S,n,1)})}
   var rows=[],pb0=r.pb0,pb1=r.pb1;
-  rows.push(['Level',[{t:'Level '+(r.tot-1)+' → '+r.tot,c:'up'},{t:cd.name+' ('+(r.ed||ed)+') '+(r.isNew?'(new class) 1':(r.nl-1)+' → '+r.nl)}].concat(r.needSub&&U.sub?[{t:'Subclass: '+((cd.subs.filter(function(q){return q.id===U.sub})[0]||{}).name||U.sub)}]:[])]);
-  rows.push(['Hit points',[{t:'+'+r.hp+' max HP ('+hp0+' → '+N(S.hp.max)+')',c:'up'},{t:'+1d'+cd.hd+' hit die'}]]);
+  rows.push(['Level',[{t:r.first?'Level 1':'Level '+(r.tot-1)+' → '+r.tot,c:'up'},{t:cd.name+' ('+(r.ed||ed)+') '+(r.first?'1 (first class)':r.isNew?'(new class) 1':(r.nl-1)+' → '+r.nl)}].concat(r.needSub&&U.sub?[{t:'Subclass: '+((cd.subs.filter(function(q){return q.id===U.sub})[0]||{}).name||U.sub)}]:[])]);
+  rows.push(['Hit points',[{t:r.first?'Max HP '+N(S.hp.max):'+'+r.hp+' max HP ('+hp0+' → '+N(S.hp.max)+')',c:'up'},{t:'+1d'+cd.hd+' hit die'}]]);
   if(pb1>pb0)rows.push(['Proficiency',[{t:'Bonus +'+pb0+' → +'+pb1,c:'up'}]]);
   var ad=[];ABILS.forEach(function(x){var df=N(S.ab[x])-ab0[x];if(df)ad.push({t:AN[x]+' '+ab0[x]+' → '+N(S.ab[x]),c:'up'})});
   if(ad.length)rows.push(['Abilities',ad]);
@@ -93,7 +99,7 @@ function luApply(){
     if(nw.length)rows.push(['New spells',nw])}
   var fsn=S.sp.list.slice(nS0).filter(function(x){return x.from});if(fsn.length)rows.push(['Spells from feats',fsn.map(function(x){return{t:x.n,d:'From '+x.from+(N(x.uses)?' · '+N(x.uses)+' free cast per '+String(x.rech||'rest').toLowerCase():'')}})]);
   markBy(S.feats,nF0,'auto');markBy(S.sp.list,nS0,'auto');markBy(S.items,nI0,'auto');
-  SUM={title:'Level '+r.tot+' reached',sub:cd.name+' '+r.nl+'. Here is everything that was added to your sheet.',rows:rows};
+  SUM={title:r.first?cd.name+' added':'Level '+r.tot+' reached',sub:cd.name+' '+r.nl+'. Here is everything that was added to your sheet.',rows:rows};
   U=null;touch();render();MOD='sum';paintModal()}
 function slotDiff(r){var out=[];
   for(var i=0;i<9;i++){var a=r.before.slots[i],b=r.after.slots[i];if(a||b)out.push(ORD[i]+': '+a+(a===b?'':' → '+b))}
@@ -103,30 +109,32 @@ function slotDiff(r){var out=[];
 function lvlHTML(){
   var ed=S.ed,h='<div class="sheet tall" role="dialog" aria-modal="true" aria-label="Level up"><div class="sh-h"><h3>Level up</h3><button class="btn" data-act="close">Close</button></div>';
   if(S.level>=20)return h+'<p>You are level 20, the maximum.</p></div>';
-  h+='<p class="hint">Level '+S.level+' → '+(S.level+1)+'. Pick the class that gains the level. A class you do not have yet is multiclassing.</p><div class="chips">';
+  var first0=!S.classes.some(function(k){return N(k.lvl)>0});
+  h+=first0?'<p class="hint">Pick your first class. It starts at level 1.</p><div class="chips">':'<p class="hint">Level '+S.level+' → '+(S.level+1)+'. Pick the class that gains the level. A class you do not have yet is multiclassing.</p><div class="chips">';
   var have=S.classes.map(function(k){return k.id}),order=S.classes.map(function(k){return[kEd(S,k),kDef(S,k)]});
   var others=[];['2014','2024'].forEach(function(y){srd(y).classes.forEach(function(c){if(have.indexOf(c.id)<0)others.push([y,c])})});
   others.sort(function(a,b){return a[1].name.localeCompare(b[1].name)||a[0].localeCompare(b[0])});order=order.concat(others);
   order.forEach(function(pr){var y=pr[0],c=pr[1];if(!c)return;var ent=S.classes.filter(function(k){return k.id===c.id})[0];
-    var lock=!ent&&!U.allow&&!(U.qi&&c.id==='monk')&&(prereqMiss(c,S.ab).length||S.classes.some(function(k){var o=kDef(S,k);return o&&prereqMiss(o,S.ab).length}));
+    var lock=!first0&&!ent&&!U.allow&&!(U.qi&&c.id==='monk')&&(prereqMiss(c,S.ab).length||S.classes.some(function(k){var o=kDef(S,k);return o&&prereqMiss(o,S.ab).length}));
     var on=U.cls===c.id&&(ent||(U.ced||S.ed)===y);
-    h+='<button class="chip'+(on?' on':'')+'" data-act="lucls" data-v="'+y+':'+c.id+'"'+(lock?' disabled':'')+' aria-pressed="'+on+'">'+esc(c.name+' ('+y+')')+(ent?' '+ent.lvl+' → '+(ent.lvl+1):' (new)')+'</button>'});
+    h+='<button class="chip'+(on?' on':'')+'" data-act="lucls" data-v="'+y+':'+c.id+'"'+(lock?' disabled':'')+' aria-pressed="'+on+'">'+esc(c.name+' ('+y+')')+(ent?' '+ent.lvl+' → '+(ent.lvl+1):first0?'':' (new)')+'</button>'});
   h+='</div><div class="chips"><button class="chip'+(U.allow?' on':'')+'" data-act="luallow" aria-pressed="'+(!!U.allow)+'">Ignore multiclass requirements</button><button class="chip'+(U.qi?' on':'')+'" data-act="luqi" aria-pressed="'+(!!U.qi)+'">Took a qi pill (Monk)</button></div>'+(U.qi?'<p class="hint">A qi pill lets any class take a Monk level without Dex 13 / Wis 13. It shows in the DM check.</p>':'');
   h+='<p class="hint">Greyed classes need an ability score you do not have yet (13 in the listed score). Turn on the switch above only if your DM allows it. Each class follows the rules of its year.</p>';
   var r=luInfo();
   if(!U.cls)return h+'<div class="sh-f"></div></div>';
   var cd=r.cd;
-  h+='<h4>Hit points</h4><div class="chips">'+[['avg','Average ('+hpAvg(cd.hd)+')'],['roll','Roll d'+cd.hd],['man','Enter roll']].map(function(m){return '<button class="chip'+(U.hpm===m[0]?' on':'')+'" data-act="luhp" data-v="'+m[0]+'" aria-pressed="'+(U.hpm===m[0])+'">'+m[1]+'</button>'}).join('')+'</div>';
-  if(U.hpm==='roll')h+='<div class="line" style="margin-top:8px"><button class="btn" data-act="luroll">'+(U.roll?'Reroll':'Roll d'+cd.hd)+'</button><b class="cnt">'+(U.roll||'—')+'</b></div>';
-  if(U.hpm==='man')h+=cinp('u','man','Your rolled die',U.man,true);
+  if(r.first)h+='<h4>Hit points</h4><p class="hint">Level 1 uses the full hit die: '+cd.hd+' '+fmt(r.cm)+' Con.</p>';else h+='<h4>Hit points</h4><div class="chips">'+[['avg','Average ('+hpAvg(cd.hd)+')'],['roll','Roll d'+cd.hd],['man','Enter roll']].map(function(m){return '<button class="chip'+(U.hpm===m[0]?' on':'')+'" data-act="luhp" data-v="'+m[0]+'" aria-pressed="'+(U.hpm===m[0])+'">'+m[1]+'</button>'}).join('')+'</div>';
+  if(!r.first&&U.hpm==='roll')h+='<div class="line" style="margin-top:8px"><button class="btn" data-act="luroll">'+(U.roll?'Reroll':'Roll d'+cd.hd)+'</button><b class="cnt">'+(U.roll||'—')+'</b></div>';
+  if(!r.first&&U.hpm==='man')h+=cinp('u','man','Your rolled die',U.man,true);
   if(r.needSub){var sbs=cd.subs;h+=csel('u','sub','Subclass',sbs.map(function(s){return[s.id,s.name+(SUBLOCK[s.id]?' (locked)':'')]}),U.sub)+(U.sub&&SUBLOCK[U.sub]?(subLocked(U.sub)?'<div class="card lockd"><p class="hint" style="margin:0 0 8px">Locked · '+esc(SUBLOCK[U.sub])+'</p><button class="btn" data-act="cultunl" data-v="sub:'+esc(U.sub)+'">My DM unlocked this</button></div>':'<p class="hint">Unlocked by your DM. It shows in the DM check.</p>'):'')+(U.sub?'<details><summary>About this subclass</summary><p class="txt">'+esc(clean((sbs.filter(function(s){return s.id===U.sub})[0]||{}).d))+'</p></details>':'')}
-  if(r.isNew&&cd.mskills)h+='<h4>Skill gained by multiclassing: pick '+cd.mskills.n+'</h4>'+chipsPick('u','mk',cd.mskills.from.map(function(s){return[s,s]}),cd.mskills.n);
-  if(r.isNew&&cd.mother&&cd.mother.length)h+='<p class="hint">Multiclassing also gives: '+esc(cd.mother.join(' / '))+' (note it on the Story tab).</p>';
+  if(r.first&&cd.skills&&cd.skills.n)h+='<h4>Class skills: pick '+cd.skills.n+'</h4>'+chipsPick('u','mk',cd.skills.from.map(function(x){return[x,x]}),cd.skills.n);
+  else if(r.isNew&&cd.mskills)h+='<h4>Skill gained by multiclassing: pick '+cd.mskills.n+'</h4>'+chipsPick('u','mk',cd.mskills.from.map(function(s){return[s,s]}),cd.mskills.n);
+  if(r.isNew&&!r.first&&cd.mother&&cd.mother.length)h+='<p class="hint">Multiclassing also gives: '+esc(cd.mother.join(' / '))+' (note it on the Story tab).</p>';
   if(r.kind)h+=asiCard('u',U,r.key,r.kind,r.nl,cd,S.ab,r.tot,S.classes.map(function(k){return k.id===cd.id?{id:k.id,lvl:r.nl}:k}).concat(r.isNew?[{id:cd.id,lvl:1}]:[]));
   if(r.chs&&r.chs.length)h+='<h4>Feature choices</h4>'+choiceCards('u',U,r.chs,proficientMap('u'),S.langs||[]);
   if(r.sp){var sg=r.sp.g,sP=r.sp.P,sh2=spellBlock('u','spc.cn','New cantrips',sg.cn,sP.cn,U.spc.cn)+spellBlock('u','spc.sp',r.sp.isW?'New spellbook spells':'New spells known',r.sp.big,sP.sp,U.spc.sp)+spellBlock('u','spc.pr','New prepared spells',sg.prep,sP.pr,U.spc.pr);
     if(sh2)h+='<h4>Spells</h4>'+sh2}
-  h+='<h4>Preview</h4><div class="card"><div class="stat3"><div><small>Level</small><b>'+S.level+' → '+r.tot+'</b></div><div><small>'+esc(cd.name)+'</small><b>'+(r.isNew?'new':r.nl-1)+' → '+r.nl+'</b></div><div><small>Prof.</small><b>+'+r.pb0+(r.pb0!==r.pb1?' → +'+r.pb1:'')+'</b></div></div>'
+  h+='<h4>Preview</h4><div class="card"><div class="stat3"><div><small>Level</small><b>'+(r.first?'1':S.level+' → '+r.tot)+'</b></div><div><small>'+esc(cd.name)+'</small><b>'+(r.first?'1':(r.isNew?'new':r.nl-1)+' → '+r.nl)+'</b></div><div><small>Prof.</small><b>+'+r.pb0+(r.pb0!==r.pb1?' → +'+r.pb1:'')+'</b></div></div>'
     +'<p class="hint" style="margin:10px 0 0">Hit points: <b>+'+r.hp+'</b> (die '+r.die+' '+fmt(r.cm)+(N(S.hpb)?' +'+N(S.hpb):'')+(r.retro?', plus '+fmt(r.retro)+' from the new Constitution on earlier levels':'')+'). Hit dice: +1d'+cd.hd+'.</p>';
   var sd=slotDiff(r);
   h+=(sd.length?'<p class="hint" style="margin:6px 0 0">Spell slots: '+sd.join(' · ')+'</p>':'')

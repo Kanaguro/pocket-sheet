@@ -183,11 +183,19 @@ function spUsesStrip(){var L=[];S.sp.list.forEach(function(s,i){if(N(s.uses))L.p
 
 /* phone back button: closes the open popup, then goes back to the character list, instead of quitting the app */
 var NAVD={d:0,ign:0};
-function navSync(){var d=(HOME?0:1)+(MOD?1:0);
-  if(d>NAVD.d){while(NAVD.d<d){try{history.pushState({ps:NAVD.d+1},'')}catch(x){}NAVD.d++}}
-  else if(d<NAVD.d){var n=NAVD.d-d;NAVD.d=d;NAVD.ign++;try{history.go(-n)}catch(x){NAVD.ign--}}}
-window.addEventListener('popstate',function(){if(NAVD.ign>0){NAVD.ign--;return}NAVD.d=Math.max(0,NAVD.d-1);
-  if(MOD){if(MOD==='note'&&NT){var rt=NT.ret;NT=null;touch();if(rt){MOD=rt;NAVD.d++;try{history.pushState({ps:NAVD.d},'')}catch(x){}paintModal();render();return}}MOD=null;paintModal();render()}
+/* history depth follows the screen: 0 = character list, 1 = sheet or popup, 2 = popup over a sheet.
+   The real depth is read from history.state (not a counter), syncs are batched to the end of the tick,
+   and nothing is pushed while a history.go() is still in flight, so a close + open in the same tap
+   can't leave the app one entry too low (which made Back leave the web app or do nothing on Android). */
+function navDepth(){var st=history.state;return st&&st.ps?N(st.ps):0}
+function navSync(){if(NAVD.t)return;NAVD.t=setTimeout(function(){NAVD.t=0;navSyncNow()},0)}
+function navSyncNow(){if(NAVD.ign>0){NAVD.re=1;return}
+  var d=(HOME?0:1)+(MOD?1:0),cur=navDepth();
+  if(d>cur){for(var k=cur+1;k<=d;k++){try{history.pushState({ps:k},'')}catch(x){}}}
+  else if(d<cur){NAVD.ign++;try{history.go(d-cur)}catch(x){NAVD.ign--}}
+  NAVD.d=d}
+window.addEventListener('popstate',function(){if(NAVD.ign>0){NAVD.ign--;if(!NAVD.ign&&NAVD.re){NAVD.re=0;navSyncNow()}return}NAVD.d=navDepth();
+  if(MOD){if(MOD==='note'&&NT){var rt=NT.ret;NT=null;touch();if(rt){MOD=rt;paintModal();render();return}}MOD=null;paintModal();render()}
   else if(!HOME){HOME=true;render(false)}});
 
 /* defenses: found automatically in feature text, plus your own */
@@ -364,7 +372,7 @@ function wPickRows(path,cur){var q=String(WPL.q[path]||'').trim().toLowerCase(),
 function asiTxt(a){return Object.keys(a||{}).map(function(k){return(a[k]>0?'+':'')+a[k]+' '+k.toUpperCase()}).join(', ')}
 /* phone back button in the Android app: close the popup, then the sheet, then ask before exiting */
 var BKX=0;function backBtn(A){if(MOD==='wiz'&&W&&W.step>0){var ns=W.step-1;while(ns>0&&wSkip(ns))ns--;W.step=ns;paintModal();var sh0=$('#modal .sheet');if(sh0)sh0.scrollTop=0;return}
-  if(MOD||!HOME){if(NAVD.d>0){try{history.back();return}catch(x){}}
+  if(MOD||!HOME){if(navDepth()>0&&!NAVD.ign){try{history.back();return}catch(x){}}
     if(MOD){if(MOD==='note'&&NT&&NT.ret){var rt=NT.ret;NT=null;touch();MOD=rt;paintModal();render();return}MOD=null;paintModal();render();return}
     HOME=true;render(false);return}
   var now=Date.now();if(now-BKX<2200){try{A.exitApp()}catch(x){}return}BKX=now;show('Back','press again to exit')}
