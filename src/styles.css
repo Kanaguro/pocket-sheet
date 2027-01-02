@@ -877,3 +877,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
 :root[data-theme="a-vhs"] .sec>h2,:root[data-theme="a-vhs"] .sech,:root[data-theme="a-vhs"] .hsech,:root[data-theme="a-vhs"] .plate .nm{font-size:1.3em;letter-spacing:.04em}
 :root[data-theme="a-holo"] .sec>h2{border-image:linear-gradient(90deg,#FF8FD8,#FFE48F,#8FFFC4,#8FD8FF,#C9B6FF) 1}
 .skjack{display:block;font-style:normal;font-size:11px;line-height:1.2;color:var(--ink2);font-weight:400;letter-spacing:0;text-transform:none}.skjack:empty{display:none}
+.sslist{display:grid;gap:2px;margin:6px 0 10px}.ssrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 2px;border-bottom:1px solid var(--rule)}
+.ssrow.big>span{font-weight:600}.ssrow.big>b{font:600 18px var(--mono,monospace)}.ssrow.sub{padding:4px 2px 4px 14px;border-bottom:0;color:var(--ink2)}.ssrow.sub>b{font:500 14px var(--mono,monospace)}
+.ssrow small{display:block;font-weight:400;color:var(--ink2);font-size:12px}
+.otile:has([data-c="speedt"]),.otile:has([data-c="pass"]){cursor:pointer}
